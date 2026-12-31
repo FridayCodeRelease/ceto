@@ -42,6 +42,9 @@ CLIPS = [
     ("strafe_run_right", "right strafe.fbx"),
     ("impact", "Impact.fbx"),
     ("punch", "Punching.fbx"),
+    ("fire", "firing rifle.fbx"),
+    ("reload", "reloading.fbx"),
+    ("climb_ledge", "Climbing_Ledge.fbx"),
 ]
 
 # The armature object's scale on import; baked out below and applied to the bone-local

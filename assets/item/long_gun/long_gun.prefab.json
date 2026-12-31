@@ -8,6 +8,8 @@
     "two_handed": "true",
     "replicated": "true",
     "interact_range": "2.5",
+    "ammo": "20",
+    "ammo_max": "20",
     "prompt_height": "0.8",
     "hold_scale": "1.0"
   },

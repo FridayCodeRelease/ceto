@@ -194,10 +194,24 @@ main :: proc() {
 			if effective_captured { rl.DisableCursor() } else { rl.EnableCursor() }
 			last_cursor_captured = effective_captured
 		}
-		if effective_captured {
+		if effective_captured && !p.climbing {
 			engine.camera_orbit(&cam, inp.mouse_delta)
 			player.player_select_stance(&p, inp)
-			if inp.primary_pressed { player.player_action(&p, .Punch) }
+			if inp.primary_pressed {
+				fired := false
+				if p.right_hand != nil && objects.pickup_try_fire(p.right_hand) {
+					player.player_action(&p, .Fire)
+					fired = true
+				}
+				if !fired {
+					player.player_action(&p, .Punch)
+				}
+			}
+			if inp.reload_pressed && p.right_hand != nil {
+				if objects.pickup_reload(p.right_hand) {
+					player.player_action(&p, .Reload)
+				}
+			}
 			if inp.impact_pressed { player.player_action(&p, .Impact) }
 		}
 
@@ -210,6 +224,10 @@ main :: proc() {
 		engine.camera_follow(&cam, p.position, frame_dt)
 		core.entities_update(&ents, frame_dt)
 		game.interaction_update(&interact, &p, &ents, inp)
+		ledge_to, ledge_ok := player.player_find_ledge(&p, terrain)
+		if ledge_ok && !interact.has_target && !p.climbing && effective_captured && inp.interact_pressed {
+			player.player_start_climb(&p, ledge_to)
+		}
 		if inp.drop_pressed {
 			drop_held_item(&p, &ents, terrain)
 		}
@@ -259,6 +277,9 @@ main :: proc() {
 		rl.EndMode3D()
 		if !engine.ui_any_modal(&ui) {
 			draw_interact_prompt(&cam, &interact)
+			if ledge_ok && !interact.has_target && !p.climbing {
+				draw_climb_prompt(&cam, &p)
+			}
 		}
 		draw_hud(&p)
 		draw_net_status(&nc)
@@ -320,6 +341,19 @@ draw_net_status :: proc(nc: ^game.Net_Client) {
 }
 
 @(private)
+draw_climb_prompt :: proc(cam: ^engine.ThirdPersonCamera, p: ^player.Player) {
+	world := p.position + rl.Vector3{0, 1.9, 0}
+	sp := rl.GetWorldToScreen(world, cam.cam)
+	if sp.x < 0 || sp.x > f32(config.WINDOW_W) || sp.y < 0 || sp.y > f32(config.WINDOW_H) {
+		return
+	}
+	text := fmt.ctprintf("PRESS %s TO CLIMB", engine.action_label(.Interact))
+	w := rl.MeasureText(text, 22)
+	rl.DrawText(text, c.int(sp.x) - w / 2 + 2, c.int(sp.y) + 2, 22, config.C_UI_SHADOW)
+	rl.DrawText(text, c.int(sp.x) - w / 2, c.int(sp.y), 22, config.C_UI_TEXT)
+}
+
+@(private)
 draw_sky :: proc(cam: ^engine.ThirdPersonCamera) {
 	// vertical sky gradient (zenith -> horizon haze)
 	rl.DrawRectangleGradientV(0, 0, config.WINDOW_W, config.WINDOW_H, config.C_SKY_ZENITH, config.C_SKY_HORIZON)
@@ -339,6 +373,6 @@ draw_hud :: proc(p: ^player.Player) {
 	rl.DrawFPS(10, 10)
 	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
 	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD  Shift run  Space jump  C crouch  Z prone  F interact  LMB punch  H impact  G drop  M map  Tab inventory  Esc menu")
+	help := cstring("WASD  Shift run  Space jump  C crouch  Z prone  F interact/climb  LMB fire/punch  R reload  H impact  G drop  M map  Tab inv  Esc menu")
 	rl.DrawText(help, 10, config.WINDOW_H - 28, 18, config.C_UI_TEXT)
 }

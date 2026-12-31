@@ -326,7 +326,10 @@ Reference implementations: `src/game/objects/prop.odin` (simplest), `src/world/i
   strafe (strafe clips selected by local velocity direction); camera-facing yaw is sent in
   `Input` so remote players face correctly. Stances (C crouch / Z prone) are shared `sim`
   state. One-shot actions (`player_action(p, .Punch/.Impact)`) play once and blend back.
-  The server is authoritative for stance/movement; the client evaluates all poses.
+  Actions are one-shot overlays: **Punch** (LMB unarmed), **Fire/Reload** (a firearm pickup
+with `ammo`/`ammo_max` params; ammo replicates as a generic entity prop), **Impact** (H test
+hook), and **Climb_Ledge** (F at a terrain ledge: kinematic traversal over the clip).
+The server is authoritative for stance/movement; the client evaluates all poses.
 - **Lighting + shadows.** `assets/shaders/lit.{vs,fs}` (sun + hemisphere ambient + fog +
   shadow lookup) and `shadow.{vs,fs}` (depth pass), driven by `engine/lighting.odin`. A
   single directional shadow map follows the player; the shadow pass reuses the normal draw

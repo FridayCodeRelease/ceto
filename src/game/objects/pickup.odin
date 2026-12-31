@@ -19,6 +19,7 @@ import rl "vendor:raylib"
 import core "../../core"
 import engine "../../engine"
 import player "../player"
+import sim "../../sim"
 
 PICKUP :: "item.pickup"
 
@@ -32,6 +33,10 @@ Pickup :: struct {
 	hold:        core.Transform,
 	prompt_h:    f32,
 	highlighted: bool,
+	// optional firearm (prefab params `ammo` / `ammo_max`): replicated as a generic prop
+	has_ammo:    bool,
+	ammo:        f32,
+	ammo_max:    f32,
 }
 
 @(private)
@@ -44,6 +49,8 @@ pickup_vtable := core.Object_VTable{
 	highlight = pickup_highlight,
 	display_name = pickup_display_name,
 	net_hold  = pickup_net_hold,
+	net_capture = pickup_net_capture,
+	net_apply   = pickup_net_apply,
 }
 
 pickup_register :: proc(reg: ^core.Registry) {
@@ -58,6 +65,11 @@ pickup_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Objec
 	p.range = core.prefab_param_f32(prefab, "interact_range", 3.0)
 	p.hand = .Right if core.prefab_param(prefab, "hand", "right") != "left" else .Left
 	p.prompt_h = core.prefab_param_f32(prefab, "prompt_height", 1.5)
+	if v := core.prefab_param(prefab, "ammo", ""); len(v) > 0 {
+		p.has_ammo = true
+		p.ammo = core.prefab_param_f32(prefab, "ammo", 0)
+		p.ammo_max = core.prefab_param_f32(prefab, "ammo_max", p.ammo)
+	}
 
 	hx := core.prefab_param_f32(prefab, "hold_x", 0.32)
 	hy := core.prefab_param_f32(prefab, "hold_y", 1.0)
@@ -147,6 +159,46 @@ pickup_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 pickup_display_name :: proc(o: ^core.Object) -> string {
 	p := (^Pickup)(o.payload)
 	return p.item_name
+}
+
+// ---- firearm helpers (firearms are pickups with an `ammo` param) ----
+pickup_is_firearm :: proc(o: ^core.Object) -> bool {
+	if o == nil || o.classname != PICKUP { return false }
+	return ((^Pickup)(o.payload)).has_ammo
+}
+
+pickup_try_fire :: proc(o: ^core.Object) -> bool {
+	if !pickup_is_firearm(o) { return false }
+	p := (^Pickup)(o.payload)
+	if p.ammo <= 0 { return false }
+	p.ammo -= 1
+	return true
+}
+
+pickup_reload :: proc(o: ^core.Object) -> bool {
+	if !pickup_is_firearm(o) { return false }
+	p := (^Pickup)(o.payload)
+	if p.ammo >= p.ammo_max { return false }
+	p.ammo = p.ammo_max
+	return true
+}
+
+@(private)
+pickup_net_capture :: proc(o: ^core.Object, st: ^sim.Entity_Net) {
+	p := (^Pickup)(o.payload)
+	if p.has_ammo {
+		sim.entity_set_prop(st, sim.prop_key("ammo"), p.ammo)
+	}
+}
+
+@(private)
+pickup_net_apply :: proc(o: ^core.Object, st: ^sim.Entity_Net) {
+	p := (^Pickup)(o.payload)
+	if p.has_ammo {
+		if v, ok := sim.entity_get_prop(st, sim.prop_key("ammo")); ok {
+			p.ammo = v
+		}
+	}
 }
 
 // pickup_net_hold reports the local transform used when the item is carried in a hand.

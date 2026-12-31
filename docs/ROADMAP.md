@@ -13,12 +13,17 @@ capability moves or is added, tick it off here.
       crouch/prone, one-shot Punch/Impact. **Follow-ups:** re-author the long-gun support
       pose for the new jump clip (`check_grips` reports ~69 mm short during jump); add
       neutral-arm `free_strafe_*` variants; wire real melee/shoot actions.
-- [ ] **Weapons / shooting.** `item.weapon` object (reuses `item.pickup` behaviour + a shoot
-      component): `Primary_Use` (LMB) fires while held; ammo is a replicated prop (`net_capture`
-      / `net_apply` using `sim.prop_key("ammo")`) so a dropped weapon keeps its remaining
-      rounds for whoever picks it up next. Tracer/impact effects are local-only.
-- [ ] **Ledge grab / climb.** Platform in the testbed is the target: jump + Interact near a
-      ledge → climb-up state. Needs a ledge probe against the terrain + a climb animation.
+- [x] **Weapons / shooting (pass 1).** Firearms are pickups with `ammo`/`ammo_max` params:
+      LMB fires (`fire` clip) decrementing `ammo`; R reloads (`reload` clip); `ammo` replicates
+      as a generic entity prop (`net_capture`/`net_apply` + `sim.prop_key("ammo")`) so a dropped
+      gun keeps its remaining rounds for whoever picks it up next. Long gun = test firearm.
+      Unarmed/one-handed LMB = **Punch** (melee; no sword asset yet). **Follow-ups:** muzzle
+      flash/tracer/impact FX, real damage hit detection, sword asset + swing clip, reload
+      cancels, replicate action animation to remote players.
+- [x] **Ledge climb (pass 1).** Terrain probe ahead for a 0.9–2.6 m ledge; **F** plays the
+      `climb_ledge` clip while kinematically traversing up/forward onto it (testbed platform).
+      **Follow-ups:** wall/ladder/rope/vault clips, climb-down, climb over low obstacles,
+      proper IK hand contact, cancel windows.
 - [ ] **Inventory polish.** Drag/equip between left/right hand, drop with left hand, item
       icons (thumbnails), weight/stacking if needed.
 - [ ] **More prefab families.** buildings with sockets + doors (`rigid_body` /

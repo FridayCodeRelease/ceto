@@ -63,6 +63,9 @@ ANIM_DURATION_STRAFE_WALK  :: f32(0.517)
 ANIM_DURATION_STRAFE_RUN   :: f32(0.333)
 ANIM_DURATION_IMPACT       :: f32(0.700)
 ANIM_DURATION_PUNCH        :: f32(0.850)
+ANIM_DURATION_FIRE         :: f32(0.133)
+ANIM_DURATION_RELOAD       :: f32(1.650)
+ANIM_DURATION_CLIMB_LEDGE  :: f32(2.0) // clip compressed from 3.83 s
 // Hysteresis: lateral input beyond this (vs forward) picks a strafe clip.
 ANIM_STRAFE_THRESHOLD  :: f32(0.55)
 ANIM_BLEND_TIME       :: f32(0.18)

@@ -33,6 +33,9 @@ Anim_State :: enum {
 	// one-shot actions
 	Impact,
 	Punch,
+	Fire,
+	Reload,
+	Climb_Ledge,
 }
 
 Hand :: enum {
@@ -64,6 +67,13 @@ Player :: struct {
 	// one-shot action overlay (Punch, Impact, ...); plays once then blends back
 	action_state:   Anim_State,
 	action_playing: bool,
+
+	// ledge climb (kinematic traversal over the clip duration)
+	climbing:   bool,
+	climb_time: f32,
+	climb_dur:  f32,
+	climb_from: rl.Vector3,
+	climb_to:   rl.Vector3,
 
 	// Mutable final model-space pose and per-hand masked grip blend.
 	pose: engine.Skeleton_Pose,
@@ -119,6 +129,9 @@ player_load :: proc(p: ^Player) -> bool {
 		case "strafe_run_right":  p.anim_index[.Strafe_Run_Right] = i
 		case "impact": p.anim_index[.Impact] = i
 		case "punch":  p.anim_index[.Punch] = i
+		case "fire":   p.anim_index[.Fire] = i
+		case "reload": p.anim_index[.Reload] = i
+		case "climb_ledge": p.anim_index[.Climb_Ledge] = i
 		}
 	}
 	// Neutral upper-body variants, when exported, supersede the original
@@ -153,6 +166,8 @@ player_spawn :: proc(p: ^Player, terrain: core.Terrain_Query, x, z, yaw: f32) {
 	p.prev_anim_phase = 0
 	p.action_state = .Idle
 	p.action_playing = false
+	p.climbing = false
+	p.climb_time = 0
 }
 
 @(private)
@@ -177,6 +192,25 @@ adapter_normal_y :: proc(ctx: rawptr, x, z: f32) -> f32 {
 // player_update advances one fixed simulation step: camera-relative wish -> shared sim step,
 // then the animation state machine.
 player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.Terrain_Query, inp: engine.Input, dt: f32) {
+	if p.climbing {
+		p.climb_time += dt
+		t := rl.Clamp(p.climb_time / p.climb_dur, 0, 1)
+		ts := t * t * (3 - 2 * t)
+		p.position = rl.Vector3{
+			p.climb_from.x + (p.climb_to.x - p.climb_from.x) * ts,
+			p.climb_from.y + (p.climb_to.y - p.climb_from.y) * ts,
+			p.climb_from.z + (p.climb_to.z - p.climb_from.z) * ts,
+		}
+		p.velocity = rl.Vector3{0, 0, 0}
+		p.grounded = true
+		player_animate(p, 0, dt)
+		if t >= 1.0 {
+			p.climbing = false
+			p.position = p.climb_to
+		}
+		return
+	}
+
 	fwd := engine.camera_forward(cam)
 	right := engine.camera_right(cam)
 	wish := fwd * inp.move.y + right * inp.move.x
@@ -228,7 +262,44 @@ player_apply_net :: proc(p: ^Player, pos, vel: rl.Vector3, yaw: f32, grounded: b
 	p.stance = stance
 }
 
-// player_action starts a one-shot action overlay (Punch, Impact) if none is running.
+// player_find_ledge probes the terrain ahead for a climbable ledge (a step taller than a
+// walkable slope but within reach) and returns the spot on top to climb onto.
+player_find_ledge :: proc(p: ^Player, terrain: core.Terrain_Query) -> (to: rl.Vector3, ok: bool) {
+	if p.climbing || !p.grounded { return to, false }
+	fx := engine.sin_f(p.yaw)
+	fz := engine.cos_f(p.yaw)
+	feet := p.position.y
+	edge := f32(0)
+	top := f32(0)
+	for d := f32(0.5); d <= 2.3; d += 0.3 {
+		h := core.terrain_height_at(terrain, p.position.x + fx * d, p.position.z + fz * d)
+		if h - feet > 0.9 && h - feet < 2.6 {
+			edge = d
+			top = h
+			break
+		}
+	}
+	if edge == 0 { return to, false }
+	td := edge + 0.7
+	to = rl.Vector3{p.position.x + fx * td, top, p.position.z + fz * td}
+	return to, true
+}
+
+// player_start_climb begins a ledge climb toward `to` (plays the climb_ledge clip while
+// kinematically traversing up/forward).
+player_start_climb :: proc(p: ^Player, to: rl.Vector3) {
+	if p.climbing || p.anim_index[.Climb_Ledge] < 0 { return }
+	p.climbing = true
+	p.climb_time = 0
+	p.climb_dur = config.ANIM_DURATION_CLIMB_LEDGE
+	p.climb_from = p.position
+	p.climb_to = to
+	p.action_state = .Climb_Ledge
+	p.action_playing = true
+	p.velocity = rl.Vector3{0, 0, 0}
+}
+
+// player_action starts a one-shot action overlay (Punch, Impact, Fire, Reload) if none is running.
 player_action :: proc(p: ^Player, state: Anim_State) {
 	if p.action_playing { return }
 	if p.anim_index[state] < 0 { return }
@@ -259,7 +330,7 @@ anim_stance :: proc(s: Anim_State) -> sim.Stance {
 	switch s {
 	case .Crouch_Idle, .Crouch_Walk: return .Crouch
 	case .Prone_Idle, .Prone_Crawl: return .Prone
-	case .Idle, .Walk, .Run, .Jump, .Strafe_Walk_Left, .Strafe_Walk_Right, .Strafe_Run_Left, .Strafe_Run_Right, .Impact, .Punch: return .Standing
+	case .Idle, .Walk, .Run, .Jump, .Strafe_Walk_Left, .Strafe_Walk_Right, .Strafe_Run_Left, .Strafe_Run_Right, .Impact, .Punch, .Fire, .Reload, .Climb_Ledge: return .Standing
 	}
 	return .Standing
 }
@@ -349,11 +420,14 @@ anim_advance :: proc(s: Anim_State, phase, hspd, dt: f32) -> f32 {
 	case .Strafe_Run_Left, .Strafe_Run_Right:   duration = config.ANIM_DURATION_STRAFE_RUN;  ref_speed = config.ANIM_REF_STRAFE_RUN_SPEED
 	case .Impact: duration = config.ANIM_DURATION_IMPACT
 	case .Punch:  duration = config.ANIM_DURATION_PUNCH
+	case .Fire:   duration = config.ANIM_DURATION_FIRE
+	case .Reload: duration = config.ANIM_DURATION_RELOAD
+	case .Climb_Ledge: duration = config.ANIM_DURATION_CLIMB_LEDGE
 	}
 	rate: f32 = 1.0
 	if ref_speed > 0 { rate = rl.Clamp(hspd / ref_speed, 0.0, 1.8) }
 	next := phase + dt * rate / duration
-	if s == .Jump || s == .Impact || s == .Punch { return min(1.0, next) }
+	if s == .Jump || s == .Impact || s == .Punch || s == .Fire || s == .Reload || s == .Climb_Ledge { return min(1.0, next) }
 	return engine.fmod_f(next, 1.0)
 }
 

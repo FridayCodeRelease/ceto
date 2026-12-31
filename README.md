@@ -20,9 +20,9 @@ make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 ```
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move, **Shift** run,
-**Space** jump, **F** interact, **C** crouch, **Z** prone, **LMB** punch, **H** impact reaction,
-**G** drop, **M** map, **Tab** inventory, **mouse** look, `` ` `` release/capture cursor,
-**Esc** close UI / menu.
+**Space** jump, **F** interact / climb ledge, **C** crouch, **Z** prone, **LMB** fire held gun
+(else punch), **R** reload, **H** impact reaction, **G** drop, **M** map, **Tab** inventory,
+**mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
 mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`

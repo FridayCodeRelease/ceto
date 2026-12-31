@@ -25,6 +25,7 @@ Action :: enum {
 	Map,           // toggle the full map (default: M)
 	Inventory,     // toggle the inventory (default: Tab)
 	Impact,        // trigger the hit/impact reaction (default: H, test hook)
+	Reload,        // reload the held firearm (default: R)
 	Release_Mouse, // free/lock the cursor manually (default: `)
 	Back,          // close the open UI, or open the menu if none is up (default: Esc)
 }
@@ -64,6 +65,7 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Map]           = {.Key,   c.int(rl.KeyboardKey.M)}
 	b.slots[.Inventory]     = {.Key,   c.int(rl.KeyboardKey.TAB)}
 	b.slots[.Impact]        = {.Key,   c.int(rl.KeyboardKey.H)}
+	b.slots[.Reload]        = {.Key,   c.int(rl.KeyboardKey.R)}
 	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.GRAVE)}
 	b.slots[.Back]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
@@ -139,6 +141,7 @@ Input :: struct {
 	secondary_pressed: bool,
 	drop_pressed:      bool,
 	impact_pressed:    bool,
+	reload_pressed:    bool,
 	map_pressed:       bool,
 	inventory_pressed: bool,
 	mouse_delta:       rl.Vector2,
@@ -174,6 +177,7 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.secondary_pressed = action_pressed(.Secondary_Use)
 	inp.drop_pressed = action_pressed(.Drop)
 	inp.impact_pressed = action_pressed(.Impact)
+	inp.reload_pressed = action_pressed(.Reload)
 	inp.map_pressed = action_pressed(.Map)
 	inp.inventory_pressed = action_pressed(.Inventory)
 	inp.back_pressed = action_pressed(.Back)
