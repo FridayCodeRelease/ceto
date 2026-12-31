@@ -7,6 +7,8 @@
 package core
 
 import rl "vendor:raylib"
+import "core:strconv"
+import "core:strings"
 import sim "../sim"
 
 Object :: struct {
@@ -18,6 +20,9 @@ Object :: struct {
 	parent:    ^Object,
 	remove_me: bool, // set by behaviour to despawn from the world list (owner keeps it)
 	net_id:    u32,  // stable replicated id from the world-manifest instance (0 = not replicated)
+	params:    map[string]string, // per-instance param overrides (child bindings etc.)
+	children:  [dynamic]^Object, // live child objects (spawned off this prefab's sockets)
+	tags:      map[string]bool,  // generic object state flags (e.g. "suppressed") read by fx
 }
 
 // Interact_Prompt is what an interactable object advertises to the interaction system:
@@ -47,6 +52,9 @@ Object_VTable :: struct {
 	net_capture: proc(o: ^Object, st: ^sim.Entity_Net),
 	net_apply:   proc(o: ^Object, st: ^sim.Entity_Net),
 	net_hold:    proc(o: ^Object) -> Transform,
+	// Optional "triggered" hook (weapon fires, machine starts, ...). The object's children
+	// receive it too via object_fire_tree, so fx (sound, muzzle flash) are just child objects.
+	fire: proc(o: ^Object, actor: ^Object),
 }
 
 // object_world_transform composes the local transform up the parent chain.
@@ -113,6 +121,69 @@ object_display_name :: proc(o: ^Object) -> string {
 		}
 	}
 	return o.classname
+}
+
+// object_fire triggers the object's own `fire` hook (if any).
+object_fire :: proc(o: ^Object, actor: ^Object = nil) {
+	if o != nil && o.vtable != nil && o.vtable.fire != nil {
+		o.vtable.fire(o, actor)
+	}
+}
+
+// object_fire_tree fires every descendant of `o` (depth-first, not `o` itself). One call
+// from the weapon's fire path drives its whole fx subtree: sounds, muzzle flash, and any
+// future effect that is simply another child prefab. Reusable for any firing object.
+object_fire_tree :: proc(o: ^Object, actor: ^Object = nil) {
+	if o == nil { return }
+	for c in o.children {
+		object_fire(c, actor)
+		object_fire_tree(c, actor)
+	}
+}
+
+// object_param reads a string param: instance overrides first, then the prefab sidecar.
+object_param :: proc(o: ^Object, key: string, default_value := "") -> string {
+	if o == nil { return default_value }
+	if o.params != nil {
+		if v, ok := o.params[key]; ok { return v }
+	}
+	if o.prefab != nil { return prefab_param(o.prefab, key, default_value) }
+	return default_value
+}
+
+object_param_f32 :: proc(o: ^Object, key: string, default_value: f32) -> f32 {
+	if o == nil { return default_value }
+	if o.params != nil {
+		if v, ok := o.params[key]; ok {
+			if f, ok2 := strconv.parse_f64(v); ok2 { return f32(f) }
+		}
+	}
+	if o.prefab != nil { return prefab_param_f32(o.prefab, key, default_value) }
+	return default_value
+}
+
+object_param_bool :: proc(o: ^Object, key: string, default_value: bool) -> bool {
+	if o == nil { return default_value }
+	if o.params != nil {
+		if v, ok := o.params[key]; ok {
+			if b, ok2 := strconv.parse_bool(v); ok2 { return b }
+		}
+	}
+	if o.prefab != nil { return prefab_param_bool(o.prefab, key, default_value) }
+	return default_value
+}
+
+// object_tag reads a generic boolean state flag on the object (missing = false).
+object_tag :: proc(o: ^Object, name: string) -> bool {
+	if o == nil || o.tags == nil { return false }
+	return o.tags[name]
+}
+
+// object_tag_set writes a generic boolean state flag (e.g. "suppressed" on a weapon).
+object_tag_set :: proc(o: ^Object, name: string, on := true) {
+	if o == nil { return }
+	if o.tags == nil { o.tags = make(map[string]bool) }
+	o.tags[strings.clone(name)] = on
 }
 
 // object_net_capture asks the object to fill its custom replicated props.

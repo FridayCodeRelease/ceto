@@ -32,8 +32,8 @@ Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for t
 mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
 (synthetic forward/run), `CETO_AUTOPICK=1` (auto-interact — headless pickup), `CETO_SERVER=ip:port`
 (auto-join a server on launch), `CETO_UI=map|inventory|menu` (open a UI panel for headless
-screenshots), `CETO_EQUIP=item.awm` (equip a weapon in the right hand) and `CETO_SIGHTS=1`
-(start looking down the sights).
+screenshots), `CETO_EQUIP=item.awm` (equip a weapon in the right hand), `CETO_SIGHTS=1`
+(start looking down the sights) and `CETO_FIRE=<frame>` (fire on that frame).
 
 ## Read these first
 
@@ -60,7 +60,12 @@ assets/                  authored assets, one folder per prefab (mirrors src/)
   item/flag/             item.flag pickup prefab (classname item.pickup, grip socket + pose)
   item/<stem>/           the TslGame firearm arsenal: ak47 m16 hk416 scar_l groza m249 awm
                          kar98k m24 mk14 mini14 sks vector ump uzi thompson m1897 saiga12
-                         beretta686 (two-handed weapons: grip sockets, sight, ammo)
+                         beretta686 (two-handed weapons: grip sockets, sight, ammo,
+                         socket.muzzle + fx children)
+  item/suppressor/       item.suppressor attachment (attaches at socket.muzzle, sets
+                         "suppressed" state -> suppressed fire sound)
+  fx/sound/, fx/muzzle_flash/   reusable effect child prefabs (driven by the fire tree)
+  audio/weapon/<stem>/   weapon shot takes (fire_NN.wav, fire_suppressed_01.wav)
   spawn/player/          spawn.player marker prefab (capsule; invisible in-game)
   world/testbed/         testbed level: testbed.glb + .prefab.json + .height + .world.json
   palette/               ceto_palette.blend (Asset Browser library)

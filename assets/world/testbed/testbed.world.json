@@ -384,6 +384,38 @@
         1
       ],
       "scale": 1.0
+    },
+    {
+      "id": "suppressor_a",
+      "prefab": "item.suppressor",
+      "position": [
+        0.55,
+        0.0,
+        -1.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "suppressor_b",
+      "prefab": "item.suppressor",
+      "position": [
+        -0.9,
+        0.0,
+        0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
     }
   ]
 }

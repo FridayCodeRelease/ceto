@@ -42,6 +42,12 @@ Rules:
 - `classname` must be registered before spawn or the instance is skipped with a warning.
 - A prefab's `mesh` is loaded **once** and shared by every instance.
 - Sockets are the only thing children hang off; never compute child placement in code.
+- `children[].params` overrides the child prefab's params for that binding only (read via
+  `core.object_param` on the child object). Used e.g. for per-weapon `fx.sound` bindings.
+- Fireable objects call `core.object_fire_tree(o)`: every child's `fire` vtable hook runs,
+  so `fx.sound` / `fx.muzzle_flash` children are the whole effect tree (no hardcoding).
+- Generic state flags live on the object (`core.object_tag`/`object_tag_set`), e.g. a weapon's
+  `"suppressed"`; fx children gate on them with `when` / `unless` params.
 
 ---
 

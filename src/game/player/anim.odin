@@ -17,7 +17,7 @@ Clip_Id :: enum {
 	Walk_L, Walk_R, Run_L, Run_R,
 	Crouch_Idle, Prone_Idle, Prone_Crawl,
 	Jump, Run_Stop, Climb,
-	Punch, Impact,
+	Punch, Impact, Fire,
 }
 
 // `dist`: metres travelled per cycle, measured from the planted foot. Phase advances by
@@ -44,6 +44,7 @@ CLIP_INFO := [Clip_Id]Clip_Info{
 	.Climb       = {"climb_ledge", 3.85, 0},
 	.Punch       = {"punch", 0.867, 0},
 	.Impact      = {"impact", 0.717, 0},
+	.Fire        = {"fire", 0.15, 0},
 }
 
 Motion :: enum {
@@ -142,7 +143,7 @@ action_length :: proc(a: Action) -> f32 {
 	case .None:   return 0
 	case .Punch:  return CLIP_INFO[.Punch].dur / config.ACTION_PUNCH_RATE
 	case .Impact: return CLIP_INFO[.Impact].dur / config.ACTION_IMPACT_RATE
-	case .Fire:   return config.WEAPON_FIRE_INTERVAL
+	case .Fire:   return CLIP_INFO[.Fire].dur
 	case .Reload: return config.WEAPON_RELOAD_TIME
 	}
 	return 0
@@ -156,14 +157,22 @@ actions_advance :: proc(p: ^Player, dt: f32) {
 		if p.action_t >= action_length(p.action) { p.action = .None }
 	}
 	want: f32 = 0
-	if p.action == .Punch || p.action == .Impact {
+	rise: f32 = 15
+	switch p.action {
+	case .Punch, .Impact:
 		a.action_clip = .Punch if p.action == .Punch else .Impact
 		a.action_ph = p.action_t / action_length(p.action)
 		if a.action_ph < 0.72 { want = 1 } // start returning before the clip ends
-	} else {
+	case .Fire:
+		// the firing-rig recoil clip plays over the carry pose; snap in, ease back out
+		a.action_clip = .Fire
+		a.action_ph = clamp(p.action_t / action_length(p.action), 0, 1)
+		if a.action_ph < 0.72 { want = 1 }
+		rise = 40
+	case .Reload, .None:
 		a.action_ph = min(1, a.action_ph + dt * 1.2)
 	}
-	a.action_w = approach(a.action_w, want, 15 if want > 0 else 11, dt)
+	a.action_w = approach(a.action_w, want, rise if want > 0 else 11, dt)
 	if a.action_w < 0.002 { a.action_w = 0 }
 	p.raise_t = max(0, p.raise_t - dt)
 	// recoil: stiff critically damped spring

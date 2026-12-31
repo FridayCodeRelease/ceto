@@ -453,6 +453,10 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 			if s.net.action > u8(player.Action.None) && s.net.action <= u8(max(player.Action)) {
 				rp.action = .None
 				player.player_action(rp, player.Action(s.net.action))
+				if rp.action == .Fire {
+					// remote shot: fire the weapon's fx subtree (positional sound + flash)
+					core.object_fire_tree(rp.right_hand, &rp.anchor)
+				}
 			}
 			rp.action_seq = s.net.action_seq
 		}

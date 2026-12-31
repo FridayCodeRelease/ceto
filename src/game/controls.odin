@@ -41,7 +41,7 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	// ---- use ----
 	if inp.primary_pressed && !busy {
 		if armed {
-			if p.action != .Fire && objects.pickup_try_fire(p.right_hand) {
+			if p.action != .Fire && objects.pickup_try_fire(p.right_hand, &p.anchor) {
 				player.player_action(p, .Fire)
 				cam.pitch = max(config.CAM_PITCH_MIN, cam.pitch - config.WEAPON_CAM_KICK)
 			}

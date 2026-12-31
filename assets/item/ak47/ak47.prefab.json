@@ -47,6 +47,21 @@
         0.079916
       ],
       "scale": 1
+    },
+    {
+      "name": "socket.muzzle",
+      "position": [
+        0.0,
+        0.0887,
+        0.5954
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
     }
   ],
   "grip_pose": [
@@ -409,6 +424,35 @@
         -1e-08,
         1.0
       ]
+    }
+  ],
+  "children": [
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.muzzle_flash",
+      "params": {}
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/ak47/fire_01.wav,assets/audio/weapon/ak47/fire_02.wav,assets/audio/weapon/ak47/fire_03.wav",
+        "volume": "0.85",
+        "pitch_jitter": "0.05",
+        "range": "160",
+        "unless": "suppressed"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/ak47/fire_suppressed_01.wav",
+        "volume": "0.55",
+        "pitch_jitter": "0.03",
+        "range": "70",
+        "when": "suppressed"
+      }
     }
   ]
 }

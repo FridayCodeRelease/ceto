@@ -9,12 +9,14 @@ import rl "vendor:raylib"
 import rlgl "vendor:raylib/rlgl"
 import "core:fmt"
 import "core:os"
+import "core:strconv"
 import "core:c"
 
 import "config"
 import "engine"
 import "core"
 import "game"
+import "game/fx"
 import "game/player"
 import "game/objects"
 import "world/island"
@@ -30,6 +32,8 @@ main :: proc() {
 	rl.DisableCursor()
 	rlgl.DisableBackfaceCulling()
 	engine.input_bindings_init()
+	engine.audio_init()
+	defer engine.audio_shutdown()
 
 	if !engine.lighting_init() {
 		fmt.eprintln("ceto: failed to load lighting shader")
@@ -41,6 +45,8 @@ main :: proc() {
 	core.registry_init(&reg)
 	defer core.registry_destroy(&reg)
 	island.island_register(&reg)
+	fx.fx_register(&reg)
+	defer fx.fx_shutdown()
 	objects.prop_register(&reg)
 	objects.spawn_player_register(&reg)
 	objects.pickup_register(&reg)
@@ -169,6 +175,12 @@ main :: proc() {
 	auto_run := len(os.get_env_alloc("CETO_AUTORUN", context.allocator)) > 0
 	auto_pick := len(os.get_env_alloc("CETO_AUTOPICK", context.allocator)) > 0
 	grip_debug := len(os.get_env_alloc("CETO_GRIP_DEBUG", context.allocator)) > 0
+	// CETO_FIRE=<frame> fires the held weapon on that frame (headless flash/sound test)
+	fire_dev := -1
+	if fv := os.get_env_alloc("CETO_FIRE", context.allocator); len(fv) > 0 {
+		fire_dev = 89
+		if n, ok := strconv.parse_int(string(fv)); ok { fire_dev = n }
+	}
 	// Force a stance in the testbed (works with CETO_AUTORUN/CETO_SHOT).
 	switch string(os.get_env_alloc("CETO_STANCE", context.allocator)) {
 	case "crouch": p.stance_wish = .Crouch
@@ -185,6 +197,9 @@ main :: proc() {
 		}
 		if auto_pick && frame == 20 {
 			inp.interact_pressed = true // synthetic interact for headless pickup test
+		}
+		if fire_dev >= 0 && frame == fire_dev {
+			inp.primary_pressed = true // synthetic fire for headless flash/sound test
 		}
 		if ui_state.menu.quit_requested { break }
 		if inp.release_mouse {
@@ -251,6 +266,7 @@ main :: proc() {
 		for r in nc.remotes { player.player_evaluate_pose(r.p, frame_dt) }
 		core.entities_sweep(&ents)
 		engine.lighting_update(cam.cam.position)
+		engine.audio_set_listener(cam.cam.position)
 		engine.ui_begin(&ui, frame_dt)
 		engine.ui_update(&ui)
 

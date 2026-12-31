@@ -79,3 +79,12 @@ See AGENTS.md §18 ("How we work") for the reasoning.
 - [ ] **Audio** (none yet).
 - [ ] **Real flag/weapon art** (replace generated placeholders; download packs need a glb).
 - [ ] **Editor niceties** (Blender addon: more tools; world placement helpers).
+
+## Audio / FX notes (current state)
+- Weapon shot sounds + muzzle flash are live: `fx.sound` / `fx.muzzle_flash` child prefabs
+  triggered by the generic `core.object_fire_tree` call in `pickup_try_fire`. Suppressor
+  attachment sets the `suppressed` tag and switches to the suppressed take.
+- Follow-ups: attachment state isn't replicated over the network yet (remote guns always
+  sound unsuppressed); reload/equip sounds; shell-drop casings; per-weapon fire rate/auto
+  fire; tracers/impact decals; rifle fire montages from `TslGame-WindowsNoEditor_etc.pak`
+  (Characters/Animations/Human_Biped/Military_Rifle) could replace the Mixamo `fire` clip.

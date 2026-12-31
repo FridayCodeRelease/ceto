@@ -33,6 +33,10 @@ Pickup :: struct {
 	hold:        core.Transform,
 	prompt_h:    f32,
 	highlighted: bool,
+	// optional attachment (prefab params `attach_socket` / `attach_tag`): when used while a
+	// firearm is held, the item becomes a child of that weapon at the socket and sets the tag
+	attach_socket: string,
+	attach_tag:    string,
 	// optional firearm (prefab params `ammo` / `ammo_max`): replicated as a generic prop
 	has_ammo:    bool,
 	ammo:        f32,
@@ -65,6 +69,8 @@ pickup_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Objec
 	p.range = core.prefab_param_f32(prefab, "interact_range", 3.0)
 	p.hand = .Right if core.prefab_param(prefab, "hand", "right") != "left" else .Left
 	p.prompt_h = core.prefab_param_f32(prefab, "prompt_height", 1.5)
+	p.attach_socket = core.prefab_param(prefab, "attach_socket", "")
+	p.attach_tag = core.prefab_param(prefab, "attach_tag", "")
 	if v := core.prefab_param(prefab, "ammo", ""); len(v) > 0 {
 		p.has_ammo = true
 		p.ammo = core.prefab_param_f32(prefab, "ammo", 0)
@@ -97,6 +103,10 @@ pickup_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Objec
 		payload   = p,
 		transform = local,
 	}
+	// prefab-level default state flags (e.g. "suppressed": "true")
+	if core.prefab_param_bool(prefab, "suppressed", false) {
+		core.object_tag_set(&p.obj, "suppressed")
+	}
 	return &p.obj
 }
 
@@ -120,7 +130,15 @@ pickup_draw :: proc(o: ^core.Object) {
 @(private)
 pickup_prompt :: proc(o: ^core.Object, actor: ^core.Object) -> core.Interact_Prompt {
 	p := (^Pickup)(o.payload)
-	if o.parent != nil { return {} } // already held
+	if o.parent != nil { return {} } // already held / attached
+	if len(p.attach_socket) > 0 { // attachment: only usable while a fitting firearm is held
+		if actor == nil || actor.payload == nil { return {} }
+		pl := (^player.Player)(actor.payload)
+		gun := pl.right_hand
+		if gun == nil || core.prefab_socket(gun.prefab, p.attach_socket) == nil { return {} }
+		if len(p.attach_tag) > 0 && core.object_tag(gun, p.attach_tag) { return {} }
+		return core.Interact_Prompt{verb = p.verb, range = p.range, offset = p.prompt_h, ok = true}
+	}
 	if actor != nil && actor.payload != nil {
 		pl := (^player.Player)(actor.payload)
 		if player.player_hand_reserved(pl, p.hand) { return {} }
@@ -147,6 +165,18 @@ pickup_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 		return false
 	}
 	pl := (^player.Player)(actor.payload)
+	if len(p.attach_socket) > 0 {
+		// attach to the held firearm: parent-child at the weapon socket + set its state tag
+		gun := pl.right_hand
+		if gun == nil { return false }
+		sock := core.prefab_socket(gun.prefab, p.attach_socket)
+		if sock == nil { return false }
+		o.parent = gun
+		o.transform = sock.transform
+		p.highlighted = false
+		if len(p.attach_tag) > 0 { core.object_tag_set(gun, p.attach_tag, true) }
+		return true // stays live as a child of the weapon
+	}
 	if !player.player_take(pl, o, p.hand, p.hold) {
 		return false
 	}
@@ -167,11 +197,15 @@ pickup_is_firearm :: proc(o: ^core.Object) -> bool {
 	return ((^Pickup)(o.payload)).has_ammo
 }
 
-pickup_try_fire :: proc(o: ^core.Object) -> bool {
+// pickup_try_fire consumes a round and fires the weapon's fx tree: one call walks every
+// child (sounds gated on weapon state, muzzle flash, future effects). The weapon state
+// itself decides which children actually do something.
+pickup_try_fire :: proc(o: ^core.Object, actor: ^core.Object = nil) -> bool {
 	if !pickup_is_firearm(o) { return false }
 	p := (^Pickup)(o.payload)
 	if p.ammo <= 0 { return false }
 	p.ammo -= 1
+	core.object_fire_tree(o, actor)
 	return true
 }
 

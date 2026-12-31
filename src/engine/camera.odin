@@ -21,6 +21,14 @@ ThirdPersonCamera :: struct {
 	cam:       rl.Camera3D,
 }
 
+// The most recently placed camera, for world-space overlays that need a camera (billboards).
+@(private)
+active_camera: rl.Camera3D
+
+camera_active :: proc() -> rl.Camera3D {
+	return active_camera
+}
+
 // Height of solid ground at x,z; keeps the camera out of the terrain.
 Ground_Query :: struct {
 	ctx:    rawptr,
@@ -91,6 +99,7 @@ camera_follow :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, height, frame_dt:
 	c.cam.position = pos
 	c.cam.target = pos + look
 	c.cam.fovy = fov
+	active_camera = c.cam
 }
 
 // camera_forward is the flattened, normalised view direction on the XZ plane.

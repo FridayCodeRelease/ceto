@@ -38,6 +38,7 @@ lit_state: struct {
 	loc_shadow_map:   c.int,
 	loc_shadow_texel: c.int,
 	loc_emissive:     c.int,
+	shadow_pass:      bool,
 }
 
 // lighting_init loads both shaders, creates the shadow render target, and uploads the
@@ -142,12 +143,19 @@ lighting_shadow_begin :: proc(focus: rl.Vector3) {
 	rlgl.EnableDepthMask()
 	rlgl.SetMatrixProjection(proj)
 	rlgl.SetMatrixModelview(view)
+	lit_state.shadow_pass = true
+}
+
+// lighting_shadow_active reports whether the shadow depth pass is in progress.
+lighting_shadow_active :: proc() -> bool {
+	return lit_state.shadow_pass
 }
 
 lighting_shadow_end :: proc() {
 	if !lit_state.shadow_ok {
 		return
 	}
+	lit_state.shadow_pass = false
 	rl.EndTextureMode()
 }
 

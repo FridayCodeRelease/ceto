@@ -1,0 +1,11 @@
+{
+  "name": "fx.sound",
+  "classname": "fx.sound",
+  "params": {
+    "volume": "1.0",
+    "pitch": "1.0",
+    "pitch_jitter": "0.04",
+    "range": "120",
+    "cooldown": "0.02"
+  }
+}

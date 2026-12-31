@@ -71,6 +71,10 @@ tools/blender/                       Blender scripts (headless + addon)
   build_flag.py                      placeholder flag pickup prefab (item.flag)
   add_clip.py                        append one Mixamo FBX clip to player.glb in place
   build_ak47.py                      umodel AK-47 export -> item.ak47 prefab (sockets/sight/fingers)
+  build_suppressor.py                umodel suppressor glTF -> item.suppressor (attachment)
+  ../add_weapon_fx.py                add socket.muzzle + fx.muzzle_flash/fx.sound children to firearms
+  ../extract_weapon_audio.py         WeaponsBank.bnk -> assets/audio/weapon/<stem>/ (vgmstream)
+  ../build_muzzle_flash.py           procedural muzzle-flash sprite -> assets/fx/
   build_weapon.py                    generalized UE weapon glTF -> two-handed prefab (sockets/sight)
   ../extract_weapons.py              umodel the TslGame rifle/shotgun set -> assets/item/<stem>/ (all 18)
   build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
@@ -79,7 +83,8 @@ tools/blender/                       Blender scripts (headless + addon)
 src/
   main.odin                          glue: registry + prefab library + world manifest + loop
   config/config.odin                 tunables + palette (data only)
-  engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color, lighting, ui
+  engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color,
+                                     lighting, audio, ui
   sim/                               renderer-free shared sim: math/vec, move_step (kinematics), terrain_field
   net/protocol.odin                  UDP wire protocol (Hello/Welcome/Input/Snapshot); shared by server + client
   server/main.odin                   authoritative 60 Hz UDP game server (pure Odin, no raylib)
@@ -92,6 +97,7 @@ src/
   game/objects/prop.odin             base object: prop.static (generic scenery)
   game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
   game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
+  game/fx/fx.odin                    fx.sound + fx.muzzle_flash objects (children fired via fire tree)
   game/ui_reticle.odin               ADS sight overlay (iron/dot/holo/scope) + optic hide rule
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
@@ -441,6 +447,21 @@ tools/blender/bridge/
   Iron sights keep the 3D gun as the reticle; optics hide the world player+weapon and draw
   `game/ui_reticle.odin`'s overlay. Dev hooks: `CETO_EQUIP=item.awm` equips a prefab in the
   right hand, `CETO_SIGHTS=1` starts in full ADS (headless ADS screenshots).
+- **FX tree (sounds & muzzle flash)**: effects are ordinary child objects bound at sockets.
+  `core.object_fire_tree(o)` walks `o.children` and calls each child's `fire` vtable hook —
+  the weapon's fire path calls it once (`pickup_try_fire`), so adding a new effect is only
+  adding a child prefab. `fx.sound` plays a one-shot (`sound` = comma list of takes picked
+  at random, `volume`, `pitch`, `pitch_jitter`, `range`, `cooldown`) gated on the parent's
+  state tags: `when="suppressed"` plays only if the parent has that tag, `unless=...` the
+  reverse. `fx.muzzle_flash` draws a short additive billboard (`texture`, `scale`,
+  `duration`). Every firearm prefab gets `socket.muzzle` + those children from
+  `tools/add_weapon_fx.py`. Weapon state is `core.object_tag_set/get` (e.g. `"suppressed"`);
+  the `item.suppressor` pickup attaches to the held firearm at `socket.muzzle`
+  (`attach_socket`/`attach_tag` params on a pickup), sets the tag, and thereby switches which
+  sound child fires. Child bindings can override params per instance (`children[].params`).
+  Remote shots trigger the tree too (positional gunfire via distance falloff to the camera).
+  The body fires the `fire` clip (player.glb `fire`, from `firing rifle.fbx`) as an action
+  overlay; firing animation lives on the character, the weapon itself is a static mesh.
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).
@@ -473,8 +494,10 @@ tools/blender/bridge/
   (`main` calls `rl.SetExitKey(.KEY_NULL)` to disable raylib's default Esc-to-close so
   `WindowShouldClose` only fires on the window X button.)
 - **Dev hooks**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots;
-  `CETO_EQUIP=item.<stem>` equips that prefab in the right hand and `CETO_SIGHTS=1` starts
-  looking down the sights (headless ADS/reticle screenshots).
+  `CETO_EQUIP=item.<stem>` equips that prefab in the right hand, `CETO_SIGHTS=1` starts
+  looking down the sights (headless ADS/reticle screenshots), `CETO_FIRE=<frame>` pulls the
+  trigger on that frame (headless muzzle-flash/sound check; combine with `CETO_AUTOPICK=1`
+  + the testbed suppressor next to spawn to exercise the suppressed branch).
 
 ## 17. Multiplayer (UDP) & server
 

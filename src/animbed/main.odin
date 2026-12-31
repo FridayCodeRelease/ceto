@@ -35,6 +35,7 @@ import engine "../engine"
 import core "../core"
 import player "../game/player"
 import objects "../game/objects"
+import fx "../game/fx"
 import island "../world/island"
 
 DT :: f32(1.0 / 60.0)
@@ -110,6 +111,7 @@ World :: struct {
 world_init :: proc(w: ^World) {
 	core.registry_init(&w.reg)
 	island.island_register(&w.reg)
+	fx.fx_register(&w.reg)
 	objects.prop_register(&w.reg)
 	objects.spawn_player_register(&w.reg)
 	objects.pickup_register(&w.reg)

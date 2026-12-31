@@ -1,0 +1,13 @@
+{
+  "name": "item.suppressor",
+  "classname": "item.pickup",
+  "mesh": "suppressor.glb",
+  "params": {
+    "item_name": "Suppressor",
+    "interact_verb": "ATTACH",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "attach_socket": "socket.muzzle",
+    "attach_tag": "suppressed"
+  }
+}

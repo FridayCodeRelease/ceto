@@ -193,6 +193,8 @@ world = {
         inst("flag", "item.flag", [0, 0, 0]),
         *[inst("gun_" + st, "item." + st, [-18.0 + i * 2.0, 0.0, 0.3])
           for i, st in enumerate(ARSENAL)],
+        inst("suppressor_a", "item.suppressor", [0.55, 0.0, -1.9]),
+        inst("suppressor_b", "item.suppressor", [-0.9, 0.0, 0.8]),
         inst("ref_tree", "prop.tree_09_round_green", [-6.5, 0, 2.0]),
         inst("ref_rock", "prop.rock_00101", [6.5, 0, 2.0]),
     ],

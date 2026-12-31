@@ -20,6 +20,9 @@ spawn_prefab :: proc(reg: ^Registry, lib: ^Prefab_Library, ents: ^Entities, pref
 		return nil
 	}
 	o.parent = parent
+	if parent != nil {
+		append(&parent.children, o)
+	}
 	entities_add(ents, o)
 
 	for c in prefab.children {
@@ -32,7 +35,16 @@ spawn_prefab :: proc(reg: ^Registry, lib: ^Prefab_Library, ents: ^Entities, pref
 		if child_prefab == nil {
 			continue
 		}
-		spawn_prefab(reg, lib, ents, child_prefab, sock.transform, o)
+		child := spawn_prefab(reg, lib, ents, child_prefab, sock.transform, o)
+		if child != nil && len(c.params) > 0 {
+			// per-binding param overrides (instance params win over the child prefab's)
+			if child.params == nil {
+				child.params = make(map[string]string)
+			}
+			for k, v in c.params {
+				child.params[k] = v
+			}
+		}
 	}
 	return o
 }

@@ -47,6 +47,21 @@
         0.079916
       ],
       "scale": 1
+    },
+    {
+      "name": "socket.muzzle",
+      "position": [
+        0.0001,
+        0.0479,
+        0.3374
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
     }
   ],
   "grip_pose": [
@@ -409,6 +424,36 @@
         -1e-08,
         1.0
       ]
+    }
+  ],
+  "children": [
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.muzzle_flash",
+      "params": {}
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/vector/fire_01.wav",
+        "volume": "0.85",
+        "pitch_jitter": "0.05",
+        "range": "160",
+        "unless": "suppressed"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/vector/fire_01.wav",
+        "volume": "0.38",
+        "pitch": "0.92",
+        "pitch_jitter": "0.03",
+        "range": "70",
+        "when": "suppressed"
+      }
     }
   ]
 }

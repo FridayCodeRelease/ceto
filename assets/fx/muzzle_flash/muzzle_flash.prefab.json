@@ -1,0 +1,9 @@
+{
+  "name": "fx.muzzle_flash",
+  "classname": "fx.muzzle_flash",
+  "params": {
+    "texture": "assets/fx/muzzle_flash/muzzle_flash.png",
+    "scale": "0.42",
+    "duration": "0.055"
+  }
+}
