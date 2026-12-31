@@ -108,6 +108,7 @@ sidecar = {
     "params": {
         "interact_verb": "PICK UP",
         "item_name": "FLAG",
+        "replicated": "true",
         "interact_range": "3.2",
         "hand": "right",
         "hold_x": "0.32",

@@ -43,6 +43,7 @@ pickup_vtable := core.Object_VTable{
 	prompt    = pickup_prompt,
 	highlight = pickup_highlight,
 	display_name = pickup_display_name,
+	net_hold  = pickup_net_hold,
 }
 
 pickup_register :: proc(reg: ^core.Registry) {
@@ -135,6 +136,13 @@ pickup_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 pickup_display_name :: proc(o: ^core.Object) -> string {
 	p := (^Pickup)(o.payload)
 	return p.item_name
+}
+
+// pickup_net_hold reports the local transform used when the item is carried in a hand.
+@(private)
+pickup_net_hold :: proc(o: ^core.Object) -> core.Transform {
+	p := (^Pickup)(o.payload)
+	return p.hold
 }
 
 @(private)

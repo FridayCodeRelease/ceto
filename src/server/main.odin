@@ -38,12 +38,14 @@ Client :: struct {
 }
 
 Server :: struct {
-	sock:    net.UDP_Socket,
-	terrain: sim.Terrain_Field,
-	procs:   sim.Terrain_Procs,
-	spawn:   sim.Vec3,
-	clients: [proto.MAX_PLAYERS]Client,
-	tick:    u32,
+	sock:         net.UDP_Socket,
+	terrain:      sim.Terrain_Field,
+	procs:        sim.Terrain_Procs,
+	spawn:        sim.Vec3,
+	clients:      [proto.MAX_PLAYERS]Client,
+	tick:         u32,
+	entities:     [proto.MAX_ENTITIES]sim.Entity_Net,
+	entity_count: int,
 }
 
 // ---- level loading (world manifest -> terrain prefab -> CETH heightmap) -----
@@ -77,6 +79,33 @@ prefab_stem :: proc(name: string) -> string {
 	return name
 }
 
+@(private)
+quat_yaw :: proc(q: [4]f32) -> f32 {
+	return 2 * sim.atan2_f(q[1], q[3])
+}
+
+@(private)
+prefab_is_replicated :: proc(prefab_name: string) -> bool {
+	if len(prefab_name) == 0 {
+		return false
+	}
+	rel, _ := strings.replace_all(prefab_name, ".", "/", context.temp_allocator)
+	dir := fmt.tprintf("assets/%s", rel)
+	stem := prefab_stem(prefab_name)
+	ppath := fmt.tprintf("%s/%s.prefab.json", dir, stem)
+	pdata, perr := os.read_entire_file(ppath, context.allocator)
+	if perr != nil {
+		return false
+	}
+	defer delete(pdata)
+	pf: Prefab_File
+	if json.unmarshal(pdata, &pf) != nil {
+		return false
+	}
+	v, ok := pf.params["replicated"]
+	return ok && v == "true"
+}
+
 load_world :: proc(s: ^Server, level: string) -> bool {
 	world_path := fmt.tprintf("assets/world/%s/%s.world.json", level, level)
 	data, err := os.read_entire_file(world_path, context.allocator)
@@ -104,6 +133,20 @@ load_world :: proc(s: ^Server, level: string) -> bool {
 	if terrain_prefab == "" {
 		fmt.eprintln("server: no terrain (world.*) prefab in", world_path)
 		return false
+	}
+
+	// replicated world entities = manifest instances whose prefab declares `replicated`
+	for inst in wf.instances {
+		if s.entity_count >= proto.MAX_ENTITIES {
+			break
+		}
+		if !prefab_is_replicated(inst.prefab) {
+			continue
+		}
+		e := sim.Entity_Net{id = sim.net_id_hash(inst.id), present = true, yaw = quat_yaw(inst.rotation)}
+		e.pos = inst.position
+		s.entities[s.entity_count] = e
+		s.entity_count += 1
 	}
 
 	rel, _ := strings.replace_all(terrain_prefab, ".", "/", context.temp_allocator)
@@ -230,7 +273,29 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 		if im.jump {
 			c.jump_pending = true
 		}
+	case .Entity_Update:
+		e, eok := proto.decode_entity_update(data)
+		if !eok {
+			return
+		}
+		server_apply_entity(s, &e)
 	case:
+	}
+}
+
+// server_apply_entity accepts a client's entity state as the new global truth (last write
+// wins; no validation/anti-cheat by design). Unknown ids are added if there is room.
+@(private)
+server_apply_entity :: proc(s: ^Server, e: ^sim.Entity_Net) {
+	for i in 0 ..< s.entity_count {
+		if s.entities[i].id == e.id {
+			s.entities[i] = e^
+			return
+		}
+	}
+	if s.entity_count < proto.MAX_ENTITIES {
+		s.entities[s.entity_count] = e^
+		s.entity_count += 1
 	}
 }
 
@@ -277,6 +342,10 @@ step_tick :: proc(s: ^Server) {
 		n += 1
 	}
 	snap.count = n
+	snap.entity_count = s.entity_count
+	for i in 0 ..< s.entity_count {
+		snap.entities[i] = s.entities[i]
+	}
 	if n == 0 {
 		return
 	}

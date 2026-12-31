@@ -137,6 +137,7 @@ main :: proc() {
 	nc: game.Net_Client
 	game.net_client_init(&nc)
 	defer game.net_client_destroy(&nc)
+	game.net_client_scan_world(&nc, &ents)
 	// dev hook: CETO_SERVER=ip:port auto-connects on startup
 	if srv := os.get_env_alloc("CETO_SERVER", context.allocator); len(srv) > 0 {
 		game.net_client_connect(&nc, string(srv))
@@ -202,18 +203,20 @@ main :: proc() {
 		if inp.drop_pressed {
 			drop_held_item(&p, &ents, terrain)
 		}
-		core.entities_sweep(&ents)
-		engine.lighting_update(cam.cam.position)
-		engine.ui_begin(&ui, frame_dt)
-		engine.ui_update(&ui)
-
-		// ---- multiplayer: receive snapshots, send our intent, update remote players ----
-		game.net_client_update(&nc, frame_dt)
+		// ---- multiplayer: push local mutations first, then apply authority ----
+		if nc.state == .Connected {
+			game.net_client_sync_entities(&nc, &ents, &p)
+		}
+		game.net_client_poll(&nc, frame_dt, &ents, &p)
 		if nc.state == .Connected {
 			game.net_client_send_input(&nc, p.wish.x, p.wish.z, inp.run, inp.jump_pressed)
 			game.net_client_reconcile_local(&nc, &p)
 		}
 		game.net_client_update_remotes(&nc, frame_dt)
+		core.entities_sweep(&ents)
+		engine.lighting_update(cam.cam.position)
+		engine.ui_begin(&ui, frame_dt)
+		engine.ui_update(&ui)
 
 		// ---- shadow-map pass: render casters from the sun's view ----
 		engine.lighting_shadow_begin(p.position)

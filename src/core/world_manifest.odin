@@ -8,6 +8,7 @@ package core
 import "core:encoding/json"
 import "core:fmt"
 import "core:os"
+import sim "../sim"
 
 @(private)
 World_Manifest :: struct {
@@ -64,7 +65,8 @@ world_spawn_file :: proc(reg: ^Registry, lib: ^Prefab_Library, ents: ^Entities, 
 			rotation = rot,
 			scale    = sc,
 		}
-		if spawn_prefab(reg, lib, ents, prefab, xf, nil) != nil {
+		if obj := spawn_prefab(reg, lib, ents, prefab, xf, nil); obj != nil {
+			obj.net_id = sim.net_id_hash(inst.id)
 			count += 1
 		}
 	}

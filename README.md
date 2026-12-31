@@ -81,7 +81,8 @@ src/
   game/ui_menu.odin      menu panel (Esc): Join Server (IP entry) / Quit Game
   game/net_client.odin   client UDP: connect, input, snapshots, remote players
   sim/                   shared renderer-free sim (move_step, terrain_field, math)
-  net/protocol.odin      UDP wire protocol (shared server + client)
+  net/protocol.odin      UDP wire protocol (players + replicated entity state)
+  sim/state.odin         generic replicated entity state (holder/hand/props)
   server/main.odin       authoritative 60 Hz UDP game server
   game/objects/          base objects: prop.static, item.pickup (pickup/verb/hand/hold)
   world/island/          the island prefab object (classname "terrain.island")

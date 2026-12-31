@@ -18,6 +18,15 @@ entities_add :: proc(e: ^Entities, o: ^Object) {
 	}
 }
 
+entities_contains :: proc(e: ^Entities, o: ^Object) -> bool {
+	for it in e.items {
+		if it == o {
+			return true
+		}
+	}
+	return false
+}
+
 entities_update :: proc(e: ^Entities, dt: f32) {
 	for o in e.items {
 		object_update(o, dt)

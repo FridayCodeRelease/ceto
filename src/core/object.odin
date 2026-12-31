@@ -7,6 +7,7 @@
 package core
 
 import rl "vendor:raylib"
+import sim "../sim"
 
 Object :: struct {
 	classname: string,
@@ -16,6 +17,7 @@ Object :: struct {
 	transform: Transform, // LOCAL, relative to `parent` (world for roots)
 	parent:    ^Object,
 	remove_me: bool, // set by behaviour to despawn from the world list (owner keeps it)
+	net_id:    u32,  // stable replicated id from the world-manifest instance (0 = not replicated)
 }
 
 // Interact_Prompt is what an interactable object advertises to the interaction system:
@@ -39,6 +41,12 @@ Object_VTable :: struct {
 	highlight: proc(o: ^Object, on: bool),
 	// Optional human-readable name for UI (inventory, etc.). Falls back to classname.
 	display_name: proc(o: ^Object) -> string,
+	// Optional replication hooks (generic holder/transform is handled by the net layer):
+	// net_capture writes item-specific props into the state; net_apply reads them back;
+	// net_hold returns the local transform used when the item is carried by a player.
+	net_capture: proc(o: ^Object, st: ^sim.Entity_Net),
+	net_apply:   proc(o: ^Object, st: ^sim.Entity_Net),
+	net_hold:    proc(o: ^Object) -> Transform,
 }
 
 // object_world_transform composes the local transform up the parent chain.
@@ -105,4 +113,26 @@ object_display_name :: proc(o: ^Object) -> string {
 		}
 	}
 	return o.classname
+}
+
+// object_net_capture asks the object to fill its custom replicated props.
+object_net_capture :: proc(o: ^Object, st: ^sim.Entity_Net) {
+	if o.vtable != nil && o.vtable.net_capture != nil {
+		o.vtable.net_capture(o, st)
+	}
+}
+
+// object_net_apply asks the object to read its custom replicated props from the state.
+object_net_apply :: proc(o: ^Object, st: ^sim.Entity_Net) {
+	if o.vtable != nil && o.vtable.net_apply != nil {
+		o.vtable.net_apply(o, st)
+	}
+}
+
+// object_net_hold returns the transform used when this item is carried in a hand.
+object_net_hold :: proc(o: ^Object) -> Transform {
+	if o.vtable != nil && o.vtable.net_hold != nil {
+		return o.vtable.net_hold(o)
+	}
+	return transform_identity()
 }

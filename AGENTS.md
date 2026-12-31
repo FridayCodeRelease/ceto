@@ -475,6 +475,32 @@ tools/blender/bridge/
   local player keeps predicting with `sim`; if it drifts >1.5 m from authority it snaps.
   Remote players are ordinary `player.Player`s (same model/anims) driven from snapshots and
   drawn in the shadow + main passes. HUD shows `ONLINE player #N`.
+- **Replicated world state (generic)** — `sim.Entity_Net`: id, present, world pos/yaw,
+  `holder` (player id, 0 = in world), `hand`, plus a small open prop table (`key→f32`, e.g.
+  `sim.prop_key("ammo")`). No asset-specific fields. The **server** keeps the authoritative
+  store, loaded from world-manifest instances whose prefab param `"replicated": "true"`.
+  Items opt in with that param; their custom props ride via optional object hooks
+  `net_capture(o, st)` / `net_apply(o, st)`; `net_hold(o)` gives the carried transform.
+- **Sync flow**: when connected, `net_client_sync_entities` compares each replicated local
+  object's captured state to what it last sent and pushes an `Entity_Update` on change; the
+  server **accepts** it (last-write-wins, no validation) and rebroadcasts entity state in
+  every snapshot; clients apply authority with `net_client_apply_entity` (world ↔ carried:
+  attach to the local or a remote player's hand, apply props). So "who holds the flag" is
+  global and converges; a held flag shows in that player's hand/inventory on every client.
+- **Optimistic local mutation**: the client pushes before applying authority and marks the
+  entity `pending` until the server echoes its state (400 ms timeout); stale snapshots for a
+  pending entity are ignored, then authority wins. `core.entities_contains` keeps world
+  re-adds idempotent. Gameplay modules never call net code — `sim`, `net/protocol`,
+  `server`, `game/net_client` are the whole multiplayer surface.
+- **Adding a networked item (e.g. a weapon)**: give its prefab `"replicated": "true"`, and
+  implement `net_capture`/`net_apply` in its object module to read/write its props (e.g.
+  ammo via `sim.entity_set_prop`/`entity_get_prop`) and `net_hold` for the carry transform.
+  Nothing else changes — the server stores & distributes the props generically.
+- **Scale note**: caps live in `sim/state.odin` + `net/protocol.odin`
+  (`STATE_PLAYERS_MAX 16`, `STATE_ENTITIES_MAX 8`, `STATE_PROPS_MAX 4`, `MAX_PACKET 1400`).
+  For PUBG-scale (100 players) the next layer is chunked/delta snapshots + interest
+  management at the protocol layer — the state model, object hooks and server store are
+  unchanged.
 - **Boundary discipline**: gameplay/systems know nothing about networking. Only `sim`,
   `net/protocol`, `server` and `game/net_client` touch multiplayer; `main` wires them.
 

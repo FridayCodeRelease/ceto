@@ -1,10 +1,14 @@
 // game/net_client — client side of the UDP multiplayer layer.
 //
-// Owns the socket and connection state. Each frame the game sends its local player's intent
-// (wish direction / run / jump) and drains server snapshots. The local player keeps predicting
-// with the shared `sim.move_step`; remote players are spawned as normal `player.Player`s
-// (same model/animation code) and driven from the server snapshots. `main` draws them and
-// reconciles the local player if it drifts too far from authority.
+// Two jobs:
+//   1. Players: send our local player's intent; receive snapshots; spawn/drive remote
+//      players (ordinary player.Player instances); reconcile the predicted local player.
+//   2. Replicated world entities (items): each replicated object (prefab param `replicated`)
+//      is captured into a generic `sim.Entity_Net`; when its state changes we send an
+//      Entity_Update; when the server broadcasts a state we apply it to the local object
+//      (move between world/hand, attach to local or remote players, apply custom props).
+// Gameplay/object modules know nothing about networking — they just implement the optional
+// `net_capture`/`net_apply`/`net_hold` object hooks for their own props.
 package game
 
 import rl "vendor:raylib"
@@ -12,6 +16,8 @@ import "core:fmt"
 import "core:net"
 import "core:time"
 import proto "../net"
+import sim "../sim"
+import core "../core"
 import player "player"
 import engine "../engine"
 
@@ -34,6 +40,16 @@ Remote_Player :: struct {
 	p:  ^player.Player,
 }
 
+// A replicated local object (e.g. a flag) and its last known/sent state.
+Rep_Entity :: struct {
+	obj:             ^core.Object,
+	in_world:        bool,
+	last_sent:       sim.Entity_Net,
+	last_sent_valid: bool,
+	pending:         bool, // local change sent, waiting for the server to echo it
+	pending_deadline: time.Tick,
+}
+
 Net_Client :: struct {
 	sock:       net.UDP_Socket,
 	has_sock:   bool,
@@ -45,10 +61,12 @@ Net_Client :: struct {
 	last_snap:  time.Tick,
 	snaps:      [proto.MAX_PLAYERS + 1]Player_Snap,
 	remotes:    [dynamic]Remote_Player,
+	rep:        [dynamic]Rep_Entity,
 }
 
 net_client_init :: proc(nc: ^Net_Client) {
 	nc.remotes = make([dynamic]Remote_Player)
+	nc.rep = make([dynamic]Rep_Entity)
 }
 
 net_client_destroy :: proc(nc: ^Net_Client) {
@@ -58,6 +76,8 @@ net_client_destroy :: proc(nc: ^Net_Client) {
 	}
 	delete(nc.remotes)
 	nc.remotes = nil
+	delete(nc.rep)
+	nc.rep = nil
 	if nc.has_sock {
 		net.close(nc.sock)
 		nc.has_sock = false
@@ -65,10 +85,22 @@ net_client_destroy :: proc(nc: ^Net_Client) {
 	nc.state = .Disconnected
 }
 
+// net_client_scan_world records the replicated world objects (call once after spawning).
+net_client_scan_world :: proc(nc: ^Net_Client, ents: ^core.Entities) {
+	for o in ents.items {
+		if o == nil || o.net_id == 0 {
+			continue
+		}
+		if !core.prefab_param_bool(o.prefab, "replicated", false) {
+			continue
+		}
+		append(&nc.rep, Rep_Entity{obj = o, in_world = o.parent == nil})
+	}
+}
+
 net_client_connect :: proc(nc: ^Net_Client, addr_str: string) -> bool {
 	ep, ok := net.parse_endpoint(addr_str)
 	if !ok {
-		// allow a bare IP by appending the default port
 		ep, ok = net.parse_endpoint(fmt.tprintf("%s:%d", addr_str, proto.DEFAULT_PORT))
 	}
 	if !ok {
@@ -117,7 +149,9 @@ net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: b
 	net.send_udp(nc.sock, buf[:n], nc.server)
 }
 
-net_client_update :: proc(nc: ^Net_Client, dt: f32) {
+// net_client_poll drains incoming datagrams and applies authoritative state (players +
+// entities). Call once per frame before sending local mutations.
+net_client_poll :: proc(nc: ^Net_Client, dt: f32, ents: ^core.Entities, local_p: ^player.Player) {
 	if nc.state == .Disconnected || !nc.has_sock {
 		return
 	}
@@ -140,13 +174,17 @@ net_client_update :: proc(nc: ^Net_Client, dt: f32) {
 			if wok && nc.state != .Connected {
 				nc.my_id = w.id
 				nc.state = .Connected
+				// force a full push of our replicated state so the server has it
+				for &rep in nc.rep {
+					rep.last_sent_valid = false
+				}
 				fmt.printfln("net: connected as player %d", w.id)
 			}
 		case .Snapshot:
 			sn, sok := proto.decode_snapshot(buf[:n])
 			if sok {
 				nc.last_snap = time.tick_now()
-				net_client_apply_snapshot(nc, &sn)
+				net_client_apply_snapshot(nc, &sn, ents, local_p)
 			}
 		}
 	}
@@ -159,7 +197,7 @@ net_client_update :: proc(nc: ^Net_Client, dt: f32) {
 }
 
 @(private)
-net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg) {
+net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents: ^core.Entities, local_p: ^player.Player) {
 	for i in 0 ..< len(nc.snaps) {
 		nc.snaps[i].present = false
 	}
@@ -184,12 +222,39 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg) {
 	for i < len(nc.remotes) {
 		r := nc.remotes[i]
 		if !nc.snaps[r.id].present {
+			// detach any entity still parented to this remote's anchor before freeing it
+			for &rep in nc.rep {
+				if rep.obj.parent == &r.p.anchor {
+					rep.obj.parent = nil
+				}
+			}
 			player.player_unload(r.p)
 			free(r.p)
 			ordered_remove(&nc.remotes, i)
 		} else {
 			i += 1
 		}
+	}
+	// apply authoritative replicated-entity states
+	for i in 0 ..< sn.entity_count {
+		st := &sn.entities[i]
+		rep := find_rep(nc, st.id)
+		if rep == nil {
+			continue
+		}
+		if rep.pending {
+			if time.tick_since(rep.pending_deadline) < 0 { // still waiting for our update to echo
+				if !sim.entity_state_eq(st, &rep.last_sent) {
+					continue // ignore stale authority while our local change is in flight
+				}
+				rep.pending = false
+			} else {
+				rep.pending = false // timed out; accept authority (sync will retry if needed)
+			}
+		}
+		net_client_apply_entity(nc, rep, st, ents, local_p)
+		rep.last_sent = st^
+		rep.last_sent_valid = true
 	}
 }
 
@@ -214,6 +279,139 @@ net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8) {
 	rp.prev_anim_state = .Idle
 	append(&nc.remotes, Remote_Player{id = id, p = rp})
 	fmt.printfln("net: player %d appeared", id)
+}
+
+@(private)
+find_rep :: proc(nc: ^Net_Client, id: u32) -> ^Rep_Entity {
+	for &rep in nc.rep {
+		if rep.obj.net_id == id {
+			return &rep
+		}
+	}
+	return nil
+}
+
+@(private)
+find_player :: proc(nc: ^Net_Client, local_p: ^player.Player, id: u8) -> ^player.Player {
+	if id == 0 {
+		return nil
+	}
+	if id == nc.my_id {
+		return local_p
+	}
+	for r in nc.remotes {
+		if r.id == id {
+			return r.p
+		}
+	}
+	return nil
+}
+
+@(private)
+clear_holder_slots :: proc(nc: ^Net_Client, local_p: ^player.Player, o: ^core.Object) {
+	if local_p.right_hand == o { local_p.right_hand = nil }
+	if local_p.left_hand == o { local_p.left_hand = nil }
+	for r in nc.remotes {
+		if r.p.right_hand == o { r.p.right_hand = nil }
+		if r.p.left_hand == o { r.p.left_hand = nil }
+	}
+}
+
+// net_client_apply_entity makes the local object match the authoritative state: in the world
+// at its placement, or carried in a (local or remote) player's hand.
+@(private)
+net_client_apply_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, st: ^sim.Entity_Net, ents: ^core.Entities, local_p: ^player.Player) {
+	o := rep.obj
+	if !st.present {
+		return
+	}
+	if st.holder == 0 {
+		clear_holder_slots(nc, local_p, o)
+		if !rep.in_world {
+			o.parent = nil
+			o.remove_me = false
+			rep.in_world = true
+			if !core.entities_contains(ents, o) {
+				core.entities_add(ents, o)
+			}
+		}
+		o.parent = nil
+		o.transform = core.Transform{
+			position = {st.pos[0], st.pos[1], st.pos[2]},
+			rotation = core.quat_from_yaw(st.yaw),
+			scale    = 1.0,
+		}
+	} else {
+		if holder := find_player(nc, local_p, st.holder); holder != nil {
+			clear_holder_slots(nc, local_p, o)
+			if rep.in_world {
+				o.remove_me = true // entities_sweep drops it from the world list
+				rep.in_world = false
+			}
+			hand := player.Hand.Right if st.hand == 2 else player.Hand.Left
+			player.player_take(holder, o, hand, core.object_net_hold(o))
+		}
+	}
+	core.object_net_apply(o, st)
+}
+
+@(private)
+capture_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, local_p: ^player.Player) -> sim.Entity_Net {
+	o := rep.obj
+	st := sim.Entity_Net{id = o.net_id, present = true}
+	holder: u8 = 0
+	if o.parent != nil {
+		if o.parent == &local_p.anchor {
+			holder = nc.my_id
+		} else {
+			for r in nc.remotes {
+				if o.parent == &r.p.anchor {
+					holder = r.id
+					break
+				}
+			}
+		}
+	}
+	hand: u8 = 0
+	if holder != 0 {
+		if hp := find_player(nc, local_p, holder); hp != nil {
+			if hp.right_hand == o {
+				hand = 2
+			} else if hp.left_hand == o {
+				hand = 1
+			}
+		}
+	}
+	st.holder = holder
+	st.hand = hand
+	if holder == 0 {
+		wt := core.object_world_transform(o)
+		st.pos = {wt.position.x, wt.position.y, wt.position.z}
+		st.yaw = core.quat_yaw(wt.rotation)
+	}
+	core.object_net_capture(o, &st)
+	return st
+}
+
+// net_client_sync_entities detects local changes to replicated objects and pushes them to the
+// server (which accepts and rebroadcasts them). Call when connected.
+net_client_sync_entities :: proc(nc: ^Net_Client, ents: ^core.Entities, local_p: ^player.Player) {
+	if nc.state != .Connected {
+		return
+	}
+	buf: [proto.MAX_PACKET]u8
+	for &rep in nc.rep {
+		st := capture_entity(nc, &rep, local_p)
+		if rep.last_sent_valid && sim.entity_state_eq(&st, &rep.last_sent) {
+			continue
+		}
+		n := proto.encode_entity_update(buf[:], st)
+		net.send_udp(nc.sock, buf[:n], nc.server)
+		rep.last_sent = st
+		rep.last_sent_valid = true
+		rep.pending = true
+		rep.pending_deadline = time.tick_add(time.tick_now(), time.Duration(400_000_000))
+	}
 }
 
 // net_client_update_remotes smooths each remote player toward its latest snapshot and advances
