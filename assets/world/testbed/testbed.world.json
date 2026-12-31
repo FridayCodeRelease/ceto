@@ -50,11 +50,299 @@
       "scale": 1.0
     },
     {
-      "id": "ak47",
+      "id": "gun_ak47",
       "prefab": "item.ak47",
       "position": [
-        3,
+        -18.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
         0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_m16",
+      "prefab": "item.m16",
+      "position": [
+        -16.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_hk416",
+      "prefab": "item.hk416",
+      "position": [
+        -14.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_scar_l",
+      "prefab": "item.scar_l",
+      "position": [
+        -12.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_groza",
+      "prefab": "item.groza",
+      "position": [
+        -10.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_m249",
+      "prefab": "item.m249",
+      "position": [
+        -8.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_awm",
+      "prefab": "item.awm",
+      "position": [
+        -6.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_kar98k",
+      "prefab": "item.kar98k",
+      "position": [
+        -4.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_m24",
+      "prefab": "item.m24",
+      "position": [
+        -2.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_mk14",
+      "prefab": "item.mk14",
+      "position": [
+        0.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_mini14",
+      "prefab": "item.mini14",
+      "position": [
+        2.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_sks",
+      "prefab": "item.sks",
+      "position": [
+        4.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_vector",
+      "prefab": "item.vector",
+      "position": [
+        6.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_ump",
+      "prefab": "item.ump",
+      "position": [
+        8.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_uzi",
+      "prefab": "item.uzi",
+      "position": [
+        10.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_thompson",
+      "prefab": "item.thompson",
+      "position": [
+        12.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_m1897",
+      "prefab": "item.m1897",
+      "position": [
+        14.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_saiga12",
+      "prefab": "item.saiga12",
+      "position": [
+        16.0,
+        0.0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_beretta686",
+      "prefab": "item.beretta686",
+      "position": [
+        18.0,
+        0.0,
         0.3
       ],
       "rotation": [

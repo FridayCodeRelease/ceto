@@ -13,8 +13,9 @@
     "ammo": "30",
     "ammo_max": "30",
     "sight_x": "0.0",
-    "sight_y": "0.12",
-    "sight_z": "-0.16"
+    "sight_y": "0.128",
+    "sight_z": "0.02",
+    "sight": "iron"
   },
   "sockets": [
     {

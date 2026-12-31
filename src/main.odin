@@ -100,6 +100,22 @@ main :: proc() {
 	defer player.player_unload(&p)
 	player.player_spawn(&p, terrain, spawn_x, spawn_z, spawn_yaw)
 
+	// dev hooks for headless weapon / ADS screenshots:
+	//   CETO_EQUIP=item.ak47  equip that prefab in the right hand
+	//   CETO_SIGHTS=1         start looking down the sights
+	if eq := os.get_env_alloc("CETO_EQUIP", context.allocator); len(eq) > 0 {
+		if pf := core.prefab_library_get(&lib, string(eq)); pf != nil {
+			if o := core.spawn_prefab(&reg, &lib, &ents, pf, core.transform_identity()); o != nil {
+				player.player_take(&p, o, .Right, core.object_net_hold(o))
+				o.remove_me = true
+				core.entities_sweep(&ents)
+			}
+		}
+	}
+	if len(os.get_env_alloc("CETO_SIGHTS", context.allocator)) > 0 {
+		p.sights = true
+	}
+
 	cam: engine.ThirdPersonCamera
 	// camera sits behind the player: looking along the player's facing (yaw + PI)
 	engine.camera_init(&cam, p.position, p.yaw + engine.PI)
@@ -238,6 +254,9 @@ main :: proc() {
 		engine.ui_begin(&ui, frame_dt)
 		engine.ui_update(&ui)
 
+		// full ADS through an optic hides the world player+weapon (the overlay is the reticle)
+		optic_ads := game.reticle_is_optic(&p) && cam.sights > 0.9
+
 		// ---- shadow-map pass: render casters from the sun's view ----
 		engine.lighting_shadow_begin(p.render_pos)
 		for _, pf in lib.prefabs {
@@ -246,7 +265,7 @@ main :: proc() {
 		engine.lighting_apply_shadow(&p.model)
 		for r in nc.remotes { engine.lighting_apply_shadow(&r.p.model) }
 		core.entities_draw(&ents)
-		player.player_draw(&p)
+		if !optic_ads { player.player_draw(&p) }
 		for r in nc.remotes { player.player_draw(r.p) }
 		engine.lighting_shadow_end()
 		for _, pf in lib.prefabs {
@@ -261,13 +280,14 @@ main :: proc() {
 		draw_sky(&cam)
 		rl.BeginMode3D(cam.cam)
 		core.entities_draw(&ents)
-		player.player_draw(&p)
+		if !optic_ads { player.player_draw(&p) }
 		for r in nc.remotes { player.player_draw(r.p) }
 		if grip_debug { player.player_draw_grip_debug(&p) }
 		rl.EndMode3D()
 		if !engine.ui_any_modal(&ui) {
 			draw_interact_prompt(&cam, &interact)
 			draw_crosshair(&cam, &p)
+			game.draw_sight_reticle(&p, &cam)
 		}
 		draw_hud(&p)
 		draw_net_status(&nc)

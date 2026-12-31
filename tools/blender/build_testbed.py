@@ -177,6 +177,11 @@ with open(os.path.join(OUT_DIR, "testbed.prefab.json"), "w") as f:
     f.write("\n")
 
 # ---- world manifest (level) ------------------------------------------------
+ARSENAL = ["ak47", "m16", "hk416", "scar_l", "groza", "m249", "awm", "kar98k", "m24",
+           "mk14", "mini14", "sks", "vector", "ump", "uzi", "thompson", "m1897",
+           "saiga12", "beretta686"]
+
+
 def inst(id, prefab, pos, rot=(0, 0, 0, 1), scale=1.0):
     return {"id": id, "prefab": prefab, "position": [pos[0], pos[1], pos[2]], "rotation": list(rot), "scale": scale}
 
@@ -186,7 +191,8 @@ world = {
         inst("terrain", "world.testbed", [0, 0, 0]),
         inst("spawn_player", "spawn.player", [0, 0, -2.5]),
         inst("flag", "item.flag", [0, 0, 0]),
-        inst("ak47", "item.ak47", [3.0, 0.0, 0.3]),
+        *[inst("gun_" + st, "item." + st, [-18.0 + i * 2.0, 0.0, 0.3])
+          for i, st in enumerate(ARSENAL)],
         inst("ref_tree", "prop.tree_09_round_green", [-6.5, 0, 2.0]),
         inst("ref_rock", "prop.rock_00101", [6.5, 0, 2.0]),
     ],

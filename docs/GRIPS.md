@@ -56,6 +56,14 @@ wrist position without solving the elbow and shoulder.
 
 ## Author a new item
 
+Weapon sight params (used by `game/ui_reticle.odin` and the ADS camera):
+- `sight` = `iron` (default) | `dot` | `holo` | `scope` — which reticle overlay is drawn
+  when the player taps RMB into full ADS. Iron keeps the 3D gun as the reticle; optics hide
+  the world player/weapon and draw the screen-space overlay instead.
+- `sight_x/y/z` — the eye point in item space (the camera sits here at full ADS). For iron
+  sights this is the line through the rear notch and front post. `build_weapon.py` derives
+  `sight_y` from the front-sight tip and `sight_z` just behind it from the mesh bounds.
+
 1. Make the item in Blender, export a glTF/GLB mesh in its own prefab folder
    (`assets/item/my_item/my_item.glb`), create a `my_item.prefab.json` sidecar
    with `classname: item.pickup`; set `params.hand` to `right` or `left`.

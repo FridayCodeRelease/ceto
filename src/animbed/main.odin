@@ -120,7 +120,8 @@ world_init :: proc(w: ^World) {
 		if o.classname == "terrain.island" || o.classname == "terrain.heightfield" {
 			w.terrain = island.island_terrain_query((^island.Island)(o.payload))
 		}
-		if o.prefab != nil && core.prefab_two_handed(o.prefab) { w.gun = o }
+		if o.prefab != nil && o.prefab.name == "item.ak47" { w.gun = o }
+		else if w.gun == nil && o.prefab != nil && core.prefab_two_handed(o.prefab) { w.gun = o }
 		if o.prefab != nil && o.prefab.name == "item.flag" { w.flag = o }
 	}
 }

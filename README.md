@@ -23,7 +23,8 @@ make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Shift** sprint
 (forward only), **Ctrl** walk, **Space** jump / climb the ledge you face, **C** crouch,
-**Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = sights,
+**Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = full ADS
+(the screen becomes the equipped sight's reticle; tap again to leave),
 **Alt** free look, **R** reload, **F** interact, **H** impact reaction, **G** drop, **M** map, **Tab** inventory,
 **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
@@ -31,7 +32,8 @@ Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for t
 mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
 (synthetic forward/run), `CETO_AUTOPICK=1` (auto-interact — headless pickup), `CETO_SERVER=ip:port`
 (auto-join a server on launch), `CETO_UI=map|inventory|menu` (open a UI panel for headless
-screenshots).
+screenshots), `CETO_EQUIP=item.awm` (equip a weapon in the right hand) and `CETO_SIGHTS=1`
+(start looking down the sights).
 
 ## Read these first
 
@@ -56,7 +58,9 @@ assets/                  authored assets, one folder per prefab (mirrors src/)
   world/overworld/       overworld.blend (level) + overworld.world.json (export)
   prop/<name>/           scene props: <name>.glb + <name>.prefab.json (prop.static)
   item/flag/             item.flag pickup prefab (classname item.pickup, grip socket + pose)
-  item/ak47/             item.ak47 two-handed weapon (mesh+texture, grip sockets, sight)
+  item/<stem>/           the TslGame firearm arsenal: ak47 m16 hk416 scar_l groza m249 awm
+                         kar98k m24 mk14 mini14 sks vector ump uzi thompson m1897 saiga12
+                         beretta686 (two-handed weapons: grip sockets, sight, ammo)
   spawn/player/          spawn.player marker prefab (capsule; invisible in-game)
   world/testbed/         testbed level: testbed.glb + .prefab.json + .height + .world.json
   palette/               ceto_palette.blend (Asset Browser library)
