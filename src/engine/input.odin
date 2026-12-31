@@ -23,7 +23,7 @@ Action :: enum {
 	Map,           // toggle the full map (default: M)
 	Inventory,     // toggle the inventory (default: Tab)
 	Release_Mouse, // free/lock the cursor manually (default: `)
-	Quit,
+	Back,          // close the open UI, or open the menu if none is up (default: Esc)
 }
 
 Binding_Device :: enum {
@@ -59,7 +59,7 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Map]           = {.Key,   c.int(rl.KeyboardKey.M)}
 	b.slots[.Inventory]     = {.Key,   c.int(rl.KeyboardKey.TAB)}
 	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.GRAVE)}
-	b.slots[.Quit]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
+	b.slots[.Back]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
 }
 
@@ -133,7 +133,7 @@ Input :: struct {
 	map_pressed:       bool,
 	inventory_pressed: bool,
 	mouse_delta:       rl.Vector2,
-	quit:              bool,
+	back_pressed:      bool,
 	release_mouse:     bool,
 }
 
@@ -164,7 +164,7 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.drop_pressed = action_pressed(.Drop)
 	inp.map_pressed = action_pressed(.Map)
 	inp.inventory_pressed = action_pressed(.Inventory)
-	inp.quit = action_pressed(.Quit)
+	inp.back_pressed = action_pressed(.Back)
 	inp.release_mouse = action_pressed(.Release_Mouse)
 
 	if captured {

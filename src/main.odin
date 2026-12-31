@@ -124,6 +124,7 @@ main :: proc() {
 		switch string(ui_req) {
 		case "map":       game.ui_state_toggle_map(&ui_state)
 		case "inventory": game.ui_state_toggle_inventory(&ui_state)
+		case "menu":      ui_state.menu.panel.visible = true
 		}
 	}
 
@@ -148,9 +149,12 @@ main :: proc() {
 		if auto_pick && frame == 20 {
 			inp.interact_pressed = true // synthetic interact for headless pickup test
 		}
-		if inp.quit { break }
+		if ui_state.menu.quit_requested { break }
 		if inp.release_mouse {
 			captured = !captured
+		}
+		if inp.back_pressed {
+			game.ui_state_back(&ui_state)
 		}
 		if inp.map_pressed {
 			game.ui_state_toggle_map(&ui_state)
@@ -276,6 +280,6 @@ draw_hud :: proc(p: ^player.Player) {
 	rl.DrawFPS(10, 10)
 	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
 	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD  Shift run  Space jump  F interact  LMB use  G drop  M map  Tab inventory  Backtick capture  Esc quit")
+	help := cstring("WASD  Shift run  Space jump  F interact  LMB use  G drop  M map  Tab inventory  Backtick capture  Esc menu")
 	rl.DrawText(help, 10, config.WINDOW_H - 28, 18, config.C_UI_TEXT)
 }

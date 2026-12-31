@@ -10,6 +10,7 @@ UI_State :: struct {
 	minimap:    Minimap_Panel,
 	map_screen: Map_Screen_Panel,
 	inventory:  Inventory_Panel,
+	menu:       Menu_Panel,
 }
 
 ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path: cstring, world_size: f32) {
@@ -41,16 +42,25 @@ ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path:
 		vtable  = &inventory_vtable,
 		data    = &s.inventory,
 	}
+	s.menu.panel = engine.UI_Panel{
+		name    = "menu",
+		visible = false,
+		modal   = true,
+		vtable  = &menu_vtable,
+		data    = &s.menu,
+	}
 
 	engine.ui_add(ui, &s.minimap.panel)
 	engine.ui_add(ui, &s.map_screen.panel)
 	engine.ui_add(ui, &s.inventory.panel)
+	engine.ui_add(ui, &s.menu.panel)
 }
 
 ui_state_toggle_map :: proc(s: ^UI_State) {
 	s.map_screen.panel.visible = !s.map_screen.panel.visible
 	if s.map_screen.panel.visible {
 		s.inventory.panel.visible = false
+		s.menu.panel.visible = false
 	}
 }
 
@@ -58,7 +68,25 @@ ui_state_toggle_inventory :: proc(s: ^UI_State) {
 	s.inventory.panel.visible = !s.inventory.panel.visible
 	if s.inventory.panel.visible {
 		s.map_screen.panel.visible = false
+		s.menu.panel.visible = false
 	}
+}
+
+// ui_state_back implements Esc: close the top-most open UI, or open the menu if none is up.
+ui_state_back :: proc(s: ^UI_State) {
+	if s.menu.panel.visible {
+		s.menu.panel.visible = false
+		return
+	}
+	if s.map_screen.panel.visible {
+		s.map_screen.panel.visible = false
+		return
+	}
+	if s.inventory.panel.visible {
+		s.inventory.panel.visible = false
+		return
+	}
+	s.menu.panel.visible = true
 }
 
 ui_state_destroy :: proc(s: ^UI_State) {

@@ -19,7 +19,7 @@ make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move, **Shift** run,
 **Space** jump, **F** interact, **LMB** use held item, **G** drop, **M** map,
-**Tab** inventory, **mouse** look, `` ` `` release/capture cursor, **Esc** quit.
+**Tab** inventory, **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
 mechanics testbed). Dev hooks: `CETO_SHOT`, `CETO_AUTORUN`, `CETO_AUTOPICK`.
@@ -76,6 +76,7 @@ src/
   game/ui.odin           UI state: minimap, full map (M), inventory (Tab)
   game/ui_map.odin       map view + minimap/full-map panels
   game/ui_inventory.odin inventory screen
+  game/ui_menu.odin      menu panel (Esc when no UI up): Quit Game
   game/objects/          base objects: prop.static, item.pickup (pickup/verb/hand/hold)
   world/island/          the island prefab object (classname "terrain.island")
 docs/                    conventions + manifest schema + Blender workflow

@@ -85,6 +85,7 @@ src/
   game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
+  game/ui_menu.odin                  menu panel (Esc when no UI is up): Quit Game button
   world/island/island.odin           the island prefab object (classname terrain.island)
 docs/                                CONVENTIONS.md, MANIFEST.md, BLENDER_WORKFLOW.md
 AGENTS.md  README.md  Makefile  run.sh
@@ -200,7 +201,7 @@ Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1` (synthe
 forward/run input for headless testing).
 
 Controls: **WASD** move, **Shift** run, **Space** jump, **mouse** look, **Tab**
-capture/release cursor, **Esc** quit.
+capture/release cursor, **Esc** closes the open UI or opens the menu (Quit Game).
 
 ### The Blender level-editing loop (the world)
 
@@ -437,8 +438,10 @@ tools/blender/bridge/
   the terrain prefab param `map`. It covers `[-world_size/2, +world_size/2]` in world X/Z,
   north-up (image top = -Z, left = -X). The player marker maps world→UV via `map_uv`.
   Regenerate with `make island` / `make testbed`.
-- **Input**: Map = M, Inventory = Tab; the manual cursor toggle moved to `` ` `` (backtick).
-  Modal panels release the cursor automatically.
+- **Input**: Map = M, Inventory = Tab, Back/Menu = **Esc**; manual cursor toggle = `` ` ``.
+  Modal panels release the cursor automatically. **Esc (`Action.Back`)**: closes the top-most
+  open UI (menu > map > inventory); if none is up it opens the menu panel, whose single
+  "QUIT GAME" button sets `menu.quit_requested` and `main` exits. Esc never quits directly.
 - **Dev hook**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots.
 
 ## 17. Read more
