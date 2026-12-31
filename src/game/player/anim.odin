@@ -81,6 +81,8 @@ Anim :: struct {
 	action_w:    f32,
 	action_clip: Clip_Id,
 	action_ph:   f32,
+	use_ext:     bool, // the action clip comes from p.act_clip (weapon operation retarget)
+	ext_fire:    bool, // ... and it is a recoil clip applied additively over the carry pose
 	ik_scale:    f32, // how much the ground may move the feet
 	raw_toe:     [Hand]rl.Vector3, // feet of the target motion, ignoring any transition
 	raw_height:  [Hand]f32,
@@ -138,13 +140,13 @@ body_velocity :: proc(p: ^Player) -> [2]f32 {
 
 // ---- actions --------------------------------------------------------------------
 @(private)
-action_length :: proc(a: Action) -> f32 {
+action_length :: proc(p: ^Player, a: Action) -> f32 {
 	switch a {
 	case .None:   return 0
 	case .Punch:  return CLIP_INFO[.Punch].dur / config.ACTION_PUNCH_RATE
 	case .Impact: return CLIP_INFO[.Impact].dur / config.ACTION_IMPACT_RATE
-	case .Fire:   return CLIP_INFO[.Fire].dur
-	case .Reload: return config.WEAPON_RELOAD_TIME
+	case .Fire:   return p.act_clip_dur if p.act_clip_valid && p.anim.use_ext else CLIP_INFO[.Fire].dur
+	case .Reload: return p.act_clip_dur if p.act_clip_valid && p.anim.use_ext else config.WEAPON_RELOAD_TIME
 	}
 	return 0
 }
@@ -154,22 +156,29 @@ actions_advance :: proc(p: ^Player, dt: f32) {
 	a := &p.anim
 	if p.action != .None {
 		p.action_t += dt
-		if p.action_t >= action_length(p.action) { p.action = .None }
+		if p.action_t >= action_length(p, p.action) { p.action = .None }
 	}
 	want: f32 = 0
 	rise: f32 = 15
 	switch p.action {
 	case .Punch, .Impact:
 		a.action_clip = .Punch if p.action == .Punch else .Impact
-		a.action_ph = p.action_t / action_length(p.action)
+		a.action_ph = p.action_t / action_length(p, p.action)
 		if a.action_ph < 0.72 { want = 1 } // start returning before the clip ends
 	case .Fire:
 		// the firing-rig recoil clip plays over the carry pose; snap in, ease back out
 		a.action_clip = .Fire
-		a.action_ph = clamp(p.action_t / action_length(p.action), 0, 1)
+		a.action_ph = clamp(p.action_t / action_length(p, p.action), 0, 1)
 		if a.action_ph < 0.72 { want = 1 }
 		rise = 40
-	case .Reload, .None:
+	case .Reload:
+		if p.anim.use_ext {
+			a.action_ph = clamp(p.action_t / action_length(p, p.action), 0, 1)
+			want = 1
+		} else {
+			a.action_ph = min(1, a.action_ph + dt * 1.2)
+		}
+	case .None:
 		a.action_ph = min(1, a.action_ph + dt * 1.2)
 	}
 	a.action_w = approach(a.action_w, want, rise if want > 0 else 11, dt)
@@ -569,7 +578,25 @@ turn_hips :: proc(p: ^Player, l: ^engine.Local_Pose, yaw: f32) {
 @(private)
 action_layer :: proc(p: ^Player, base: ^engine.Local_Pose, hspd: f32) {
 	a := &p.anim
-	act := engine.clip_sample(p.clips[a.action_clip], a.action_ph)
+	if a.ext_fire && p.act_clip_valid {
+		// firing recoil: apply the clip's delta from its own frame 0 (hipfire base) to the
+		// torso only, additively. The clip is authored as an aim-stance recoil cycle, so
+		// taking the relative rotation keeps our carry pose and just kicks the chest/head.
+		act0 := engine.clip_sample(p.act_clip, 0)
+		act := engine.clip_sample(p.act_clip, a.action_ph)
+		w := a.action_w
+		for b in ([5]int{p.bone.spine, p.bone.spine1, p.bone.spine2, p.bone.neck, p.bone.head}) {
+			rel := engine.quat_unit(conj(act0.rot[b]) * act.rot[b])
+			base.rot[b] = engine.quat_unit(base.rot[b] * engine.quat_mix(engine.Quat(1), rel, w))
+		}
+		return
+	}
+	act: engine.Local_Pose
+	if a.use_ext {
+		act = engine.clip_sample(p.act_clip, a.action_ph)
+	} else {
+		act = engine.clip_sample(p.clips[a.action_clip], a.action_ph)
+	}
 	still: f32 = 0
 	if a.motion == .Ground && a.crouch < 0.05 { still = 1 - engine.smoothstep(0.2, 1.5, max(hspd, a.speed)) }
 	full := a.action_w * still

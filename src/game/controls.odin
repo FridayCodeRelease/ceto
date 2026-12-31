@@ -5,13 +5,16 @@
 package game
 
 import engine "../engine"
+import core "../core"
 import config "../config"
 import player "player"
 import objects "objects"
 
 Controls :: struct {
-	aim_held:  f32, // how long the aim button has been down
-	reloading: bool,
+	aim_held:   f32, // how long the aim button has been down
+	reloading:  bool,
+	fire_cool:  f32, // seconds until the next shot (weapon fire_rate)
+	burst_left: int, // rounds still owed by a burst
 }
 
 controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPersonCamera, inp: engine.Input, dt: f32) {
@@ -38,16 +41,34 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	if inp.walk { p.gait = .Walk } else if inp.run && !p.aiming && p.raise_t <= 0 && !busy { p.gait = .Sprint }
 	if !cam.free_look { p.aim_pitch = -cam.pitch }
 
-	// ---- use ----
-	if inp.primary_pressed && !busy {
-		if armed {
-			if p.action != .Fire && objects.pickup_try_fire(p.right_hand, &p.anchor) {
+	// ---- use: fire (chain/semi/burst per weapon) or punch ----
+	if ct.fire_cool > 0 { ct.fire_cool = max(0, ct.fire_cool - dt) }
+	if !armed || busy { ct.burst_left = 0 }
+	if armed && !busy {
+		mode := core.object_param(p.right_hand, "fire_mode", "semi")
+		burst := int(core.object_param_f32(p.right_hand, "burst", 3))
+		want := false
+		switch mode {
+		case "auto":  want = inp.primary_down || inp.primary_pressed // hold chains shots
+		case "burst":
+			if inp.primary_pressed { ct.burst_left = burst }
+			want = ct.burst_left > 0
+		case:         want = inp.primary_pressed // semi: one shot per click
+		}
+		if want && ct.fire_cool <= 0 && (p.action == .None || p.action == .Fire) {
+			if objects.pickup_try_fire(p.right_hand, &p.anchor) {
 				player.player_action(p, .Fire)
 				cam.pitch = max(config.CAM_PITCH_MIN, cam.pitch - config.WEAPON_CAM_KICK)
+				rpm := core.object_param_f32(p.right_hand, "fire_rate", 600)
+				ct.fire_cool = 60.0 / max(rpm, 1)
+				if mode == "burst" { ct.burst_left -= 1 }
+			} else { // empty click: wait a beat
+				ct.burst_left = 0
+				ct.fire_cool = 0.25
 			}
-		} else {
-			player.player_action(p, .Punch)
 		}
+	} else if !armed && inp.primary_pressed && !busy {
+		player.player_action(p, .Punch)
 	}
 	if inp.reload_pressed && armed && !busy && objects.pickup_can_reload(p.right_hand) {
 		if player.player_action(p, .Reload) { ct.reloading = true }

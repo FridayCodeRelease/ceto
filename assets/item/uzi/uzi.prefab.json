@@ -15,7 +15,12 @@
     "sight": "iron",
     "sight_x": "0.0",
     "sight_y": "0.109",
-    "sight_z": "-0.07"
+    "sight_z": "-0.07",
+    "fire_mode": "auto",
+    "fire_rate": "1000",
+    "reload_time": "2.55",
+    "recoil_clip": "recoil_9",
+    "recoil_time": "0.833"
   },
   "sockets": [
     {

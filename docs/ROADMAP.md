@@ -88,3 +88,10 @@ See AGENTS.md §18 ("How we work") for the reasoning.
   sound unsuppressed); reload/equip sounds; shell-drop casings; per-weapon fire rate/auto
   fire; tracers/impact decals; rifle fire montages from `TslGame-WindowsNoEditor_etc.pak`
   (Characters/Animations/Human_Biped/Military_Rifle) could replace the Mixamo `fire` clip.
+
+
+## Weapon animation notes
+- Reloads and per-caliber firing recoil now come from the PUBG humanoid sequences (retargeted
+  to the Mixamo rig). Fire modes/rates are per-prefab (`fire_mode`/`fire_rate`/`burst`).
+- Follow-ups: firemode-switch montages, bolt-action cycles per sniper, the weapon-rig
+  mag/bolt animations (needs skeletal weapon meshes), prone/crouch reload variants.

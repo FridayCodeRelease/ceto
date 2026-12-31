@@ -181,6 +181,18 @@ main :: proc() {
 		fire_dev = 89
 		if n, ok := strconv.parse_int(string(fv)); ok { fire_dev = n }
 	}
+	// CETO_HOLD_FIRE=<frame> holds the trigger from that frame on (chain-fire test)
+	hold_fire := -1
+	if hv := os.get_env_alloc("CETO_HOLD_FIRE", context.allocator); len(hv) > 0 {
+		hold_fire = 30
+		if n, ok := strconv.parse_int(string(hv)); ok { hold_fire = n }
+	}
+	// CETO_RELOAD=<frame> presses reload on that frame (headless reload-anim test)
+	reload_dev := -1
+	if rv := os.get_env_alloc("CETO_RELOAD", context.allocator); len(rv) > 0 {
+		reload_dev = 30
+		if n, ok := strconv.parse_int(string(rv)); ok { reload_dev = n }
+	}
 	// Force a stance in the testbed (works with CETO_AUTORUN/CETO_SHOT).
 	switch string(os.get_env_alloc("CETO_STANCE", context.allocator)) {
 	case "crouch": p.stance_wish = .Crouch
@@ -200,6 +212,11 @@ main :: proc() {
 		}
 		if fire_dev >= 0 && frame == fire_dev {
 			inp.primary_pressed = true // synthetic fire for headless flash/sound test
+		}
+		if reload_dev >= 0 && frame == reload_dev { inp.reload_pressed = true }
+		if hold_fire >= 0 && frame >= hold_fire {
+			inp.primary_down = true
+			if frame == hold_fire { inp.primary_pressed = true }
 		}
 		if ui_state.menu.quit_requested { break }
 		if inp.release_mouse {
@@ -317,7 +334,11 @@ main :: proc() {
 		}
 	}
 
-	fmt.printfln("ceto: exit pos=(%.1f, %.1f, %.1f) motion=%v", p.position.x, p.position.y, p.position.z, p.anim.motion)
+	if ammo, ok := objects.pickup_ammo(p.right_hand); ok {
+		fmt.printfln("ceto: exit pos=(%.1f, %.1f, %.1f) motion=%v ammo=%.0f", p.position.x, p.position.y, p.position.z, p.anim.motion, ammo)
+	} else {
+		fmt.printfln("ceto: exit pos=(%.1f, %.1f, %.1f) motion=%v", p.position.x, p.position.y, p.position.z, p.anim.motion)
+	}
 }
 
 @(private)

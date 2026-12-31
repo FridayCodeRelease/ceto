@@ -15,7 +15,12 @@
     "sight": "holo",
     "sight_x": "0.0",
     "sight_y": "0.12",
-    "sight_z": "0.025"
+    "sight_z": "0.025",
+    "fire_mode": "auto",
+    "fire_rate": "700",
+    "reload_time": "1.9",
+    "recoil_clip": "recoil_556",
+    "recoil_time": "0.833"
   },
   "sockets": [
     {

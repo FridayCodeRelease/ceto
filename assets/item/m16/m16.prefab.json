@@ -15,7 +15,13 @@
     "sight": "dot",
     "sight_x": "0.0",
     "sight_y": "0.16",
-    "sight_z": "0.078"
+    "sight_z": "0.078",
+    "fire_mode": "burst",
+    "fire_rate": "900",
+    "burst": "3",
+    "recoil_clip": "recoil_556",
+    "recoil_time": "0.833",
+    "reload_time": "1.9"
   },
   "sockets": [
     {

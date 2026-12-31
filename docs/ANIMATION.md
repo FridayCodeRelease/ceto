@@ -53,3 +53,18 @@ Columns: `slide` planted-foot speed (cm/s) · `float`/`sink` feet above/below gr
 elbow raised sideways (deg) · `grip` hand-to-socket error (mm) · `bone` stretch (%).
 
 It cannot judge style or feel. Look at the strips, then play it.
+
+
+## Weapon-operation clips (retargeted from the PUBG paks)
+
+`tools/extract_weapon_anims.py` exports the TslGame per-weapon humanoid reload and per-caliber
+recoil sequences (umodel `.psa` + reference `.psk`) and `tools/blender/add_psa_clip.py`
+retargets them onto the Mixamo rig, appending clips to `player.glb`:
+
+- `reload_<stem>` (one per firearm; full-body base sequence composed with its additive delta)
+- `recoil_<cal>` (`762`, `762_ebr`, `556`, `9`, `12cal`, `sniper`; hipfire base + additive recoil)
+
+Retarget method: convert UE cm/Z-up to ceto m/Y-up, compute each mapped bone's world delta
+from rest `D = W_anim * W_rest^-1`, align the source rest bone direction to the target rest
+direction, then `T_world = D * Align * T_rest`. In game the reload clip drives both arms (gun
+follows the right wrist anchor); the recoil clip is applied as a small additive torso delta.

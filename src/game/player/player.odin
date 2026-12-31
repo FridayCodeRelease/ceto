@@ -13,6 +13,8 @@ package player
 
 import rl "vendor:raylib"
 import "core:c"
+import "core:fmt"
+import "core:strings"
 
 import config "../../config"
 import engine "../../engine"
@@ -71,6 +73,11 @@ Player :: struct {
 	terrain:     core.Terrain_Query,
 	model:       rl.Model,
 	clips:       [Clip_Id]engine.Clip,
+	// weapon-operation clips (retargeted PUBG humanoid anims, named reload_<stem>/recoil_<cal>)
+	weapon_clips: map[string]engine.Clip,
+	act_clip:     engine.Clip,
+	act_clip_dur: f32,
+	act_clip_valid: bool,
 	anim:        Anim,
 	feet:        [Hand]Foot,
 	lip_hold:    f32, // hands pinned to a ledge
@@ -125,6 +132,15 @@ player_load :: proc(p: ^Player) -> bool {
 			rl.TraceLog(.WARNING, "player.glb has no clip '%s'", rl.TextFormat("%s", raw_data(CLIP_INFO[id].name)))
 			return false
 		}
+	}
+	// extra weapon-operation clips: anything named reload_* / recoil_*
+	p.weapon_clips = make(map[string]engine.Clip)
+	for i in 0 ..< int(cnt) {
+		name := string(cstring(raw_data(anims[i].name[:])))
+		if !has_prefix(name, "reload_") && !has_prefix(name, "recoil_") {
+			continue
+		}
+		p.weapon_clips[strings.clone(name)] = engine.clip_load(&p.pose, anims[i])
 	}
 	return true
 }
@@ -235,6 +251,10 @@ player_body :: proc(p: ^Player) -> sim.Body {
 	return sim.Body{pos = {p.position.x, p.position.y, p.position.z}}
 }
 
+has_prefix :: proc(s, pre: string) -> bool {
+	return len(s) >= len(pre) && s[:len(pre)] == pre
+}
+
 // player_action starts a one-shot upper-body action. Firing may interrupt itself.
 player_action :: proc(p: ^Player, a: Action) -> bool {
 	if p.mantle.phase != .None { return false }
@@ -242,6 +262,33 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 	p.action = a
 	p.action_t = 0
 	p.action_seq += 1
+	p.act_clip_valid = false
+	p.anim.use_ext = false
+	gun := p.right_hand
+	if gun != nil && gun.prefab != nil && (a == .Reload || a == .Fire) {
+		name := ""
+		dur: f32 = 0
+		switch a {
+		case .Reload:
+			name = fmt.aprintf("reload_%s", core.prefab_stem(gun.prefab.name))
+			dur = core.object_param_f32(gun, "reload_time", 0)
+		case .Fire:
+			if rc := core.object_param(gun, "recoil_clip", ""); len(rc) > 0 {
+				name = rc
+				dur = core.object_param_f32(gun, "recoil_time", 0)
+			}
+		case .None, .Punch, .Impact:
+		}
+		if len(name) > 0 {
+			if c, ok := p.weapon_clips[name]; ok {
+				p.act_clip = c
+				p.act_clip_dur = dur if dur > 0 else f32(len(c.frames) - 1) / 60.0
+				p.act_clip_valid = true
+				p.anim.use_ext = true
+			}
+		}
+	}
+	p.anim.ext_fire = a == .Fire && p.act_clip_valid
 	if a == .Fire {
 		p.raise_t = config.WEAPON_RAISE_HOLD
 		p.recoil_vel += config.WEAPON_RECOIL_KICK
@@ -283,7 +330,12 @@ player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 		engine.pose_from_local(&p.pose, &local)
 		legs_solve(p, dt)                  // feet meet the ground and stay put
 		if weapon_held(p) != nil || p.weapon.weight > 0 {
-			weapon_solve(p)                // chest, head, gun, both hands
+			if p.action == .Reload && p.act_clip_valid && p.anim.use_ext {
+				// retargeted humanoid reload clip drives both arms; the gun rides the right
+				// wrist (hand anchor + socket hold) instead of the IK hold
+			} else {
+				weapon_solve(p)            // chest, head, gun, both hands
+			}
 		} else {
 			look_solve(p, 1)
 		}
@@ -344,6 +396,8 @@ player_forget_item :: proc(p: ^Player, item: ^core.Object) {
 player_unload :: proc(p: ^Player) {
 	engine.pose_destroy(&p.pose)
 	for &clip in p.clips { engine.clip_unload(&clip) }
+	for _, &c in p.weapon_clips { engine.clip_unload(&c) }
+	delete(p.weapon_clips)
 	if p.model.meshCount > 0 {
 		rl.UnloadModel(p.model)
 	}

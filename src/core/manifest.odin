@@ -39,7 +39,6 @@ Child_JSON :: struct {
 	params: map[string]string,
 }
 
-@(private)
 prefab_stem :: proc(name: string) -> string {
 	for i := len(name) - 1; i >= 0; i -= 1 {
 		if name[i] == '.' {

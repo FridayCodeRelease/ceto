@@ -209,6 +209,12 @@ pickup_try_fire :: proc(o: ^core.Object, actor: ^core.Object = nil) -> bool {
 	return true
 }
 
+// pickup_ammo reports the rounds left in a firearm (ok = false if not a firearm).
+pickup_ammo :: proc(o: ^core.Object) -> (ammo: f32, ok: bool) {
+	if !pickup_is_firearm(o) { return 0, false }
+	return ((^Pickup)(o.payload)).ammo, true
+}
+
 pickup_can_reload :: proc(o: ^core.Object) -> bool {
 	if !pickup_is_firearm(o) { return false }
 	p := (^Pickup)(o.payload)

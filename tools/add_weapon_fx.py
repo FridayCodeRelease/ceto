@@ -17,6 +17,17 @@ import glob, json, os, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ITEM_DIR = os.path.join(ROOT, "assets", "item")
 
+# fire mode + rate (rounds/min) per weapon (PUBG values)
+FIRE = {
+    "ak47": ("auto", 600), "m16": ("burst", 900), "hk416": ("auto", 700),
+    "scar_l": ("auto", 600), "groza": ("auto", 750), "m249": ("auto", 750),
+    "awm": ("semi", 35), "kar98k": ("semi", 30), "m24": ("semi", 35),
+    "mk14": ("auto", 600), "mini14": ("semi", 400), "sks": ("semi", 300),
+    "vector": ("auto", 1100), "ump": ("auto", 650), "uzi": ("auto", 1000),
+    "thompson": ("auto", 700), "m1897": ("semi", 80), "saiga12": ("semi", 240),
+    "beretta686": ("semi", 150),
+}
+
 
 def glb_positions(path):
     d = open(path, "rb").read()
@@ -98,6 +109,11 @@ def main():
                         "rotation": [0, 0, 0, 1], "scale": 1})
         pf["sockets"] = sockets
         pf["children"] = fx_children(stem)
+        mode, rpm = FIRE.get(stem, ("semi", 300))
+        pf.setdefault("params", {})["fire_mode"] = mode
+        pf["params"]["fire_rate"] = str(rpm)
+        if mode == "burst":
+            pf["params"]["burst"] = "3"
         with open(pf_path, "w") as f:
             json.dump(pf, f, indent=2); f.write("\n")
         print("%-11s muzzle=%s children=%d" % (stem, sockets[-1]["position"], len(pf["children"])))

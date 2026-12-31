@@ -137,9 +137,12 @@ weapon_solve :: proc(p: ^Player) {
 	pitch := clamp(p.aim_pitch, -1.1, 1.0) * h.aim
 	prone := p.stance == .Prone
 
+	// an additive recoil (ext_fire) rides the carry pose: keep the aim solve fully engaged
+	act_atten := f32(0)
+	if !p.anim.ext_fire { act_atten = 0.75 * p.anim.action_w }
 	if !prone {
 		goal := euler(-h.blade, pitch * 0.55 - h.lean, 0)
-		chest_solve(p, goal, ease * (1 - 0.75 * p.anim.action_w))
+		chest_solve(p, goal, ease * (1 - act_atten))
 	}
 	look_solve(p, ease)
 

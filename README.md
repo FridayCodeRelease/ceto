@@ -23,7 +23,7 @@ make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Shift** sprint
 (forward only), **Ctrl** walk, **Space** jump / climb the ledge you face, **C** crouch,
-**Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = full ADS
+**Z** prone, **LMB** fire held gun (hold for auto/burst chains; else punch), **RMB** hold = shoulder aim, tap = full ADS
 (the screen becomes the equipped sight's reticle; tap again to leave),
 **Alt** free look, **R** reload, **F** interact, **H** impact reaction, **G** drop, **M** map, **Tab** inventory,
 **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
@@ -33,7 +33,8 @@ mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CET
 (synthetic forward/run), `CETO_AUTOPICK=1` (auto-interact — headless pickup), `CETO_SERVER=ip:port`
 (auto-join a server on launch), `CETO_UI=map|inventory|menu` (open a UI panel for headless
 screenshots), `CETO_EQUIP=item.awm` (equip a weapon in the right hand), `CETO_SIGHTS=1`
-(start looking down the sights) and `CETO_FIRE=<frame>` (fire on that frame).
+(start looking down the sights), `CETO_FIRE=<frame>` (fire on that frame),
+`CETO_HOLD_FIRE=<frame>` (hold the trigger for chain fire) and `CETO_RELOAD=<frame>`.
 
 ## Read these first
 

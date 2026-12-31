@@ -73,7 +73,9 @@ tools/blender/                       Blender scripts (headless + addon)
   build_ak47.py                      umodel AK-47 export -> item.ak47 prefab (sockets/sight/fingers)
   build_suppressor.py                umodel suppressor glTF -> item.suppressor (attachment)
   ../add_weapon_fx.py                add socket.muzzle + fx.muzzle_flash/fx.sound children to firearms
+  add_psa_clip.py                    retarget a UE .psa (PSK ref skeleton) -> clip in player.glb
   ../extract_weapon_audio.py         WeaponsBank.bnk -> assets/audio/weapon/<stem>/ (vgmstream)
+  ../extract_weapon_anims.py         PUBG reload/recoil sequences -> player.glb clips + prefab params
   ../build_muzzle_flash.py           procedural muzzle-flash sprite -> assets/fx/
   build_weapon.py                    generalized UE weapon glTF -> two-handed prefab (sockets/sight)
   ../extract_weapons.py              umodel the TslGame rifle/shotgun set -> assets/item/<stem>/ (all 18)
@@ -462,6 +464,23 @@ tools/blender/bridge/
   Remote shots trigger the tree too (positional gunfire via distance falloff to the camera).
   The body fires the `fire` clip (player.glb `fire`, from `firing rifle.fbx`) as an action
   overlay; firing animation lives on the character, the weapon itself is a static mesh.
+- **Fire modes & chain fire**: every firearm prefab carries `fire_mode` (`auto` | `semi` |
+  `burst`), `fire_rate` (rpm) and optional `burst` count (in `add_weapon_fx.py`'s FIRE table).
+  `controls_update` holds a per-weapon cooldown: `auto` fires while LMB is held, `burst`
+  fires N on a press, `semi` one per click. Each shot consumes a round, fires the fx tree,
+  plays the Fire action (recoil clip) and kicks the camera.
+- **Weapon-operation humanoid anims (from the paks)**: PUBG stores each weapon's reload as a
+  full-body base sequence + an additive delta (`AAT_LocalSpaceBase`); `extract_weapon_anims.py`
+  exports those with umodel and `add_psa_clip.py` retargets them onto the Mixamo rig
+  (world-space delta + rest-direction alignment) into player.glb clips `reload_<stem>`.
+  Per-caliber fire recoil (`recoil_762|762_ebr|556|9|12cal|sniper`) is built the same way
+  from `Rifle_Recoil_Stand_<cal>` + `Rifle_Combat_Stand_Hipfire`. Prefab params: `reload_time`,
+  `recoil_clip`, `recoil_time`. The player loads any `reload_*`/`recoil_*` clip into
+  `weapon_clips`; `player_action` picks the held weapon's clip. Reload plays the clip as a
+  full action and skips the IK hold (the gun rides the right wrist anchor); fire applies the
+  recoil clip as an *additive* torso delta (spine/neck/head) over the normal carry pose
+  (weapon_solve stays fully engaged). Weapons without clips fall back to the Mixamo `fire`
+  clip / procedural reload.
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).
@@ -498,6 +517,8 @@ tools/blender/bridge/
   looking down the sights (headless ADS/reticle screenshots), `CETO_FIRE=<frame>` pulls the
   trigger on that frame (headless muzzle-flash/sound check; combine with `CETO_AUTOPICK=1`
   + the testbed suppressor next to spawn to exercise the suppressed branch).
+  `CETO_HOLD_FIRE=<frame>` holds LMB from that frame (chain-fire test; exit prints ammo),
+  `CETO_RELOAD=<frame>` presses reload (reload-anim test).
 
 ## 17. Multiplayer (UDP) & server
 
