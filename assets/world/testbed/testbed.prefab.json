@@ -1,0 +1,9 @@
+{
+  "name": "world.testbed",
+  "classname": "terrain.heightfield",
+  "mesh": "testbed.glb",
+  "params": {
+    "heightmap": "testbed.height",
+    "outside_height": "0.0"
+  }
+}

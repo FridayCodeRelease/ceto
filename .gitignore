@@ -1,0 +1,10 @@
+# build outputs / dev artifacts
+/ceto
+/shot*.png
+*.blend1
+
+# raw asset warehouse (~1.7 GB of source packs) — kept out of version control
+assets/download/
+
+# derived asset-library file — rebuild with `make palette`
+assets/palette/

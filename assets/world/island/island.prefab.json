@@ -1,0 +1,27 @@
+{
+  "name": "world.island",
+  "classname": "terrain.island",
+  "mesh": "island.glb",
+  "sockets": [
+    {
+      "name": "socket.spawn.01",
+      "position": [
+        0.0,
+        422.56,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    }
+  ],
+  "children": [],
+  "params": {
+    "heightmap": "island.height",
+    "outside_height": "-400.000"
+  }
+}

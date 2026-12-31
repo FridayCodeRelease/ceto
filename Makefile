@@ -1,0 +1,52 @@
+# ceto — an island, an ocean, a knight, and room to grow.
+ODIN          ?= odin
+OUT           ?= ceto
+SRC           := src
+RAYLIB_SHARED ?= true
+BLENDER       ?= blender
+
+.PHONY: all build run shot island markers palette world world-export testbed run-testbed clean
+
+all: build
+
+build:
+	$(ODIN) build $(SRC) -out:$(OUT) -define:RAYLIB_SHARED=$(RAYLIB_SHARED)
+
+run: build
+	./$(OUT)
+
+# Run the testbed level (flat plane + ramps/stairs/platform + flag).
+run-testbed: build
+	CETO_LEVEL=testbed ./$(OUT)
+
+# Regenerate the testbed terrain + flag prefabs (headless Blender).
+testbed:
+	$(BLENDER) -b --python tools/blender/build_flag.py
+	$(BLENDER) -b --python tools/blender/build_testbed.py
+
+# Headless-friendly: render a moment to shot.png, then exit.
+shot: build
+	CETO_SHOT=shot.png ./$(OUT)
+
+# Re-author the island prefab from the Blender export script (headless).
+island:
+	$(BLENDER) -b --python tools/blender/build_island.py
+
+# Generate editor marker prefabs (spawn.player capsule).
+markers:
+	$(BLENDER) -b --python tools/blender/build_markers.py
+
+# Rebuild the palette (asset library) from placeable prefabs.
+palette:
+	$(BLENDER) -b --python tools/blender/build_palette.py
+
+# Create the world authoring .blend (island floor + Placed collection).
+world:
+	$(BLENDER) -b --python tools/blender/build_world.py
+
+# Export the open world .blend to its world manifest.
+world-export:
+	$(BLENDER) -b assets/world/overworld/overworld.blend --python tools/blender/export_world.py
+
+clean:
+	rm -f $(OUT) shot*.png

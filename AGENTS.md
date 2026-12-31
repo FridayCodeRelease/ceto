@@ -1,0 +1,424 @@
+# AGENTS.md — ceto contributor & agent guide
+
+Read this first. It is the contract for anyone — human or AI agent — working in this repo.
+The deeper rationale lives in [`docs/`](docs/); this file is the working summary and the
+strict rules.
+
+**ceto** is a small third-person island game in **Odin + raylib**, built deliberately like
+a game from **~2007**:
+
+- **Blender is the level/asset editor.** Assets are authored there and exported by scripts
+  into a small engine-native format (`.glb` + a JSON sidecar + optional side data).
+- **The engine is assembled mechanically from those exports.** No off-the-shelf engine
+  editor, no scene-graph library, no reflection editor.
+- Behaviour lives in **code modules** registered by **classname**; meshes are only visuals.
+
+If you are about to do something that a Unity/Unreal/Godot workflow would do
+(drag-and-drop components in an inspector, ECS-of-the-month, runtime procedural world as
+the main path), stop — that is not how this project works.
+
+---
+
+## 1. Golden rules (never break)
+
+1. **Convention wins.** When in doubt, follow the naming and folder rules here and in
+   `docs/CONVENTIONS.md` exactly.
+2. **A mesh never makes anything interactive.** Behaviour = an object module bound to a
+   `classname`. Visual = a mesh. The bridge = the prefab sidecar (`<name>.prefab.json`).
+3. **One prefab = one folder = one naming stem.** `world.island` → `assets/world/island/`.
+4. **The asset tree and code tree mirror each other.** You must be able to answer "where is
+   the asset for this code?" by reading the path.
+5. **Local space only for leaves.** Children store transforms relative to a socket/parent;
+   they never store a global coordinate. Compose to world on demand.
+6. **Reusable objects with parts are prefabs *with sockets and children*** — never one
+   skinned/boned mesh. Bones are for deformation, not for interaction.
+7. **Pivots/scale are fixed on export.** +Y up in engine space, origin at the base, 1 unit
+   = 1 m. No per-asset scale/pivot hacks in game code.
+8. **One owner per resource**, deterministic cleanup (`defer`), no globals for game state.
+9. **Layering is one-way:** `main → game/world → core → engine → config`. No upward
+   imports, no cycles, no raylib input calls outside `engine/input.odin`.
+10. **Copy-paste is allowed only at the declarative layer.** A concrete object module may
+    mirror another, but shared logic lives in a base component — never duplicate behaviour
+    logic.
+11. **Don't add dependencies or new tooling casually.** Everything runs on Odin + raylib +
+    Blender + Python stdlib. If you add tooling, document it here and in `docs/`.
+
+---
+
+## 2. Repo map
+
+```
+assets/                              authored content (mirrors src/) — see §3/§4
+  characters/player/player.glb       the player model (kept from the PoC)
+  world/island/                      world.island prefab: island.glb + .prefab.json + .height
+  world/overworld/                   the level: overworld.blend (authoring) + .world.json (export)
+  prop/<name>/                       scene props: <name>.glb + <name>.prefab.json (classname prop.static)
+  item/flag/                         item.flag pickup prefab (classname item.pickup; placeholder flag)
+  spawn/player/                      spawn.player marker prefab (capsule; invisible in-game)
+  world/testbed/                     the testbed level: testbed.glb + .prefab.json + .height + .world.json
+  palette/ceto_palette.blend         Asset Browser palette (asset library "ceto")
+  shaders/lit.*, shadow.*            lit shader (sun+ambient+fog+shadow lookup) + shadow depth pass
+  download/                          RAW downloaded source packs — warehouse, never loaded by the engine
+tools/blender/                       Blender scripts (headless + addon)
+  build_island.py                    procedural island -> glb + sidecar + heightmap
+  build_player_glb.py                Mixamo paladin -> player.glb (strips root motion)
+  bake_inplace.py                    strip root motion from a rig's clips; prints natural speeds
+  import_prop.py                     source .glb -> normalized prop prefab   (adding props)
+  build_markers.py                   editor marker prefabs (spawn.player capsule)
+  build_palette.py                   placeable prefabs -> ceto_palette.blend
+  build_world.py                     overworld.blend with the island floor
+  export_world.py                    overworld.blend -> overworld.world.json
+  build_flag.py                      placeholder flag pickup prefab (item.flag)
+  build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
+  ceto_level_tools.py                Blender addon: Drop to Ground + Export World ("Ceto" sidebar)
+  bridge/                            live-Blender RPC + MCP proxy (see §11)
+src/
+  main.odin                          glue: registry + prefab library + world manifest + loop
+  config/config.odin                 tunables + palette (data only)
+  engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color, lighting
+  core/*.odin                        object system: object, registry, prefab, manifest, world_manifest,
+                                     spawn, entities, transform, terrain, draw
+  game/player/player.odin            the player (owns assets/characters/player/player.glb)
+  game/interaction.odin              focus nearest interactable -> prompt + highlight -> interact
+  game/objects/prop.odin             base object: prop.static (generic scenery)
+  game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
+  world/island/island.odin           the island prefab object (classname terrain.island)
+docs/                                CONVENTIONS.md, MANIFEST.md, BLENDER_WORKFLOW.md
+AGENTS.md  README.md  Makefile  run.sh
+```
+
+Hierarchy at a glance:
+
+```
+main → game/world → core → engine → config
+              (game/* and world/* may use core; core may use engine; engine may use config)
+```
+
+---
+
+## 3. The four nouns
+
+| Noun | What it is | Lives in |
+|---|---|---|
+| **Object** | Reusable *behaviour* (Odin module/struct + vtable). e.g. `prop.static`, `terrain.island`, (planned) `door`, `rigid_body`, `interactable`. | `src/game/objects/` (base) / `src/world/...` (concrete prefabs) |
+| **Prefab** | Named, reusable *bundle of data + assets*: mesh, sockets, child bindings, params; references one object `classname`. | `assets/<family>/<name>/` |
+| **Instance** | A prefab placed in the world: transform + runtime state. | authored in a world manifest |
+| **World** | The list of instances that make up a level. | `assets/world/<level>/<level>.world.json` |
+
+**Golden split:** visual = mesh · behaviour = object module bound by `classname` · bridge =
+the prefab sidecar. A mesh with no `classname` is static decoration; a mesh with a
+`classname` gets an object constructed for it.
+
+### Classnames in use today
+
+- `terrain.island` — the island (draws its mesh, answers the ground/heightmap query).
+- `prop.static` — any placed scenery prop (trees, rocks); just draws its prefab mesh.
+- `item.pickup` — a pick-up-able item (e.g. `item.flag`). Interactable (prompt verb, glow),
+  hand-off to the player on interact. Params drive it: see §15.
+- `spawn.player` — the player spawn marker. A capsule you drag onto the island in Blender
+  (rotate it to set facing); its object draws nothing, and `main` reads its transform to
+  spawn the knight there. Markers are ordinary prefabs whose object simply has no `draw`.
+
+**Planned (not yet implemented):** `rigid_body` / `interactable` base components and a
+`door` object family. When you add them, a prefab with parts uses **sockets + child
+bindings** (see §6), not a skinned mesh.
+
+---
+
+## 4. Naming & folder conventions (strict)
+
+| Thing | Rule | Example |
+|---|---|---|
+| Prefab name | `<family>.<name>`, lowercase, dot-separated, no spaces | `world.island`, `prop.tree_09_round_green`, `door.iron` |
+| Asset folder | `assets/<family>/<name>/` — dots → slashes, last segment is the stem | `prop.tree_09_round_green` → `assets/prop/tree_09_round_green/` |
+| Files in folder | `<stem>.glb`, `<stem>.prefab.json`, plus side data (e.g. `<stem>.height`) | `rock_00101.glb`, `rock_00101.prefab.json` |
+| Classname | lowercase dotted; mirrors the object family | `terrain.island`, `prop.static` |
+| Socket name | `socket.<type>.<id>`; local frame = child's frame; origin = hinge/pivot | `socket.door.01`, `socket.spawn.01` |
+| World manifest | `assets/world/<level>/<level>.world.json` | `assets/world/overworld/overworld.world.json` |
+| World blend | `assets/world/<level>/<level>.blend` | `assets/world/overworld/overworld.blend` |
+| Instance id | stable string; unique in a manifest | `island`, `door_03` |
+| Code module | mirrors the asset path | `world.island` → `src/world/island/island.odin` |
+| Odin package | one per folder; import by relative path | `import core "../../core"` |
+
+**Never:** uppercase, spaces, or ad-hoc names in prefab/socket/classname/path. Never rename
+a prefab, classname, socket, or instance id casually — data files reference them by name.
+
+---
+
+## 5. Coordinates, pivots, scale
+
+- **Engine/world space (glTF):** +Y up, +X right, +Z toward viewer, 1 unit = 1 metre.
+- **Scale standard (anchor points):** 1 unit = 1 m · knight ≈ 1.73 units (≈6 ft) · trees
+  ≈ 8–15 units (25–50 ft) · island ≈ 8000 units across (8 km). Measure new assets against
+  these. Encoded in `build_island.py` (`SIZE`), `import_prop.py` (target height),
+  `config.odin` (player speed).
+- **Blender is Z-up.** You author in Blender; the exporter converts:
+  `engine_pos = C·blender_pos`, `engine_rot = C·blender_rot·C⁻¹`, `C = rot_x(-90°)`.
+  You do not do this math by hand — it is in `export_world.py`.
+- **Origin at the base/pivot** (feet/base for props & characters, hinge for doors, ground
+  center for buildings). **Apply scale on export.**
+- **Local-space rule:** leaves store only local transforms; `core.object_world_transform`
+  composes `world(child) = world(parent) · local(socket) · local(child)` on demand.
+
+---
+
+## 6. Prefabs with parts = sockets + children
+
+A reusable object with sub-parts (building + doors, chest + lid) is a **shell prefab with
+sockets**, and each part is **its own prefab**, bound in the shell's sidecar:
+
+```json
+"children": [
+  { "socket": "socket.door.01", "prefab": "door.iron", "params": { "locked": "true" } }
+]
+```
+
+At spawn the shell owns its children, instantiating each at the socket (`core/spawn.odin`).
+The engine side of this (sockets read from the sidecar, children spawned, `rigid_body`/
+`interactable`/`door` objects) is the **next layer**, but the data model and the spawn code
+are already in place (`core/prefab.odin`, `core/spawn.odin`).
+
+---
+
+## 7. Daily workflow
+
+```bash
+make            # build ./ceto
+make run        # build + run
+make shot       # render one frame to shot.png then quit (headless friendly)
+make island     # re-author the island prefab from Blender (headless)
+make markers    # generate editor marker prefabs (spawn.player capsule)
+make palette    # rebuild the Asset Browser palette from placeable prefabs
+make world      # create the world authoring .blend (island floor)
+make world-export  # export world .blend -> <level>.world.json
+```
+
+Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1` (synthetic
+forward/run input for headless testing).
+
+Controls: **WASD** move, **Shift** run, **Space** jump, **mouse** look, **Tab**
+capture/release cursor, **Esc** quit.
+
+### The Blender level-editing loop (the world)
+
+Blender **is** the level editor. Three files, one mechanical loop:
+
+```
+assets/palette/ceto_palette.blend     palette (Asset Browser library "ceto")
+        │ drag props onto the island
+        ▼
+assets/world/overworld/overworld.blend   the level (island floor + Placed collection)
+        │ Ceto → Export World   (or: make world-export)
+        ▼
+assets/world/overworld/overworld.world.json → engine spawns it
+```
+
+In Blender:
+
+1. Open `assets/world/overworld/overworld.blend`.
+2. Switch an editor area to **Asset Browser**, library **ceto** (register the folder
+   `assets/palette` under Preferences → File Paths → Asset Libraries if it isn't there).
+3. Drag a prop onto the island. Place with `G` / `R`,`Z` (yaw) / `S`.
+4. **Ceto** tab in the 3D-view sidebar (`N`): **Drop Selected to Ground** snaps selection
+   onto the island surface (raycast); **Export World** writes the manifest.
+5. `Ctrl+S`, export, then `make run` / `make shot`.
+
+Full detail: [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md).
+
+---
+
+## 8. How to add a prop to the palette
+
+Source packs are in `assets/download/` (raw warehouse — the engine never loads these).
+Promote one model to a prefab:
+
+```bash
+# 1. import + normalize -> assets/prop/<name>/<name>.glb + .prefab.json
+blender -b --python tools/blender/import_prop.py -- \
+    /path/to/source.glb prop.rock_big 1.5 1.0
+#   args: <src.glb> <prefab.name> [target_height_m] [decimate_ratio(1.0 = none)]
+
+# 2. rebuild the palette so it appears in the Asset Browser
+make palette
+```
+
+`import_prop.py` joins meshes, bakes transforms, scales to the target height, puts the
+origin at the base, downscales textures >1024px, decimates if requested, exports Y-up GLB
+(embedded textures, animations off) and writes the sidecar with classname `prop.static`.
+Then refresh/reopen the Asset Browser in Blender.
+
+Guidance: trees ~12 m, decimate ~0.12 (source is ~100k tris → ~12k); rocks ~1.5 m, no
+decimate. Keep it 2007-ish and raylib-fast.
+
+For the zip-pack assets (some ship glTF + separate textures / multiple LODs), extract the
+glb you want first and pass its path; the Elderbough/mines kits may need a small importer
+tweak — if you extend `import_prop.py`, keep its CLI/behavior documented here.
+
+---
+
+## 9. How to add a new object / prefab family
+
+1. **Author the asset** → `assets/<family>/<name>/<name>.glb` + `<name>.prefab.json`
+   with `"classname": "<your.classname>"` (if it has parts, add `sockets` + `children`).
+2. **Write the object module** mirroring the path, e.g.
+   `src/world/<family>/<name>/<name>.odin` (concrete prefab) or a base component in
+   `src/game/objects/<thing>.odin`:
+   - a struct embedding `core.Object` (+ any base components you compose),
+   - a `@(private)` vtable `core.Object_VTable{ update, draw, interact, destroy }`,
+   - a `spawn(prefab: ^core.Prefab, local: core.Transform) -> ^core.Object`,
+   - a `register(reg: ^core.Registry)` that calls `core.registry_register(reg, CLASSNAME, spawn)`.
+3. **Register it** in `main.odin` (`<module>.register(&reg)`).
+4. **Place instances** in the world `.blend` and export (or list it directly in a world
+   manifest).
+
+Reference implementations: `src/game/objects/prop.odin` (simplest), `src/world/island/island.odin`
+(draws a mesh + provides a `core.Terrain_Query` from a sidecar heightmap).
+
+---
+
+## 10. Data formats (quick reference)
+
+- **Prefab sidecar** `<name>.prefab.json`: `name`, `classname`, `mesh`, `sockets[]`
+  (`name` + `position[3]` + `rotation[4]` quat + `scale`), `children[]`
+  (`socket` + `prefab` + `params`), `params` (`string→string`). See
+  [`docs/MANIFEST.md`](docs/MANIFEST.md).
+- **World manifest** `<level>.world.json`: `name`, `instances[]`:
+  `{ id, prefab, position[3], rotation[4] (quat xyzw), scale, params? }`.
+- **Heightmap** `<name>.height` (classname `terrain.island`): little-endian
+  `"CETH" | u32 res | f32 size | f32[res*res]` heights, centred on origin.
+- **Params** are `string→string`; read them with `core.prefab_param[_f32|_bool]`.
+
+---
+
+## 11. Code conventions (Odin)
+
+- **Packages are directories.** One package per folder; import with relative paths.
+- **Pointer-receiver procedures**, C/Go style: `terrain_height_at(t: ^Terrain, x, z)`.
+- **No inheritance.** "Inherits/references base X" means **composition + vtable**:
+  embed base-component structs (`rigid_body`, `interactable`, …) and expose the
+  `core.Object_VTable`. Shared logic lives in the base component, never copy-pasted.
+- **One owner per resource.** Prefabs own loaded `.glb`s; objects own their state; shells
+  own children; the entity manager owns spawned objects. Free with `defer` at top level.
+- **`config` is data, not code.** Tunables and palette only; no asset paths in config (a
+  module owns its asset path, e.g. `player.MODEL_PATH`).
+- **raylib input only in `engine/input.odin`.** Systems consume an `engine.Input` snapshot.
+- **Fixed-step simulation, variable-rate render.** `player_update` gets `config.FIXED_DT`.
+- **Third-person camera starts behind the player** (`camera_init(..., p.yaw + PI)`), looking
+  along the player's facing, so W moves forward and we see the player's back.
+- **Player animation** (`game/player`): playback rate = `base_fps * clamp(hspd /
+  ANIM_REF_*_SPEED)` (foot cadence matches travel). State changes cross-fade with
+  `UpdateModelAnimationEx` over `ANIM_BLEND_TIME` (no snapping). The jump clip plays once
+  over the nominal airtime (`2*JUMP_SPEED/GRAVITY`) and does not loop. `PLAYER_TURN_RATE`
+  controls facing smoothing — keep it moderate or fast turns make the legs whip around.
+- **Lighting + shadows.** `assets/shaders/lit.{vs,fs}` (sun + hemisphere ambient + fog +
+  shadow lookup) and `shadow.{vs,fs}` (depth pass), driven by `engine/lighting.odin`. A
+  single directional shadow map follows the player; the shadow pass reuses the normal draw
+  calls with the shadow shader installed (`lighting_shadow_begin/end`, `apply_shadow`).
+  Sky gradient + visible sun disc are drawn in `main.draw_sky` from `config.SUN_DIR`.
+  Terrain vertex colour is **albedo only** — do not bake shading into it. Tuning lives in
+  `config` (`SUN_*`, `AMBIENT_*`, `FOG_*`, `SHADOW_*`). Shadows use raylib's raymath
+  `proj * view * model` order — keep that order when building the lookup matrix.
+- **Unused imports/vars are compile errors in Odin** — keep packages clean.
+
+### Key `core` types
+
+- `core.Object` (classname, prefab, vtable, payload, local `transform`, `parent`);
+  `core.Object_VTable{ update, draw, interact, destroy }`.
+- `core.Registry` (`classname → Spawn_Proc`), `core.Prefab_Library` (name → loaded prefab).
+- `core.spawn_prefab(reg, lib, ents, prefab, local, parent)` — instantiate + attach children.
+- `core.Entities` — flat list of live objects; drives update/draw uniformly.
+- `core.Terrain_Query` — gameplay's ground contract (`height_at`, `normal_at`).
+- `core.Transform` + `transform_compose` / `object_world_transform` (local→world).
+
+### Key `config` tunables
+
+Window/timing (`FIXED_DT`, `MAX_STEPS`, `TARGET_FPS`), player physics/animation, third-person
+camera, UI palette. Edit `src/config/config.odin` to tune.
+
+---
+
+## 12. The island / terrain
+
+- The island mesh/heightmap is generated by `tools/blender/build_island.py` (`make island`,
+  tune `SIZE`, `ISLAND_HEIGHT`, `SEABED_DEPTH`, `SEED`, `MESH_RES`, `HEIGHTMAP_RES` at the
+  top). It writes `island.glb` (biome albedo vertex colours; lit by the shader),
+  `island.prefab.json`, and
+  `island.height`.
+- `overworld.blend` imports `island.glb` as its **floor** object, tagged
+  `prefab = "world.island"`. Keep that tag and keep the object named `island` — the exporter
+  and the addon's Drop-to-Ground rely on it.
+- The engine's `Island` object (`terrain.island`) draws the mesh and answers the player's
+  ground query from `island.height`.
+
+---
+
+## 13. Driving a live Blender (bridge / MCP)
+
+```
+tools/blender/bridge/
+  blender_bridge.py   runs inside Blender; localhost TCP RPC on 127.0.0.1:9876
+  start_bridge.sh     launch GUI Blender with the bridge
+  bclient.py          shell client (ping / scene / exec / save / open)
+  mcp_server.py       zero-dependency stdio MCP server proxying to the bridge
+```
+
+- Start: `tools/blender/bridge/start_bridge.sh` (or `blender --python tools/blender/bridge/blender_bridge.py`).
+- Stop: `python3 tools/blender/bridge/bclient.py shutdown`.
+- `bclient.py exec < script.py` runs Python on Blender's main thread (`bpy` in scope).
+- Registered with pi as the `blender` MCP server (`~/.pi/agent/mcp.json`, exposure `direct`);
+  tools: `execute_blender_code`, `get_scene_info`, `save_blend`, `open_blend`. Run `/reload`
+  in a pi session after changing it.
+- **Localhost only** and it executes arbitrary Python — keep it bound to `127.0.0.1`.
+
+---
+
+## 14. Checklist before you call a change done
+
+- [ ] `make build` passes (Odin reports unused imports/vars — fix them).
+- [ ] Naming matches the rules in §4 (prefab name == folder == filename stem; sidecar
+      `name` matches; classname registered).
+- [ ] Asset lives in `assets/<family>/<name>/`; code (if any) mirrors it under `src/...`.
+- [ ] No new magic numbers; tune via `config`.
+- [ ] No duplication of base-component logic; no new deps.
+- [ ] If assets changed: re-exported the prefab and/or the world manifest
+      (`make palette`, `make world-export`).
+- [ ] If you added a tool/script, documented it here and in the relevant `docs/` file.
+- [ ] Verified with `make shot` (or `make run`) when it affects rendering/gameplay.
+
+---
+
+## 15. Input, interaction & items
+
+- **Central input mapping** (`engine/input.odin`): named `Action`s, a remappable
+  `Bindings` table (`engine.input_set_binding`), and an `Input` snapshot with action flags
+  (`interact_pressed`, `primary_pressed`, `drop_pressed`, …). Systems read actions, never
+  raw keys. Defaults: Interact **F**, Primary_Use **LMB**, Drop **G**, Jump Space, Run Shift.
+  The prompt label uses `engine.action_label(.Interact)` so it follows rebinds.
+- **Interactable contract** (`core/object.odin`): an object opts in by providing the vtable's
+  `prompt` → `Interact_Prompt{verb, range, offset, ok}` and `highlight`. `game/interaction`
+  finds the nearest interactable in reach, toggles highlight (the pickup raises the lit
+  shader's `emissive` glow), draws "PRESS <key> TO <VERB>", and on Interact calls
+  `vtable.interact(o, actor)`. `actor` is the player anchor (`&player.anchor`, whose
+  `payload` is the `^Player`). No hard-coded item list.
+- **Pickup behaviour** (`game/objects/pickup.odin`, classname `item.pickup`): reuse it by
+  giving any prefab `"classname": "item.pickup"`. Params: `interact_verb`, `interact_range`,
+  `hand` (right/left), `hold_x/y/z`, `hold_yaw_deg`, `hold_scale`, `prompt_height`.
+- **Player hands** (`game/player`): `anchor` (a `core.Object` synced to position+yaw each
+  draw) is the parent for held items; `left_hand` / `right_hand` slots. `player_take`
+  reparents the item to `anchor` at its hold transform; `player_drop` returns it in world
+  space. Held items are drawn by `player_draw` (children of the anchor). Picking up sets
+  `o.remove_me = true`; `core.entities_sweep` despawns it from the world list (ownership moved
+  to the player). Per-item hold animation states are still a follow-up (no hold clips yet).
+- **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
+  than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
+- **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).
+  `CETO_AUTOPICK=1` is a dev hook that fires Interact once (headless pickup test).
+  The **testbed** (`make testbed` / `make run-testbed`, `assets/world/testbed/`) is a flat
+  grid floor with ramps of 20/30/40/50/60°, stairs, a 2 m ledge platform, and the flag.
+
+## 16. Read more
+
+- [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — the full house rules & rationale.
+- [`docs/MANIFEST.md`](docs/MANIFEST.md) — prefab sidecar, world manifest, heightmap schema.
+- [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) — the day-to-day Blender loop.
+- [`README.md`](README.md) — project overview, build targets, repo layout, bridge.

@@ -1,0 +1,85 @@
+{
+  "name": "world.testbed",
+  "instances": [
+    {
+      "id": "terrain",
+      "prefab": "world.testbed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "spawn_player",
+      "prefab": "spawn.player",
+      "position": [
+        0,
+        0,
+        -2.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "flag",
+      "prefab": "item.flag",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "ref_tree",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -6.5,
+        0,
+        2.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "ref_rock",
+      "prefab": "prop.rock_00101",
+      "position": [
+        6.5,
+        0,
+        2.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    }
+  ]
+}

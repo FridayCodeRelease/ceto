@@ -1,0 +1,16 @@
+{
+  "name": "item.flag",
+  "classname": "item.pickup",
+  "mesh": "flag.glb",
+  "params": {
+    "interact_verb": "PICK UP",
+    "interact_range": "3.2",
+    "hand": "right",
+    "hold_x": "0.32",
+    "hold_y": "0.85",
+    "hold_z": "0.16",
+    "hold_yaw_deg": "0",
+    "hold_scale": "1.0",
+    "prompt_height": "2.6"
+  }
+}

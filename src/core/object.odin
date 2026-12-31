@@ -1,0 +1,93 @@
+// core/object — the base object record and its behaviour table.
+//
+// An Object is the runtime counterpart of a prefab: the identity (classname), the local
+// transform, the parent link, and a vtable of procs. The concrete behaviour lives in a
+// module's own struct, pointed to by `payload` (Odin has no inheritance, so the vtable +
+// payload stand in for a class with virtual methods).
+package core
+
+import rl "vendor:raylib"
+
+Object :: struct {
+	classname: string,
+	prefab:    ^Prefab,
+	vtable:    ^Object_VTable,
+	payload:   rawptr,
+	transform: Transform, // LOCAL, relative to `parent` (world for roots)
+	parent:    ^Object,
+	remove_me: bool, // set by behaviour to despawn from the world list (owner keeps it)
+}
+
+// Interact_Prompt is what an interactable object advertises to the interaction system:
+// the verb shown in "PRESS F TO <VERB>", the reach distance, and how high above its origin
+// the HUD prompt floats.
+Interact_Prompt :: struct {
+	verb:   string, // e.g. "PICK UP" (data-driven from prefab params)
+	range:  f32,    // max distance from the actor, metres
+	offset: f32,    // prompt height above the object origin, metres
+	ok:     bool,   // false when currently not interactable (held, busy, ...)
+}
+
+Object_VTable :: struct {
+	// All may be nil; callers guard.
+	update:    proc(o: ^Object, dt: f32),
+	draw:      proc(o: ^Object),
+	interact:  proc(o: ^Object, actor: ^Object) -> bool,
+	destroy:   proc(o: ^Object),
+	// Optional interaction interface (an object becomes interactable by providing these):
+	prompt:    proc(o: ^Object, actor: ^Object) -> Interact_Prompt,
+	highlight: proc(o: ^Object, on: bool),
+}
+
+// object_world_transform composes the local transform up the parent chain.
+object_world_transform :: proc(o: ^Object) -> Transform {
+	t := o.transform
+	if o.parent != nil {
+		return transform_compose(object_world_transform(o.parent), t)
+	}
+	return t
+}
+
+object_update :: proc(o: ^Object, dt: f32) {
+	if o.vtable != nil && o.vtable.update != nil {
+		o.vtable.update(o, dt)
+	}
+}
+
+object_draw :: proc(o: ^Object) {
+	if o.vtable != nil && o.vtable.draw != nil {
+		o.vtable.draw(o)
+	}
+}
+
+object_interact :: proc(o: ^Object, actor: ^Object) -> bool {
+	if o.vtable != nil && o.vtable.interact != nil {
+		return o.vtable.interact(o, actor)
+	}
+	return false
+}
+
+object_highlight :: proc(o: ^Object, on: bool) {
+	if o.vtable != nil && o.vtable.highlight != nil {
+		o.vtable.highlight(o, on)
+	}
+}
+
+// object_prompt returns the object's interaction prompt and whether it is interactable.
+object_prompt :: proc(o: ^Object, actor: ^Object) -> Interact_Prompt {
+	if o.vtable != nil && o.vtable.prompt != nil {
+		return o.vtable.prompt(o, actor)
+	}
+	return {}
+}
+
+object_destroy :: proc(o: ^Object) {
+	if o.vtable != nil && o.vtable.destroy != nil {
+		o.vtable.destroy(o)
+	}
+}
+
+// object_is_interactable is true if the object advertises the interaction interface.
+object_is_interactable :: proc(o: ^Object) -> bool {
+	return o != nil && o.vtable != nil && o.vtable.prompt != nil
+}

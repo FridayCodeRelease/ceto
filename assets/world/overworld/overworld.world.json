@@ -1,0 +1,261 @@
+{
+  "name": "world.overworld",
+  "instances": [
+    {
+      "id": "island",
+      "prefab": "world.island",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "spawn_player",
+      "prefab": "spawn.player",
+      "position": [
+        0.0,
+        422.5595,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        33.4368,
+        419.625,
+        -10.3432
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.001",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        21.7415,
+        408.2734,
+        -55.9223
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.002",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -45.4361,
+        398.7656,
+        -77.6888
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.003",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -50.4898,
+        413.8281,
+        -12.441
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.004",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -87.0064,
+        384.6484,
+        67.3044
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.005",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -0.8424,
+        407.4453,
+        67.9948
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.006",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        34.1249,
+        417.6015,
+        27.7757
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "geometry_0.007",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        80.8093,
+        387.8672,
+        -101.8325
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00101",
+      "prefab": "prop.rock_00101",
+      "position": [
+        8.3605,
+        420.9688,
+        -8.6083
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00102",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -8.4055,
+        418.3203,
+        -24.6038
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00104",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -39.5997,
+        416.9766,
+        -5.6448
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00101.001",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -10.3468,
+        419.4062,
+        14.729
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00102.001",
+      "prefab": "prop.rock_00102",
+      "position": [
+        25.7684,
+        412.664,
+        48.59
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rock_00104.001",
+      "prefab": "prop.rock_00104",
+      "position": [
+        8.955,
+        422.0624,
+        -0.8985
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    }
+  ]
+}
