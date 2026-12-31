@@ -1,0 +1,69 @@
+# ceto — roadmap & TODO
+
+Working list of what's next and what's consciously deferred. Keep this honest: when a
+capability moves or is added, tick it off here.
+
+---
+
+## Gameplay (make it fun)
+
+- [ ] **Weapons / shooting.** `item.weapon` object (reuses `item.pickup` behaviour + a shoot
+      component): `Primary_Use` (LMB) fires while held; ammo is a replicated prop (`net_capture`
+      / `net_apply` using `sim.prop_key("ammo")`) so a dropped weapon keeps its remaining
+      rounds for whoever picks it up next. Tracer/impact effects are local-only.
+- [ ] **Ledge grab / climb.** Platform in the testbed is the target: jump + Interact near a
+      ledge → climb-up state. Needs a ledge probe against the terrain + a climb animation.
+- [ ] **Inventory polish.** Drag/equip between left/right hand, drop with left hand, item
+      icons (thumbnails), weight/stacking if needed.
+- [ ] **More prefab families.** buildings with sockets + doors (`rigid_body` /
+      `interactable` components), NPCs/pickups using the `game/player` shape.
+- [ ] **Capture-the-flag rules.** Team/flag logic on top of the replicated flag entity (the
+      state plumbing already exists — flag holder is global).
+
+## Multiplayer — scale (the big one)
+
+Current: full snapshots every 60 Hz tick, fixed caps (`STATE_PLAYERS_MAX 16`,
+`STATE_ENTITIES_MAX 8`, `STATE_PROPS_MAX 4`, `MAX_PACKET 1400`). Plenty for local testing;
+not for a big match. **All of this lives at the protocol/server layer — the state model
+(`sim.Entity_Net`), object hooks and gameplay modules do not change.**
+
+- [ ] **Chunked snapshots.** If a snapshot exceeds a safe datagram size (~1200 B), split it
+      into `Snapshot_Chunk` packets keyed by `(tick, chunk_index, chunk_count)`; the client
+      reassembles by tick and drops incomplete ticks. Raises the player/entity cap arbitrarily.
+- [ ] **Delta / baseline snapshots.** Per-client last-acked baseline; send only changed
+      fields/entities, with periodic full keyframes for late joiners / recovery.
+- [ ] **Quantization.** Pack positions to 16-bit fixed inside a playfield, yaw to 16-bit,
+      flags/ids to bits — shrinks records hugely.
+- [ ] **Interest management.** Spatial hash / grid on the server; per-client, send only
+      entities + players within an interest radius (always include nearby/changed/fast ones).
+      This is what makes 100+ players affordable.
+- [ ] **Client snapshot interpolation / jitter buffer.** Render remote players between
+      snapshots (currently a simple lerp toward latest) with a small interpolation delay.
+- [ ] **Reliability where it matters.** Entity_Update currently fire-and-forget; add a light
+      ack/resend (or include entity state in a reliable lane) so a dropped update self-heals
+      quickly. (The pending/ack echo already recovers within the 400 ms window.)
+- [ ] **Lobby / server browser / rooms**, configurable match size.
+
+## Explicitly deferred to the very last
+
+We are **not** doing these while we build the game — they add friction to testing and are
+easy to bolt on later because we own the whole stack:
+
+- [ ] **Authentication** (accounts, identity, tokens).
+- [ ] **Anti-cheat / input validation.** Today the server trusts clients: it accepts the
+      entity/player state they send (last-write-wins) and rebroadcasts it. That is a
+      deliberate choice for fast iteration. Add server-side validation/sanitisation only at
+      the end, if/when it matters.
+- [ ] **Persistence / saves / databases.**
+- [ ] **Telemetry, metrics, crash reporting, moderation, compliance.**
+
+See AGENTS.md §18 ("How we work") for the reasoning.
+
+## Content / pipeline / polish
+
+- [ ] **Terrain detail** (tiling grass/dirt textures or detail normals) — current island is a
+      33 m vertex-colour grid.
+- [ ] **More island content** via the Blender palette loop; more imported props/structures.
+- [ ] **Audio** (none yet).
+- [ ] **Real flag/weapon art** (replace generated placeholders; download packs need a glb).
+- [ ] **Editor niceties** (Blender addon: more tools; world placement helpers).

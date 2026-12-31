@@ -24,10 +24,10 @@ Controls (central, remappable in `engine/input.odin`): **WASD** move, **Shift** 
 **Tab** inventory, **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
-mechanics testbed). Dev hooks: `CETO_SHOT`, `CETO_AUTORUN`, `CETO_AUTOPICK`.
-
-Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1` (synthetic
-forward/run input for headless testing).
+mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
+(synthetic forward/run), `CETO_AUTOPICK=1` (auto-interact — headless pickup), `CETO_SERVER=ip:port`
+(auto-join a server on launch), `CETO_UI=map|inventory|menu` (open a UI panel for headless
+screenshots).
 
 ## Read these first
 
@@ -40,6 +40,8 @@ forward/run input for headless testing).
   world manifest, and binary side data (`<name>.height`).
 - [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) — how you author the level in
   Blender: the palette (Asset Browser), the world `.blend`, and the export loop.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — what's next (gameplay, multiplayer scale) and what's
+  deferred to the very last (auth, anti-cheat).
 
 ## Layout
 
@@ -86,7 +88,8 @@ src/
   server/main.odin       authoritative 60 Hz UDP game server
   game/objects/          base objects: prop.static, item.pickup (pickup/verb/hand/hold)
   world/island/          the island prefab object (classname "terrain.island")
-docs/                    conventions + manifest schema + Blender workflow
+docs/                    conventions + manifest schema + Blender workflow + roadmap
+Dockerfile / .dockerignore  server container image
 ```
 
 Layering is one-way: `main → game/world → core → engine → config`.
@@ -114,6 +117,35 @@ biome-albedo mesh — lit by `assets/shaders/lit.*` (sun + hemisphere ambient + 
 
 See [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) for the day-to-day loop
 (Asset Browser palette → drag onto the island → drop to ground → export).
+
+## Multiplayer & server
+
+UDP authoritative server (`src/server`, pure Odin) + a thin client layer
+(`game/net_client.odin`). Gameplay stays single-player and net-agnostic; `sim` (shared
+`move_step` + generic entity state), `net/protocol`, `server`, and `net_client` are the only
+multiplayer code.
+
+- **Server** (60 Hz): owns player movement and the **global state of replicated world
+  entities** — holder, hand, and open props (e.g. a flag's holder; a weapon's `ammo`). It
+  **accepts** client state mutations (last-write-wins, no validation yet) and broadcasts
+  snapshots.
+- **Client**: predicts its own player with the shared `sim`; renders remote players
+  (ordinary `player.Player`s) and items carried by any player from server state.
+- **Add a networked item**: set `"replicated": "true"` on its prefab and implement
+  `net_capture`/`net_apply` (its props) + `net_hold` (carry transform) on its object module.
+
+```bash
+make docker-run        # build image + run the server in Docker (-p 27015:27015/udp)
+make docker-ip         # prints the container's bridge IP
+# in game: Esc -> JOIN SERVER -> type <ip>:27015   (host can also use 127.0.0.1:27015)
+# or run it directly:
+make server && ./ceto-server testbed 27015
+# dev hook: CETO_SERVER=ip:port auto-joins on launch
+```
+
+Architecture: AGENTS.md §17. Scaling plan (chunked/delta snapshots + interest management for
+large matches) and the explicitly-deferred list (auth, anti-cheat, persistence — all last):
+[`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Driving a live Blender (MCP bridge)
 

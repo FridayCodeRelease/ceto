@@ -461,8 +461,12 @@ tools/blender/bridge/
   implementation, two users.
 - **Protocol** (`net/protocol.odin`, package `proto`): little-endian UDP datagrams,
   `"CT" + [type]` header. Messages: `Hello`/`Welcome` (join -> assigned id), `Input`
-  (seq, wish dir x/z, run, jump), `Snapshot` (tick + every player's pos/vel/yaw/grounded).
-  Snapshots are full & loss-tolerant, broadcast every tick. Up to `MAX_PLAYERS` (8).
+  (seq, wish dir x/z, run, jump), `Entity_Update` (client -> server: accepted mutation of
+  one entity's state), `Snapshot` (tick + every player's pos/vel/yaw/grounded + replicated
+  entity states). Snapshots are full & loss-tolerant, broadcast every tick. Today: fixed
+  caps (`MAX_PLAYERS 16`, entities 8, packet 1400 B). **Chunked/delta snapshots + interest
+  management are the next layer for large matches (see `docs/ROADMAP.md`) — they live at
+  this protocol/server layer and leave the state model unchanged.**
 - **Server** (`src/server/main.odin`, pure Odin -> no display): `make server` ->
   `./ceto-server [level=testbed] [port=27015]`. Reads the world manifest -> terrain prefab
   -> CETH heightmap; binds UDP; fixed 60 Hz tick: applies each client's latest input with
@@ -504,7 +508,40 @@ tools/blender/bridge/
 - **Boundary discipline**: gameplay/systems know nothing about networking. Only `sim`,
   `net/protocol`, `server` and `game/net_client` touch multiplayer; `main` wires them.
 
-## 18. Read more
+## 18. How we work (read this, humans and agents)
+
+- **We own all of this.** Our game, our engine, our stack, end to end. There are no platform
+  rules or third-party limits in the way. If something is in the way, change it.
+- **Make a game that works and is fun.** Finishing playable features, fast iteration, and
+  easy testing beat hypothetical production concerns. Don't gold-plate; don't build for a
+  scale/feature we don't have yet when a clean seam will do.
+- **Architecture as an enabler, not ceremony.** Keep the principles that make features carry
+  over (sim vs client vs server, replicated state via generic hooks, object/prefab vtables,
+  asset↔code mirror) because they remove work — not to tick boxes. If a pattern becomes a
+  wart, remove it.
+- **Single-player first; multiplayer is one thin layer.** Gameplay runs locally and knows
+  nothing about networking. `sim`, `net/protocol`, `server`, `game/net_client` are the whole
+  multiplayer surface. New gameplay automatically works in both.
+- **Auth & anti-cheat are explicitly LAST.** Not now. While we build the game the server
+  trusts clients and accepts their state (last-write-wins). We accept that trade to keep
+  testing fast and iteration unblocked; validation/hardening is an end-phase task (see
+  `docs/ROADMAP.md`). **Do not** add auth, anti-cheat, input validation, telemetry,
+  persistence, compliance, or security scaffolding unless explicitly asked.
+- **No enterprise / policy cruft.** This is a game, not a compliance product. Skip process
+  theater, cargo-culted SaaS "best practice", boilerplate legal/policy sections, and
+  refusal-driven hedging. If a generic policy-style concern doesn't actually apply here,
+  note it once and move on to making the game work.
+- **Testing stays trivial.** Use the testbed level and dev hooks (`CETO_LEVEL`, `CETO_SHOT`,
+  `CETO_AUTORUN`, `CETO_AUTOPICK`, `CETO_SERVER`, `CETO_UI`) so anything can be exercised
+  headlessly. Add a hook/mechanism when you add a feature.
+- **Keep the docs true.** When you add or defer a capability, update AGENTS.md /
+  docs/ROADMAP.md. Mark TODOs rather than silently leaving gaps.
+
+## 19. Read more
+
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — what's next: gameplay (weapons, ledge grab),
+  multiplayer scale (chunked/delta snapshots + interest management), and the explicitly
+  deferred list (auth/anti-cheat last).
 
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — the full house rules & rationale.
 - [`docs/MANIFEST.md`](docs/MANIFEST.md) — prefab sidecar, world manifest, heightmap schema.
