@@ -170,7 +170,7 @@ prefab = {
     "name": "world.testbed",
     "classname": "terrain.heightfield",
     "mesh": "testbed.glb",
-    "params": {"heightmap": "testbed.height", "outside_height": "0.0"},
+    "params": {"heightmap": "testbed.height", "outside_height": "0.0", "map": "map.png"},
 }
 with open(os.path.join(OUT_DIR, "testbed.prefab.json"), "w") as f:
     json.dump(prefab, f, indent=2)
@@ -193,5 +193,50 @@ world = {
 with open(os.path.join(OUT_DIR, "testbed.world.json"), "w") as f:
     json.dump(world, f, indent=2)
     f.write("\n")
+
+# ---- top-down map image (for the UI minimap / full map) --------------------
+SUN = (0.45, 0.82, 0.35)
+
+
+def _write_png(path, w, h, rows):
+    import zlib
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + row for row in rows)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    open(path, "wb").write(png)
+
+
+def _tb_h(x, z):
+    return sample(x, z)[0]
+
+
+def _tb_normal(x, z, e=0.6):
+    hl, hr = _tb_h(x - e, z), _tb_h(x + e, z)
+    hd, hu = _tb_h(x, z - e), _tb_h(x, z + e)
+    nx, ny, nz = hl - hr, 2.0 * e, hd - hu
+    ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+    return (nx / ln, ny / ln, nz / ln) if ln > 0 else (0.0, 1.0, 0.0)
+
+
+def write_map(path, res=512):
+    half_s = SIZE * 0.5
+    rows = []
+    for r in range(res):
+        z = -half_s + (r + 0.5) / res * SIZE
+        row = bytearray()
+        for c in range(res):
+            x = -half_s + (c + 0.5) / res * SIZE
+            base = sample(x, z)[1]
+            nrm = _tb_normal(x, z)
+            shade = 0.5 + 0.5 * max(0.0, nrm[0] * SUN[0] + nrm[1] * SUN[1] + nrm[2] * SUN[2])
+            col = (base[0] * shade, base[1] * shade, base[2] * shade)
+            row.extend((int(max(0, min(255, col[0]))), int(max(0, min(255, col[1]))), int(max(0, min(255, col[2])))))
+        rows.append(bytes(row))
+    _write_png(path, res, res, rows)
+
+
+write_map(os.path.join(OUT_DIR, "map.png"))
 
 print("TESTBED built -> %s" % OUT_DIR)

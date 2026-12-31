@@ -141,6 +141,42 @@ def normal_at(x, z, e=1.5):
     return (nx / ln, ny / ln, nz / ln) if ln > 0 else (0.0, 1.0, 0.0)
 
 
+# ---- top-down map image (for the UI minimap / full map) --------------------
+def _write_png(path, w, h, rows):
+    import zlib
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + row for row in rows)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    open(path, "wb").write(png)
+
+
+def _map_pixel(x, z):
+    h = island_height(x, z)
+    if h <= WATER_LEVEL:
+        t = min(1.0, max(0.0, -h / (SEABED_DEPTH * 0.6)))
+        return lerp3((58, 134, 150), (22, 66, 96), t)
+    nrm = normal_at(x, z)
+    base = terrain_color(h, nrm, x, z)
+    shade = 0.55 + 0.45 * max(0.0, nrm[0] * SUN[0] + nrm[1] * SUN[1] + nrm[2] * SUN[2])
+    return scale3(base, shade)
+
+
+def write_map(path, res=512):
+    half_s = SIZE * 0.5
+    rows = []
+    for r in range(res):
+        z = -half_s + (r + 0.5) / res * SIZE
+        row = bytearray()
+        for c in range(res):
+            x = -half_s + (c + 0.5) / res * SIZE
+            col = _map_pixel(x, z)
+            row.extend((int(max(0, min(255, col[0]))), int(max(0, min(255, col[1]))), int(max(0, min(255, col[2])))))
+        rows.append(bytes(row))
+    _write_png(path, res, res, rows)
+
+
 # ---- mesh + export ---------------------------------------------------------
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -246,6 +282,7 @@ def main():
         "children": [],
         "params": {
             "heightmap": "island.height",
+            "map": "map.png",
             "outside_height": "%.3f" % (-SEABED_DEPTH),
         },
     }
@@ -254,6 +291,7 @@ def main():
         f.write("\n")
 
     hs = heights
+    write_map(os.path.join(OUT_DIR, "map.png"))
     print("ISLAND built: verts=%d tris=%d height=[%.2f, %.2f] -> %s" % (
         len(verts), len(faces), min(hs), max(hs), os.path.abspath(OUT_DIR)))
 

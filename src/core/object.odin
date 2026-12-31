@@ -37,6 +37,8 @@ Object_VTable :: struct {
 	// Optional interaction interface (an object becomes interactable by providing these):
 	prompt:    proc(o: ^Object, actor: ^Object) -> Interact_Prompt,
 	highlight: proc(o: ^Object, on: bool),
+	// Optional human-readable name for UI (inventory, etc.). Falls back to classname.
+	display_name: proc(o: ^Object) -> string,
 }
 
 // object_world_transform composes the local transform up the parent chain.
@@ -90,4 +92,17 @@ object_destroy :: proc(o: ^Object) {
 // object_is_interactable is true if the object advertises the interaction interface.
 object_is_interactable :: proc(o: ^Object) -> bool {
 	return o != nil && o.vtable != nil && o.vtable.prompt != nil
+}
+
+// object_display_name returns the object's UI name (falls back to its classname).
+object_display_name :: proc(o: ^Object) -> string {
+	if o == nil {
+		return ""
+	}
+	if o.vtable != nil && o.vtable.display_name != nil {
+		if n := o.vtable.display_name(o); len(n) > 0 {
+			return n
+		}
+	}
+	return o.classname
 }

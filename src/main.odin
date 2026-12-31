@@ -61,9 +61,14 @@ main :: proc() {
 	if core.world_spawn_file(&reg, &lib, &ents, world_path) == 0 {
 		fmt.eprintln("ceto: no world instances loaded from", world_path)
 	}
+	terrain_world_size: f32 = 1.0
+	terrain_prefab: ^core.Prefab = nil
 	for o in ents.items {
 		if o.classname == "terrain.island" || o.classname == "terrain.heightfield" {
-			terrain = island.island_terrain_query((^island.Island)(o.payload))
+			isl := (^island.Island)(o.payload)
+			terrain = island.island_terrain_query(isl)
+			terrain_world_size = isl.hm_size
+			terrain_prefab = isl.prefab
 			break
 		}
 	}
@@ -101,7 +106,29 @@ main :: proc() {
 
 	interact: game.Interact_State
 
+	// ---- UI: minimap always-on, map (M) + inventory (Tab) modals ----
+	ui: engine.UI
+	engine.ui_init(&ui)
+	defer engine.ui_destroy(&ui)
+
+	ui_state: game.UI_State
+	map_path: cstring = ""
+	if terrain_prefab != nil {
+		map_path = fmt.ctprintf("%s/%s", terrain_prefab.dir, core.prefab_param(terrain_prefab, "map", "map.png"))
+	}
+	game.ui_state_init(&ui_state, &ui, &p, map_path, terrain_world_size)
+	defer game.ui_state_destroy(&ui_state)
+
+	// dev hook: CETO_UI=map|inventory opens a panel for headless screenshots
+	if ui_req := os.get_env_alloc("CETO_UI", context.allocator); len(ui_req) > 0 {
+		switch string(ui_req) {
+		case "map":       game.ui_state_toggle_map(&ui_state)
+		case "inventory": game.ui_state_toggle_inventory(&ui_state)
+		}
+	}
+
 	captured := true
+	last_cursor_captured := true
 	// Dev helpers: CETO_SHOT renders one frame to a file then quits;
 	// CETO_AUTORUN drives synthetic forward/run input for headless testing.
 	shot_path := os.get_env_alloc("CETO_SHOT", context.allocator)
@@ -112,7 +139,8 @@ main :: proc() {
 	frame := 0
 
 	for !rl.WindowShouldClose() {
-		inp := engine.input_sample(captured)
+		modal := engine.ui_any_modal(&ui)
+		inp := engine.input_sample(captured && !modal)
 		if auto_run {
 			inp.move = rl.Vector2{0, 1}
 			inp.run = true
@@ -123,9 +151,21 @@ main :: proc() {
 		if inp.quit { break }
 		if inp.release_mouse {
 			captured = !captured
-			if captured { rl.DisableCursor() } else { rl.EnableCursor() }
 		}
-		if captured {
+		if inp.map_pressed {
+			game.ui_state_toggle_map(&ui_state)
+		}
+		if inp.inventory_pressed {
+			game.ui_state_toggle_inventory(&ui_state)
+		}
+		// cursor is captured only while playing (not while a modal UI is open)
+		modal = engine.ui_any_modal(&ui)
+		effective_captured := captured && !modal
+		if effective_captured != last_cursor_captured {
+			if effective_captured { rl.DisableCursor() } else { rl.EnableCursor() }
+			last_cursor_captured = effective_captured
+		}
+		if effective_captured {
 			engine.camera_orbit(&cam, inp.mouse_delta)
 		}
 
@@ -142,6 +182,8 @@ main :: proc() {
 		}
 		core.entities_sweep(&ents)
 		engine.lighting_update(cam.cam.position)
+		engine.ui_begin(&ui, frame_dt)
+		engine.ui_update(&ui)
 
 		// ---- shadow-map pass: render casters from the sun's view ----
 		engine.lighting_shadow_begin(p.position)
@@ -165,8 +207,11 @@ main :: proc() {
 		core.entities_draw(&ents)
 		player.player_draw(&p)
 		rl.EndMode3D()
-		draw_interact_prompt(&cam, &interact)
+		if !engine.ui_any_modal(&ui) {
+			draw_interact_prompt(&cam, &interact)
+		}
 		draw_hud(&p)
+		engine.ui_draw(&ui)
 		rl.EndDrawing()
 
 		frame += 1
@@ -231,6 +276,6 @@ draw_hud :: proc(p: ^player.Player) {
 	rl.DrawFPS(10, 10)
 	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
 	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD move  Shift run  Space jump  F interact  LMB use  G drop  Mouse look  Tab capture  Esc quit")
+	help := cstring("WASD  Shift run  Space jump  F interact  LMB use  G drop  M map  Tab inventory  Backtick capture  Esc quit")
 	rl.DrawText(help, 10, config.WINDOW_H - 28, 18, config.C_UI_TEXT)
 }

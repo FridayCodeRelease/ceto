@@ -22,6 +22,7 @@
   "children": [],
   "params": {
     "heightmap": "island.height",
+    "map": "map.png",
     "outside_height": "-400.000"
   }
 }

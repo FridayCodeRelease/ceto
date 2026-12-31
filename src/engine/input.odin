@@ -20,7 +20,9 @@ Action :: enum {
 	Primary_Use,   // use whatever is in the active hand (default: left mouse)
 	Secondary_Use, // default: right mouse
 	Drop,          // drop the held item (default: G)
-	Release_Mouse,
+	Map,           // toggle the full map (default: M)
+	Inventory,     // toggle the inventory (default: Tab)
+	Release_Mouse, // free/lock the cursor manually (default: `)
 	Quit,
 }
 
@@ -54,7 +56,9 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Primary_Use]   = {.Mouse, c.int(rl.MouseButton.LEFT)}
 	b.slots[.Secondary_Use] = {.Mouse, c.int(rl.MouseButton.RIGHT)}
 	b.slots[.Drop]          = {.Key,   c.int(rl.KeyboardKey.G)}
-	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.TAB)}
+	b.slots[.Map]           = {.Key,   c.int(rl.KeyboardKey.M)}
+	b.slots[.Inventory]     = {.Key,   c.int(rl.KeyboardKey.TAB)}
+	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.GRAVE)}
 	b.slots[.Quit]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
 }
@@ -126,6 +130,8 @@ Input :: struct {
 	primary_down:      bool,
 	secondary_pressed: bool,
 	drop_pressed:      bool,
+	map_pressed:       bool,
+	inventory_pressed: bool,
 	mouse_delta:       rl.Vector2,
 	quit:              bool,
 	release_mouse:     bool,
@@ -156,6 +162,8 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.primary_down = action_down(.Primary_Use)
 	inp.secondary_pressed = action_pressed(.Secondary_Use)
 	inp.drop_pressed = action_pressed(.Drop)
+	inp.map_pressed = action_pressed(.Map)
+	inp.inventory_pressed = action_pressed(.Inventory)
 	inp.quit = action_pressed(.Quit)
 	inp.release_mouse = action_pressed(.Release_Mouse)
 

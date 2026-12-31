@@ -50,12 +50,12 @@ the main path), stop — that is not how this project works.
 ```
 assets/                              authored content (mirrors src/) — see §3/§4
   characters/player/player.glb       the player model (kept from the PoC)
-  world/island/                      world.island prefab: island.glb + .prefab.json + .height
+  world/island/                      world.island prefab: island.glb + .prefab.json + .height + map.png
   world/overworld/                   the level: overworld.blend (authoring) + .world.json (export)
   prop/<name>/                       scene props: <name>.glb + <name>.prefab.json (classname prop.static)
   item/flag/                         item.flag pickup prefab (classname item.pickup; placeholder flag)
   spawn/player/                      spawn.player marker prefab (capsule; invisible in-game)
-  world/testbed/                     the testbed level: testbed.glb + .prefab.json + .height + .world.json
+  world/testbed/                     the testbed level: testbed.glb + .prefab.json + .height + .world.json + map.png
   palette/ceto_palette.blend         Asset Browser palette (asset library "ceto")
   shaders/lit.*, shadow.*            lit shader (sun+ambient+fog+shadow lookup) + shadow depth pass
   download/                          RAW downloaded source packs — warehouse, never loaded by the engine
@@ -75,13 +75,16 @@ tools/blender/                       Blender scripts (headless + addon)
 src/
   main.odin                          glue: registry + prefab library + world manifest + loop
   config/config.odin                 tunables + palette (data only)
-  engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color, lighting
+  engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color, lighting, ui
   core/*.odin                        object system: object, registry, prefab, manifest, world_manifest,
                                      spawn, entities, transform, terrain, draw
   game/player/player.odin            the player (owns assets/characters/player/player.glb)
   game/interaction.odin              focus nearest interactable -> prompt + highlight -> interact
   game/objects/prop.odin             base object: prop.static (generic scenery)
   game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
+  game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
+  game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
+  game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
   world/island/island.odin           the island prefab object (classname terrain.island)
 docs/                                CONVENTIONS.md, MANIFEST.md, BLENDER_WORKFLOW.md
 AGENTS.md  README.md  Makefile  run.sh
@@ -416,7 +419,29 @@ tools/blender/bridge/
   The **testbed** (`make testbed` / `make run-testbed`, `assets/world/testbed/`) is a flat
   grid floor with ramps of 20/30/40/50/60°, stairs, a 2 m ledge platform, and the flag.
 
-## 16. Read more
+## 16. UI
+
+- **Base UI** (`engine/ui.odin`): `UI_Context` (screen size, mouse, mouse state, dt), a
+  retained `UI_Panel` with a vtable (`update`/`draw`) mirroring the object vtable, and a `UI`
+  manager (`ui_add`, `ui_begin`, `ui_update`, `ui_draw`, `ui_any_modal`). A `modal` panel
+  frees the cursor and blocks camera look while visible. Drawing helpers:
+  `ui_rect`, `ui_rect_outline`, `ui_text`, `ui_text_centered`, `ui_image_rect`, `ui_hit`,
+  `ui_button`. Systems use `UI_Context`, never raylib input directly.
+- **Game UI** (`game/ui*.odin`): `UI_State` owns the map view + panels and registers them
+  (`ui_state_init`, `ui_state_toggle_map`, `ui_state_toggle_inventory`). Panels:
+  `minimap` (always-on HUD, bottom-right), `map` (modal, toggled by Action.Map = **M**),
+  `inventory` (modal, Action.Inventory = **Tab**; shows left/right hand items via
+  `core.object_display_name`, which falls back to classname; pickups expose `item_name`).
+- **Map image**: a top-down render exported by the terrain build scripts
+  (`build_island.py` / `build_testbed.py`) to `assets/world/<terrain>/map.png`, referenced by
+  the terrain prefab param `map`. It covers `[-world_size/2, +world_size/2]` in world X/Z,
+  north-up (image top = -Z, left = -X). The player marker maps world→UV via `map_uv`.
+  Regenerate with `make island` / `make testbed`.
+- **Input**: Map = M, Inventory = Tab; the manual cursor toggle moved to `` ` `` (backtick).
+  Modal panels release the cursor automatically.
+- **Dev hook**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots.
+
+## 17. Read more
 
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — the full house rules & rationale.
 - [`docs/MANIFEST.md`](docs/MANIFEST.md) — prefab sidecar, world manifest, heightmap schema.

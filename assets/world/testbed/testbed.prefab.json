@@ -4,6 +4,7 @@
   "mesh": "testbed.glb",
   "params": {
     "heightmap": "testbed.height",
-    "outside_height": "0.0"
+    "outside_height": "0.0",
+    "map": "map.png"
   }
 }

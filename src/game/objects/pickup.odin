@@ -26,6 +26,7 @@ Pickup :: struct {
 	obj:         core.Object,
 	prefab:      ^core.Prefab,
 	verb:        string,
+	item_name:   string,
 	range:       f32,
 	hand:        player.Hand,
 	hold:        core.Transform,
@@ -41,6 +42,7 @@ pickup_vtable := core.Object_VTable{
 	destroy   = pickup_destroy,
 	prompt    = pickup_prompt,
 	highlight = pickup_highlight,
+	display_name = pickup_display_name,
 }
 
 pickup_register :: proc(reg: ^core.Registry) {
@@ -51,6 +53,7 @@ pickup_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Objec
 	p := new(Pickup)
 	p.prefab = prefab
 	p.verb = core.prefab_param(prefab, "interact_verb", "PICK UP")
+	p.item_name = core.prefab_param(prefab, "item_name", prefab.name)
 	p.range = core.prefab_param_f32(prefab, "interact_range", 3.0)
 	p.hand = .Right if core.prefab_param(prefab, "hand", "right") != "left" else .Left
 	p.prompt_h = core.prefab_param_f32(prefab, "prompt_height", 1.5)
@@ -126,6 +129,12 @@ pickup_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 	p.highlighted = false
 	o.remove_me = true // despawn from the world; the player now owns it (child of anchor)
 	return true
+}
+
+@(private)
+pickup_display_name :: proc(o: ^core.Object) -> string {
+	p := (^Pickup)(o.payload)
+	return p.item_name
 }
 
 @(private)

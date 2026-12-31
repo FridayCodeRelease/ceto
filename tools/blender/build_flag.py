@@ -107,6 +107,7 @@ sidecar = {
     "mesh": "flag.glb",
     "params": {
         "interact_verb": "PICK UP",
+        "item_name": "FLAG",
         "interact_range": "3.2",
         "hand": "right",
         "hold_x": "0.32",
