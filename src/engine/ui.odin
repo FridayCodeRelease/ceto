@@ -9,6 +9,7 @@
 package engine
 
 import rl "vendor:raylib"
+import "core:fmt"
 
 UI_Context :: struct {
 	width:         i32,
@@ -122,4 +123,31 @@ ui_button :: proc(ctx: ^UI_Context, x, y, w, h: f32, label: cstring) -> bool {
 	ui_rect_outline(x, y, w, h, 2, rl.Color{20, 24, 30, 255})
 	ui_text_centered(label, i32(x + w / 2), i32(y + h / 2) - 9, 18, rl.Color{236, 240, 244, 255})
 	return hover && ctx.mouse_pressed
+}
+
+// ui_text_input edits a fixed-size ASCII buffer from raylib char/backspace events and draws a
+// simple text field. Returns true when Enter is pressed (submit). `buf` is the byte storage,
+// `length` its current length.
+ui_text_input :: proc(ctx: ^UI_Context, x, y, w, h: f32, buf: []u8, length: ^int) -> bool {
+	ui_rect(x, y, w, h, rl.Color{18, 22, 28, 255})
+	ui_rect_outline(x, y, w, h, 2, rl.Color{90, 100, 112, 255})
+
+	for {
+		ch := rl.GetCharPressed()
+		if ch == 0 {
+			break
+		}
+		if ch >= 32 && ch < 127 && length^ < len(buf) {
+			buf[length^] = u8(ch)
+			length^ += 1
+		}
+	}
+	if rl.IsKeyPressed(.BACKSPACE) && length^ > 0 {
+		length^ -= 1
+	}
+
+	text := fmt.ctprintf("%s", string(buf[:length^]))
+	ui_text(text, i32(x + 10), i32(y + h / 2) - 11, 20, rl.Color{236, 240, 244, 255})
+	_ = ctx
+	return rl.IsKeyPressed(.ENTER) || rl.IsKeyPressed(.KP_ENTER)
 }

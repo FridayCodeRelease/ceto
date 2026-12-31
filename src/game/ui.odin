@@ -49,6 +49,12 @@ ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path:
 		vtable  = &menu_vtable,
 		data    = &s.menu,
 	}
+	s.menu.sub = .Main
+	prefill := "127.0.0.1:27015"
+	for i in 0 ..< len(prefill) {
+		s.menu.addr_buf[i] = prefill[i]
+	}
+	s.menu.addr_len = len(prefill)
 
 	engine.ui_add(ui, &s.minimap.panel)
 	engine.ui_add(ui, &s.map_screen.panel)
@@ -75,7 +81,11 @@ ui_state_toggle_inventory :: proc(s: ^UI_State) {
 // ui_state_back implements Esc: close the top-most open UI, or open the menu if none is up.
 ui_state_back :: proc(s: ^UI_State) {
 	if s.menu.panel.visible {
-		s.menu.panel.visible = false
+		if s.menu.sub == .Connect {
+			s.menu.sub = .Main
+		} else {
+			s.menu.panel.visible = false
+		}
 		return
 	}
 	if s.map_screen.panel.visible {
@@ -86,6 +96,7 @@ ui_state_back :: proc(s: ^UI_State) {
 		s.inventory.panel.visible = false
 		return
 	}
+	menu_open(&s.menu)
 	s.menu.panel.visible = true
 }
 

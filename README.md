@@ -13,6 +13,8 @@ make island     # re-author the island terrain prefab from Blender (headless)
 make palette    # rebuild the Asset Browser palette from assets/prop/*
 make world      # create the world authoring .blend (island floor)
 make world-export  # export the world .blend -> overworld.world.json
+make server     # build the headless UDP game server (pure Odin)
+make docker-build / docker-run / docker-ip   # run the server in Docker
 make testbed    # generate the testbed level prefabs (flag + ramps/stairs/platform)
 make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 ```
@@ -76,7 +78,11 @@ src/
   game/ui.odin           UI state: minimap, full map (M), inventory (Tab)
   game/ui_map.odin       map view + minimap/full-map panels
   game/ui_inventory.odin inventory screen
-  game/ui_menu.odin      menu panel (Esc when no UI up): Quit Game
+  game/ui_menu.odin      menu panel (Esc): Join Server (IP entry) / Quit Game
+  game/net_client.odin   client UDP: connect, input, snapshots, remote players
+  sim/                   shared renderer-free sim (move_step, terrain_field, math)
+  net/protocol.odin      UDP wire protocol (shared server + client)
+  server/main.odin       authoritative 60 Hz UDP game server
   game/objects/          base objects: prop.static, item.pickup (pickup/verb/hand/hold)
   world/island/          the island prefab object (classname "terrain.island")
 docs/                    conventions + manifest schema + Blender workflow

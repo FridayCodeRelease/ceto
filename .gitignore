@@ -1,5 +1,6 @@
 # build outputs / dev artifacts
 /ceto
+/ceto-server
 /shot*.png
 *.blend1
 

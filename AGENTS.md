@@ -76,6 +76,9 @@ src/
   main.odin                          glue: registry + prefab library + world manifest + loop
   config/config.odin                 tunables + palette (data only)
   engine/*.odin                      game-agnostic services: math, random, clock, input, camera, mesh, color, lighting, ui
+  sim/                               renderer-free shared sim: math/vec, move_step (kinematics), terrain_field
+  net/protocol.odin                  UDP wire protocol (Hello/Welcome/Input/Snapshot); shared by server + client
+  server/main.odin                   authoritative 60 Hz UDP game server (pure Odin, no raylib)
   core/*.odin                        object system: object, registry, prefab, manifest, world_manifest,
                                      spawn, entities, transform, terrain, draw
   game/player/player.odin            the player (owns assets/characters/player/player.glb)
@@ -85,9 +88,11 @@ src/
   game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
-  game/ui_menu.odin                  menu panel (Esc when no UI is up): Quit Game button
+  game/ui_menu.odin                  menu panel (Esc): Join Server (IP entry) / Quit Game
+  game/net_client.odin               client UDP: connect, send input, snapshots -> remote players, reconcile
   world/island/island.odin           the island prefab object (classname terrain.island)
 docs/                                CONVENTIONS.md, MANIFEST.md, BLENDER_WORKFLOW.md
+Dockerfile / .dockerignore         container image for the headless server
 AGENTS.md  README.md  Makefile  run.sh
 ```
 
@@ -446,7 +451,34 @@ tools/blender/bridge/
   `WindowShouldClose` only fires on the window X button.)
 - **Dev hook**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots.
 
-## 17. Read more
+## 17. Multiplayer (UDP) & server
+
+- **Shared sim** (`src/sim`, pure, no raylib): canonical movement tuning (`MOVE_*`),
+  `move_step` (kinematics: accel, gravity/jump, slope limit, ground snap, facing) and
+  `Terrain_Field` (CETH heightmap loader + queries). `config` aliases `sim.MOVE_*`; the
+  client `player_update` adapts `core.Terrain_Query` -> `sim.Terrain_Procs` and calls
+  `move_step`; the server calls the same `move_step` with a `sim.Terrain_Field`. One physics
+  implementation, two users.
+- **Protocol** (`net/protocol.odin`, package `proto`): little-endian UDP datagrams,
+  `"CT" + [type]` header. Messages: `Hello`/`Welcome` (join -> assigned id), `Input`
+  (seq, wish dir x/z, run, jump), `Snapshot` (tick + every player's pos/vel/yaw/grounded).
+  Snapshots are full & loss-tolerant, broadcast every tick. Up to `MAX_PLAYERS` (8).
+- **Server** (`src/server/main.odin`, pure Odin -> no display): `make server` ->
+  `./ceto-server [level=testbed] [port=27015]`. Reads the world manifest -> terrain prefab
+  -> CETH heightmap; binds UDP; fixed 60 Hz tick: applies each client's latest input with
+  `move_step` and broadcasts a snapshot. Clients time out after 5 s without packets.
+  Docker: `make docker-build` / `make docker-run` (`-p 27015:27015/udp`, container gets a
+  bridge IP; `make docker-ip` prints it). The server listens on 0.0.0.0:27015.
+- **Client** (`game/net_client.odin`): connect from the menu (Esc -> JOIN SERVER -> type
+  `ip:port`, default port 27015) or dev hook `CETO_SERVER=ip:port`. Each frame it sends
+  `Input` (from the local player's `wish`, run, jump) and drains `Welcome`/`Snapshot`. The
+  local player keeps predicting with `sim`; if it drifts >1.5 m from authority it snaps.
+  Remote players are ordinary `player.Player`s (same model/anims) driven from snapshots and
+  drawn in the shadow + main passes. HUD shows `ONLINE player #N`.
+- **Boundary discipline**: gameplay/systems know nothing about networking. Only `sim`,
+  `net/protocol`, `server` and `game/net_client` touch multiplayer; `main` wires them.
+
+## 18. Read more
 
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) — the full house rules & rationale.
 - [`docs/MANIFEST.md`](docs/MANIFEST.md) — prefab sidecar, world manifest, heightmap schema.

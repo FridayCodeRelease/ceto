@@ -11,6 +11,7 @@ import "core:c"
 import config "../../config"
 import engine "../../engine"
 import core "../../core"
+import sim "../../sim"
 
 // The asset this code owns (code tree mirrors asset tree).
 MODEL_PATH :: "assets/characters/player/player.glb"
@@ -32,6 +33,7 @@ Player :: struct {
 	velocity:   rl.Vector3,
 	yaw:        f32, // facing, radians (0 = +Z)
 	grounded:   bool,
+	wish:       rl.Vector3, // world-space desired move dir from the last step (sent to server)
 	model:      rl.Model,
 	anims:      [^]rl.ModelAnimation,
 	anim_count: int,
@@ -98,76 +100,70 @@ player_spawn :: proc(p: ^Player, terrain: core.Terrain_Query, x, z, yaw: f32) {
 	p.prev_anim_time = 0
 }
 
-// player_update advances one fixed simulation step.
+// terrain adapter: core.Terrain_Query (rl.Vector3) -> sim.Terrain_Procs (pure)
+@(private)
+Terrain_Adapter :: struct {
+	tq: core.Terrain_Query,
+}
+
+@(private)
+adapter_height :: proc(ctx: rawptr, x, z: f32) -> f32 {
+	return core.terrain_height_at((^Terrain_Adapter)(ctx).tq, x, z)
+}
+
+@(private)
+adapter_normal_y :: proc(ctx: rawptr, x, z: f32) -> f32 {
+	return core.terrain_normal_at((^Terrain_Adapter)(ctx).tq, x, z).y
+}
+
+// player_update advances one fixed simulation step: camera-relative wish -> shared sim step,
+// then the animation state machine.
 player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.Terrain_Query, inp: engine.Input, dt: f32) {
-	// ---- desired horizontal velocity, relative to the camera ----
 	fwd := engine.camera_forward(cam)
 	right := engine.camera_right(cam)
 	wish := fwd * inp.move.y + right * inp.move.x
 	if rl.Vector3Length(wish) > 1.0 {
 		wish = rl.Vector3Normalize(wish)
 	}
-	speed := inp.run ? config.PLAYER_RUN_SPEED : config.PLAYER_WALK_SPEED
-	desired := wish * speed
+	p.wish = wish
 
-	t := rl.Clamp(config.PLAYER_ACCEL * dt, 0, 1)
-	p.velocity.x = rl.Lerp(p.velocity.x, desired.x, t)
-	p.velocity.z = rl.Lerp(p.velocity.z, desired.z, t)
-
-	// ---- vertical: jump + gravity ----
-	if p.grounded && inp.jump_pressed {
-		p.velocity.y = config.PLAYER_JUMP_SPEED
-		p.grounded = false
+	adapter := Terrain_Adapter{tq = terrain}
+	procs := sim.Terrain_Procs{ctx = &adapter, height_at = adapter_height, normal_y = adapter_normal_y}
+	m := sim.Move_State{
+		pos      = {p.position.x, p.position.y, p.position.z},
+		vel      = {p.velocity.x, p.velocity.y, p.velocity.z},
+		yaw      = p.yaw,
+		grounded = p.grounded,
 	}
-	p.velocity.y -= config.PLAYER_GRAVITY * dt
+	sim.move_step(&m, procs, wish.x, wish.z, inp.run, inp.jump_pressed, dt)
+	p.position = rl.Vector3{m.pos.x, m.pos.y, m.pos.z}
+	p.velocity = rl.Vector3{m.vel.x, m.vel.y, m.vel.z}
+	p.yaw = m.yaw
+	p.grounded = m.grounded
 
-	// ---- integrate horizontal with a walkable-slope limit ----
-	nx := p.position.x + p.velocity.x * dt
-	nz := p.position.z + p.velocity.z * dt
-	cur_gh := core.terrain_height_at(terrain, p.position.x, p.position.z)
-	new_gh := core.terrain_height_at(terrain, nx, nz)
-	max_cos := engine.cos_f(config.PLAYER_MAX_SLOPE_DEG * engine.DEG2RAD)
-	if new_gh > cur_gh + 0.001 {
-		// going uphill: reject ground steeper than the walkable limit
-		if core.terrain_normal_at(terrain, nx, nz).y < max_cos {
-			p.velocity.x = 0
-			p.velocity.z = 0
-			nx = p.position.x
-			nz = p.position.z
-		}
-	}
-	p.position.x = nx
-	p.position.z = nz
-
-	// ---- integrate vertical ----
-	p.position.y += p.velocity.y * dt
-
-	// ---- ground collision against the terrain height query ----
-	gh := core.terrain_height_at(terrain, p.position.x, p.position.z)
-	on_ground := false
-	if p.position.y <= gh {
-		p.position.y = gh
-		on_ground = true
-	} else if p.velocity.y <= 0 && p.position.y - gh <= config.PLAYER_GROUND_SNAP {
-		p.position.y = gh
-		on_ground = true
-	}
-	if on_ground {
-		if p.velocity.y < 0 {
-			p.velocity.y = 0
-		}
-		p.grounded = true
-	} else {
-		p.grounded = false
-	}
-
-	// ---- face the direction of travel ----
 	hspd := engine.sqrt_f(p.velocity.x * p.velocity.x + p.velocity.z * p.velocity.z)
-	if hspd > 0.8 {
-		target := engine.atan2_f(p.velocity.x, p.velocity.z)
-		p.yaw = engine.angle_lerp(p.yaw, target, rl.Clamp(config.PLAYER_TURN_RATE * dt, 0, 1))
-	}
+	player_animate(p, hspd, dt)
+}
 
+// player_remote_update advances a remote player's animation only (movement is driven by the
+// server snapshot; see game/net_client.odin).
+player_remote_update :: proc(p: ^Player, dt: f32) {
+	hspd := engine.sqrt_f(p.velocity.x * p.velocity.x + p.velocity.z * p.velocity.z)
+	player_animate(p, hspd, dt)
+}
+
+// player_apply_net writes server snapshot state into the player's kinematic state.
+player_apply_net :: proc(p: ^Player, pos, vel: rl.Vector3, yaw: f32, grounded: bool) {
+	p.position = pos
+	p.velocity = vel
+	p.yaw = yaw
+	p.grounded = grounded
+}
+
+// player_animate runs the animation state machine + cross-fade blending from the player's
+// grounded flag and horizontal speed (`hspd`).
+@(private)
+player_animate :: proc(p: ^Player, hspd: f32, dt: f32) {
 	// ---- animation state machine ----
 	state := Anim_State.Idle
 	switch {

@@ -5,7 +5,7 @@ SRC           := src
 RAYLIB_SHARED ?= true
 BLENDER       ?= blender
 
-.PHONY: all build run shot island markers palette world world-export testbed run-testbed clean
+.PHONY: all build run shot island markers palette world world-export testbed run-testbed server docker-build docker-run docker-ip clean
 
 all: build
 
@@ -48,5 +48,20 @@ world:
 world-export:
 	$(BLENDER) -b assets/world/overworld/overworld.blend --python tools/blender/export_world.py
 
+# Build the headless UDP game server binary (pure Odin, no raylib).
+server:
+	$(ODIN) build src/server -out:ceto-server
+
+# Build + run the server in Docker (gets a bridge IP; also published on host 27015/udp).
+docker-build:
+	docker build -t ceto-server .
+
+docker-run: docker-build
+	docker run -d --name ceto-server -p 27015:27015/udp ceto-server testbed
+
+# Print the running container's local IP (enter this in the game's Join Server screen).
+docker-ip:
+	docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ceto-server
+
 clean:
-	rm -f $(OUT) shot*.png
+	rm -f $(OUT) ceto-server shot*.png

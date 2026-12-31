@@ -1,0 +1,9 @@
+.git
+assets/download
+assets/palette
+*.blend
+*.blend1
+ceto
+ceto-server
+shot*.png
+ui_*.png

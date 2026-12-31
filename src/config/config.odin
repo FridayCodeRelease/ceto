@@ -5,6 +5,7 @@
 package config
 
 import rl "vendor:raylib"
+import sim "../sim"
 
 // ---- scale standard --------------------------------------------------------
 // 1 unit = 1 metre. Reference points (see docs/CONVENTIONS.md, docs/BLENDER_WORKFLOW.md):
@@ -24,14 +25,16 @@ FAR_PLANE :: f32(20000.0)    // metres — see far across an 8 km island
 
 // ---- player ----------------------------------------------------------------
 // Speeds are in metres/second, tuned for a 1.73 m knight on an 8 km island.
-PLAYER_WALK_SPEED  :: f32(2.2)
-PLAYER_RUN_SPEED   :: f32(6.6)
-PLAYER_ACCEL       :: f32(12.0) // horizontal acceleration toward desired velocity
-PLAYER_TURN_RATE   :: f32(6.0)  // how fast the character faces its heading (rad/s, exp)
-PLAYER_GRAVITY     :: f32(24.0) // ~2.4 g — snappy, game-feel gravity
-PLAYER_JUMP_SPEED  :: f32(7.0)  // ~1.0 m apex, ~0.58 s airtime
-PLAYER_GROUND_SNAP :: f32(0.5) // max drop that still counts as "on the ground"
-PLAYER_MAX_SLOPE_DEG :: f32(40.0) // steepest walkable ground (angle from horizontal)
+// Movement tuning lives in the shared sim package (single source of truth for client +
+// server); these alias it so gameplay code keeps reading `config.PLAYER_*`.
+PLAYER_WALK_SPEED    :: sim.MOVE_WALK_SPEED
+PLAYER_RUN_SPEED     :: sim.MOVE_RUN_SPEED
+PLAYER_ACCEL         :: sim.MOVE_ACCEL
+PLAYER_TURN_RATE     :: sim.MOVE_TURN_RATE
+PLAYER_GRAVITY       :: sim.MOVE_GRAVITY
+PLAYER_JUMP_SPEED    :: sim.MOVE_JUMP_SPEED
+PLAYER_GROUND_SNAP   :: sim.MOVE_GROUND_SNAP
+PLAYER_MAX_SLOPE_DEG :: sim.MOVE_MAX_SLOPE_DEG
 PLAYER_MODEL_YAW   :: f32(0.0) // constant offset if the source model faces the "wrong" way
 PLAYER_SCALE       :: f32(1.0) // model is already ~1.73 units tall
 

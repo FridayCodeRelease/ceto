@@ -132,6 +132,15 @@ main :: proc() {
 
 	captured := true
 	last_cursor_captured := true
+
+	// ---- multiplayer client (UDP) ----
+	nc: game.Net_Client
+	game.net_client_init(&nc)
+	defer game.net_client_destroy(&nc)
+	// dev hook: CETO_SERVER=ip:port auto-connects on startup
+	if srv := os.get_env_alloc("CETO_SERVER", context.allocator); len(srv) > 0 {
+		game.net_client_connect(&nc, string(srv))
+	}
 	// Dev helpers: CETO_SHOT renders one frame to a file then quits;
 	// CETO_AUTORUN drives synthetic forward/run input for headless testing.
 	shot_path := os.get_env_alloc("CETO_SHOT", context.allocator)
@@ -164,6 +173,13 @@ main :: proc() {
 		if inp.inventory_pressed {
 			game.ui_state_toggle_inventory(&ui_state)
 		}
+		if ui_state.menu.connect_requested {
+			ui_state.menu.connect_requested = false
+			addr := string(ui_state.menu.addr_buf[:ui_state.menu.addr_len])
+			if game.net_client_connect(&nc, addr) {
+				ui_state.menu.panel.visible = false
+			}
+		}
 		// cursor is captured only while playing (not while a modal UI is open)
 		modal = engine.ui_any_modal(&ui)
 		effective_captured := captured && !modal
@@ -191,19 +207,30 @@ main :: proc() {
 		engine.ui_begin(&ui, frame_dt)
 		engine.ui_update(&ui)
 
+		// ---- multiplayer: receive snapshots, send our intent, update remote players ----
+		game.net_client_update(&nc, frame_dt)
+		if nc.state == .Connected {
+			game.net_client_send_input(&nc, p.wish.x, p.wish.z, inp.run, inp.jump_pressed)
+			game.net_client_reconcile_local(&nc, &p)
+		}
+		game.net_client_update_remotes(&nc, frame_dt)
+
 		// ---- shadow-map pass: render casters from the sun's view ----
 		engine.lighting_shadow_begin(p.position)
 		for _, pf in lib.prefabs {
 			engine.lighting_apply_shadow(&pf.model)
 		}
 		engine.lighting_apply_shadow(&p.model)
+		for r in nc.remotes { engine.lighting_apply_shadow(&r.p.model) }
 		core.entities_draw(&ents)
 		player.player_draw(&p)
+		for r in nc.remotes { player.player_draw(r.p) }
 		engine.lighting_shadow_end()
 		for _, pf in lib.prefabs {
 			engine.lighting_apply(&pf.model)
 		}
 		engine.lighting_apply(&p.model)
+		for r in nc.remotes { engine.lighting_apply(&r.p.model) }
 		engine.lighting_commit_shadow()
 
 		rl.BeginDrawing()
@@ -212,11 +239,13 @@ main :: proc() {
 		rl.BeginMode3D(cam.cam)
 		core.entities_draw(&ents)
 		player.player_draw(&p)
+		for r in nc.remotes { player.player_draw(r.p) }
 		rl.EndMode3D()
 		if !engine.ui_any_modal(&ui) {
 			draw_interact_prompt(&cam, &interact)
 		}
 		draw_hud(&p)
+		draw_net_status(&nc)
 		engine.ui_draw(&ui)
 		rl.EndDrawing()
 
@@ -260,6 +289,19 @@ draw_interact_prompt :: proc(cam: ^engine.ThirdPersonCamera, st: ^game.Interact_
 	w := rl.MeasureText(text, 22)
 	rl.DrawText(text, c.int(sp.x) - w / 2 + 2, c.int(sp.y) + 2, 22, config.C_UI_SHADOW)
 	rl.DrawText(text, c.int(sp.x) - w / 2, c.int(sp.y), 22, config.C_UI_TEXT)
+}
+
+@(private)
+draw_net_status :: proc(nc: ^game.Net_Client) {
+	text: cstring = nil
+	switch nc.state {
+	case .Connecting: text = "CONNECTING..."
+	case .Connected:  text = fmt.ctprintf("ONLINE  player #%d  (%d remote)", nc.my_id, len(nc.remotes))
+	case .Disconnected:
+	}
+	if text != nil {
+		rl.DrawText(text, 10, 62, 18, config.C_UI_TEXT)
+	}
 }
 
 @(private)
