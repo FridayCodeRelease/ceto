@@ -50,6 +50,22 @@
       "scale": 1.0
     },
     {
+      "id": "long_gun",
+      "prefab": "item.long_gun",
+      "position": [
+        3,
+        0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
       "id": "ref_tree",
       "prefab": "prop.tree_09_round_green",
       "position": [

@@ -11,7 +11,7 @@ import sim "../sim"
 
 MAGIC0 :: u8('C')
 MAGIC1 :: u8('T')
-PROTOCOL_VERSION :: u8(1)
+PROTOCOL_VERSION :: u8(3)
 DEFAULT_PORT :: 27015
 
 MAX_PLAYERS  :: sim.STATE_PLAYERS_MAX
@@ -41,6 +41,8 @@ Input_Msg :: struct {
 	wish_z: f32,
 	run:    bool,
 	jump:   bool,
+	stance: sim.Stance,
+	yaw:    f32, // client facing (so remote players strafe/face correctly)
 }
 
 Player_Net :: struct {
@@ -49,6 +51,7 @@ Player_Net :: struct {
 	vel:      [3]f32,
 	yaw:      f32,
 	grounded: bool,
+	stance:   sim.Stance,
 }
 
 Snapshot_Msg :: struct {
@@ -200,12 +203,14 @@ encode_input :: proc(b: []u8, m: Input_Msg) -> int {
 	put_f32(b, &off, m.wish_z)
 	put_u8(b, &off, 1 if m.run else 0)
 	put_u8(b, &off, 1 if m.jump else 0)
+	put_u8(b, &off, u8(m.stance))
+	put_f32(b, &off, m.yaw)
 	return off
 }
 
 decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	t, off, hok := read_header(data)
-	if !hok || t != .Input || len(data) < off + 14 {
+	if !hok || t != .Input || len(data) < off + 19 {
 		return m, false
 	}
 	m.seq = get_u32(data, &off)
@@ -213,6 +218,10 @@ decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	m.wish_z = get_f32(data, &off)
 	m.run = get_u8(data, &off) != 0
 	m.jump = get_u8(data, &off) != 0
+	stance := get_u8(data, &off)
+	if stance > u8(sim.Stance.Prone) { return m, false }
+	m.stance = sim.Stance(stance)
+	m.yaw = get_f32(data, &off)
 	return m, true
 }
 
@@ -249,6 +258,7 @@ encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 		put_f32(b, &off, p.vel[2])
 		put_f32(b, &off, p.yaw)
 		put_u8(b, &off, 1 if p.grounded else 0)
+		put_u8(b, &off, u8(p.stance))
 	}
 	ecount := m.entity_count
 	if ecount > MAX_ENTITIES { ecount = MAX_ENTITIES }
@@ -266,7 +276,7 @@ decode_snapshot :: proc(data: []u8) -> (m: Snapshot_Msg, ok: bool) {
 	}
 	m.tick = get_u32(data, &off)
 	count := int(get_u8(data, &off))
-	if count > MAX_PLAYERS || len(data) < off + count * 30 + 1 {
+	if count > MAX_PLAYERS || len(data) < off + count * 31 + 1 {
 		return m, false
 	}
 	m.count = count
@@ -281,6 +291,9 @@ decode_snapshot :: proc(data: []u8) -> (m: Snapshot_Msg, ok: bool) {
 		p.vel[2] = get_f32(data, &off)
 		p.yaw = get_f32(data, &off)
 		p.grounded = get_u8(data, &off) != 0
+		stance := get_u8(data, &off)
+		if stance > u8(sim.Stance.Prone) { return m, false }
+		p.stance = sim.Stance(stance)
 		m.players[i] = p
 	}
 	ecount := int(get_u8(data, &off))

@@ -186,6 +186,7 @@ world = {
         inst("terrain", "world.testbed", [0, 0, 0]),
         inst("spawn_player", "spawn.player", [0, 0, -2.5]),
         inst("flag", "item.flag", [0, 0, 0]),
+        inst("long_gun", "item.long_gun", [3.0, 0.0, 0.3]),
         inst("ref_tree", "prop.tree_09_round_green", [-6.5, 0, 2.0]),
         inst("ref_rock", "prop.rock_00101", [6.5, 0, 2.0]),
     ],

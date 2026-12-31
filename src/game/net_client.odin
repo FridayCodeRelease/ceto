@@ -33,6 +33,7 @@ Player_Snap :: struct {
 	vel:      rl.Vector3,
 	yaw:      f32,
 	grounded: bool,
+	stance:   sim.Stance,
 }
 
 Remote_Player :: struct {
@@ -133,7 +134,7 @@ net_client_send_hello :: proc(nc: ^Net_Client) {
 	net.send_udp(nc.sock, buf[:n], nc.server)
 }
 
-net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: bool) {
+net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: bool, stance: sim.Stance, yaw: f32) {
 	if nc.state != .Connected {
 		return
 	}
@@ -145,6 +146,8 @@ net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: b
 		wish_z = wish_z,
 		run    = run,
 		jump   = jump,
+		stance = stance,
+		yaw    = yaw,
 	})
 	net.send_udp(nc.sock, buf[:n], nc.server)
 }
@@ -212,6 +215,7 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 			vel      = rl.Vector3{p.vel[0], p.vel[1], p.vel[2]},
 			yaw      = p.yaw,
 			grounded = p.grounded,
+			stance   = p.stance,
 		}
 		if p.id != nc.my_id {
 			net_client_ensure_remote(nc, p.id)
@@ -222,10 +226,10 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 	for i < len(nc.remotes) {
 		r := nc.remotes[i]
 		if !nc.snaps[r.id].present {
-			// detach any entity still parented to this remote's anchor before freeing it
+			// Detach owned items (including wrist children) before freeing the remote.
 			for &rep in nc.rep {
-				if rep.obj.parent == &r.p.anchor {
-					rep.obj.parent = nil
+				if player.player_owns_item(r.p, rep.obj) {
+					player.player_forget_item(r.p, rep.obj)
 				}
 			}
 			player.player_unload(r.p)
@@ -275,6 +279,7 @@ net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8) {
 	rp.velocity = s.vel
 	rp.yaw = s.yaw
 	rp.grounded = s.grounded
+	rp.stance = s.stance
 	rp.anim_blend = 1
 	rp.prev_anim_state = .Idle
 	append(&nc.remotes, Remote_Player{id = id, p = rp})
@@ -309,11 +314,9 @@ find_player :: proc(nc: ^Net_Client, local_p: ^player.Player, id: u8) -> ^player
 
 @(private)
 clear_holder_slots :: proc(nc: ^Net_Client, local_p: ^player.Player, o: ^core.Object) {
-	if local_p.right_hand == o { local_p.right_hand = nil }
-	if local_p.left_hand == o { local_p.left_hand = nil }
+	player.player_forget_item(local_p, o)
 	for r in nc.remotes {
-		if r.p.right_hand == o { r.p.right_hand = nil }
-		if r.p.left_hand == o { r.p.left_hand = nil }
+		player.player_forget_item(r.p, o)
 	}
 }
 
@@ -343,13 +346,23 @@ net_client_apply_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, st: ^sim.Enti
 		}
 	} else {
 		if holder := find_player(nc, local_p, st.holder); holder != nil {
-			clear_holder_slots(nc, local_p, o)
+			hand := player.Hand.Right if st.hand == 2 else player.Hand.Left
+			if player.player_hand_item(holder, hand) != o {
+				clear_holder_slots(nc, local_p, o)
+				if !player.player_take(holder, o, hand, core.object_net_hold(o)) {
+					// A simultaneous transfer can arrive in either entity order.
+					// Keep it world-rooted until a later snapshot resolves the slot.
+					o.parent = nil
+					o.remove_me = false
+					rep.in_world = true
+					if !core.entities_contains(ents, o) { core.entities_add(ents, o) }
+					return
+				}
+			}
 			if rep.in_world {
-				o.remove_me = true // entities_sweep drops it from the world list
+				o.remove_me = true
 				rep.in_world = false
 			}
-			hand := player.Hand.Right if st.hand == 2 else player.Hand.Left
-			player.player_take(holder, o, hand, core.object_net_hold(o))
 		}
 	}
 	core.object_net_apply(o, st)
@@ -360,16 +373,11 @@ capture_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, local_p: ^player.Playe
 	o := rep.obj
 	st := sim.Entity_Net{id = o.net_id, present = true}
 	holder: u8 = 0
-	if o.parent != nil {
-		if o.parent == &local_p.anchor {
-			holder = nc.my_id
-		} else {
-			for r in nc.remotes {
-				if o.parent == &r.p.anchor {
-					holder = r.id
-					break
-				}
-			}
+	if player.player_owns_item(local_p, o) {
+		holder = nc.my_id
+	} else {
+		for r in nc.remotes {
+			if player.player_owns_item(r.p, o) { holder = r.id; break }
 		}
 	}
 	hand: u8 = 0
@@ -432,6 +440,7 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 		rp.velocity = s.vel
 		rp.yaw = engine.angle_lerp(rp.yaw, s.yaw, k)
 		rp.grounded = s.grounded
+		rp.stance = s.stance
 		player.player_remote_update(rp, dt)
 	}
 }
@@ -450,6 +459,6 @@ net_client_reconcile_local :: proc(nc: ^Net_Client, p: ^player.Player) {
 	dy := p.position.y - s.pos.y
 	dz := p.position.z - s.pos.z
 	if dx * dx + dy * dy + dz * dz > 2.25 { // > 1.5 m
-		player.player_apply_net(p, s.pos, s.vel, s.yaw, s.grounded)
+		player.player_apply_net(p, s.pos, s.vel, s.yaw, s.grounded, s.stance)
 	}
 }

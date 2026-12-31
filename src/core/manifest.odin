@@ -20,6 +20,8 @@ Prefab_Manifest :: struct {
 	sockets:   []Socket_JSON,
 	children:  []Child_JSON,
 	params:    map[string]string,
+	grip_pose: []Grip_Bone,
+	grip_prone_pose: []Grip_Bone,
 }
 
 @(private)
@@ -77,6 +79,8 @@ prefab_load_from_disk :: proc(name: string) -> ^Prefab {
 	p.dir = strings.clone(dir)
 	p.mesh_file = mj.mesh
 	p.params = mj.params
+	p.grip_pose = mj.grip_pose
+	p.grip_prone_pose = mj.grip_prone_pose
 
 	if len(mj.sockets) > 0 {
 		p.sockets = make([]Socket, len(mj.sockets))
@@ -132,6 +136,8 @@ prefab_destroy :: proc(p: ^Prefab) {
 	delete(p.sockets)
 	delete(p.children)
 	delete(p.params)
+	delete(p.grip_pose)
+	delete(p.grip_prone_pose)
 	free(p)
 }
 

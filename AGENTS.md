@@ -314,11 +314,19 @@ Reference implementations: `src/game/objects/prop.odin` (simplest), `src/world/i
 - **Fixed-step simulation, variable-rate render.** `player_update` gets `config.FIXED_DT`.
 - **Third-person camera starts behind the player** (`camera_init(..., p.yaw + PI)`), looking
   along the player's facing, so W moves forward and we see the player's back.
-- **Player animation** (`game/player`): playback rate = `base_fps * clamp(hspd /
-  ANIM_REF_*_SPEED)` (foot cadence matches travel). State changes cross-fade with
-  `UpdateModelAnimationEx` over `ANIM_BLEND_TIME` (no snapping). The jump clip plays once
-  over the nominal airtime (`2*JUMP_SPEED/GRAVITY`) and does not loop. `PLAYER_TURN_RATE`
-  controls facing smoothing — keep it moderate or fast turns make the legs whip around.
+- **Player animation** (`game/player`, `engine/pose.odin`, `game/player/grip.odin`): the
+  player GLB holds **60 fps** Mixamo clips (`idle/walk/run/jump`, strafes
+  `strafe_walk/run_left/right`, `impact`, `punch`) plus procedural `crouch/prone` stances
+  and neutral-arm `free_*` variants. Animation runs on a mutable model-space
+  `engine.Skeleton_Pose`: sample/cross-fade base clips by **normalized phase** (durations in
+  `config.ANIM_DURATION_*`, natural ground speeds in `ANIM_REF_*`), then apply the equipped
+  item's **masked arm pose + wrist/palm attachments** (generic, via prefab `grip_pose` +
+  `socket.grip.*`, `docs/GRIPS.md`) and analytic two-bone support-arm IK, then one transient
+  `UpdateModelAnimation` submit for skinning. Movement faces the **camera** forward so A/D
+  strafe (strafe clips selected by local velocity direction); camera-facing yaw is sent in
+  `Input` so remote players face correctly. Stances (C crouch / Z prone) are shared `sim`
+  state. One-shot actions (`player_action(p, .Punch/.Impact)`) play once and blend back.
+  The server is authoritative for stance/movement; the client evaluates all poses.
 - **Lighting + shadows.** `assets/shaders/lit.{vs,fs}` (sun + hemisphere ambient + fog +
   shadow lookup) and `shadow.{vs,fs}` (depth pass), driven by `engine/lighting.odin`. A
   single directional shadow map follows the player; the shadow pass reuses the normal draw

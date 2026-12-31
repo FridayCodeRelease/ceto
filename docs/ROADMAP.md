@@ -7,6 +7,12 @@ capability moves or is added, tick it off here.
 
 ## Gameplay (make it fun)
 
+- [x] **60 fps locomotion + strafing + actions (pass 1).** Rebuilt player.glb from 60 fps
+      clips (idle/walk/run/jump + strafe walk/run L/R + impact + punch), stances + neutral-arm
+      variants + grip profiles (friend's pass). Camera-facing movement, strafe blend,
+      crouch/prone, one-shot Punch/Impact. **Follow-ups:** re-author the long-gun support
+      pose for the new jump clip (`check_grips` reports ~69 mm short during jump); add
+      neutral-arm `free_strafe_*` variants; wire real melee/shoot actions.
 - [ ] **Weapons / shooting.** `item.weapon` object (reuses `item.pickup` behaviour + a shoot
       component): `Primary_Use` (LMB) fires while held; ammo is a replicated prop (`net_capture`
       / `net_apply` using `sim.prop_key("ammo")`) so a dropped weapon keeps its remaining

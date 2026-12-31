@@ -119,7 +119,16 @@ sidecar = {
         "prompt_height": "2.6",
     },
 }
-with open(os.path.join(OUT_DIR, "flag.prefab.json"), "w") as f:
+# The mesh generator must not erase hand-authored grip data.
+sidecar_path = os.path.join(OUT_DIR, "flag.prefab.json")
+if os.path.exists(sidecar_path):
+    with open(sidecar_path) as f:
+        existing = json.load(f)
+    sidecar["params"] = existing.get("params", sidecar["params"])
+    for key, value in existing.items():
+        if key != "params":
+            sidecar[key] = value
+with open(sidecar_path, "w") as f:
     json.dump(sidecar, f, indent=2)
     f.write("\n")
 

@@ -6,12 +6,12 @@
 //     interact_verb   e.g. "PICK UP"        (default "PICK UP")
 //     interact_range  metres                (default 3.0)
 //     hand            "right" | "left"      (default "right")
-//     hold_x/y/z      offset in player-local metres when held
+//     hold_x/y/z      legacy offset in player-local metres (no grip socket)
 //     hold_yaw_deg    yaw offset when held
 //     hold_scale      held scale
 //     prompt_height   HUD prompt height above origin (m)
 //
-// On interact: the item is handed to the player (parented to the player anchor, held in a
+// On interact: the item is handed to the player (parented to the animated wrist or legacy player anchor, held in a
 // hand slot) and flagged for despawn from the world list. The player now owns it.
 package objects
 
@@ -70,6 +70,14 @@ pickup_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Objec
 		scale    = hscale,
 	}
 
+	// The grip marker is a wrist frame in item space. Align it to the
+	// animated wrist by applying inverse(marker) as the item's local transform.
+	if socket := core.prefab_grip_socket(prefab, p.hand == .Left); socket != nil {
+		sized := core.transform_identity()
+		sized.scale = max(0.001, hscale)
+		p.hold = core.transform_compose(sized, core.transform_inverse(socket.transform))
+	}
+
 	p.obj = core.Object{
 		classname = PICKUP,
 		prefab    = prefab,
@@ -100,8 +108,11 @@ pickup_draw :: proc(o: ^core.Object) {
 @(private)
 pickup_prompt :: proc(o: ^core.Object, actor: ^core.Object) -> core.Interact_Prompt {
 	p := (^Pickup)(o.payload)
-	if o.parent != nil {
-		return {} // already held
+	if o.parent != nil { return {} } // already held
+	if actor != nil && actor.payload != nil {
+		pl := (^player.Player)(actor.payload)
+		if player.player_hand_reserved(pl, p.hand) { return {} }
+		if core.prefab_two_handed(p.prefab) && player.player_hand_reserved(pl, player.other_hand(p.hand)) { return {} }
 	}
 	return core.Interact_Prompt{
 		verb   = p.verb,
@@ -128,7 +139,7 @@ pickup_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 		return false
 	}
 	p.highlighted = false
-	o.remove_me = true // despawn from the world; the player now owns it (child of anchor)
+	o.remove_me = true // despawn from the world; the player now owns it (child of the wrist/anchor)
 	return true
 }
 

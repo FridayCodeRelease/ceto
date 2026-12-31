@@ -40,8 +40,12 @@ inventory_draw :: proc(p: ^engine.UI_Panel, ctx: ^engine.UI_Context) {
 
 	slot_w := (w - 60) * 0.5
 	slot_h: f32 = 120
-	inventory_slot("LEFT HAND", inv.player.left_hand, x + 20, y + 70, slot_w, slot_h)
-	inventory_slot("RIGHT HAND", inv.player.right_hand, x + 40 + slot_w, y + 70, slot_w, slot_h)
+	left, right := inv.player.left_hand, inv.player.right_hand
+	left_label, right_label := cstring("LEFT HAND"), cstring("RIGHT HAND")
+	if left == nil && right != nil && core.prefab_two_handed(right.prefab) { left = right; left_label = "SUPPORT HAND" }
+	if right == nil && left != nil && core.prefab_two_handed(left.prefab) { right = left; right_label = "SUPPORT HAND" }
+	inventory_slot(left_label, left, x + 20, y + 70, slot_w, slot_h)
+	inventory_slot(right_label, right, x + 40 + slot_w, y + 70, slot_w, slot_h)
 
 	engine.ui_text_centered("Tab to close", i32(ctx.width / 2), i32(y + h) - 34, 16, rl.Color{200, 206, 212, 255})
 }

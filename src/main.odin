@@ -149,6 +149,12 @@ main :: proc() {
 	shot_cs := fmt.ctprintf("%s", shot_path)
 	auto_run := len(os.get_env_alloc("CETO_AUTORUN", context.allocator)) > 0
 	auto_pick := len(os.get_env_alloc("CETO_AUTOPICK", context.allocator)) > 0
+	grip_debug := len(os.get_env_alloc("CETO_GRIP_DEBUG", context.allocator)) > 0
+	// Force a stance in the testbed (works with CETO_AUTORUN/CETO_SHOT).
+	switch string(os.get_env_alloc("CETO_STANCE", context.allocator)) {
+	case "crouch": p.stance_wish = .Crouch
+	case "prone":  p.stance_wish = .Prone
+	}
 	frame := 0
 
 	for !rl.WindowShouldClose() {
@@ -190,6 +196,9 @@ main :: proc() {
 		}
 		if effective_captured {
 			engine.camera_orbit(&cam, inp.mouse_delta)
+			player.player_select_stance(&p, inp)
+			if inp.primary_pressed { player.player_action(&p, .Punch) }
+			if inp.impact_pressed { player.player_action(&p, .Impact) }
 		}
 
 		frame_dt := rl.GetFrameTime()
@@ -197,6 +206,7 @@ main :: proc() {
 		for _ in 0 ..< steps {
 			player.player_update(&p, &cam, terrain, inp, config.FIXED_DT)
 		}
+		cam.height = player.player_camera_height(&p)
 		engine.camera_follow(&cam, p.position, frame_dt)
 		core.entities_update(&ents, frame_dt)
 		game.interaction_update(&interact, &p, &ents, inp)
@@ -209,10 +219,12 @@ main :: proc() {
 		}
 		game.net_client_poll(&nc, frame_dt, &ents, &p)
 		if nc.state == .Connected {
-			game.net_client_send_input(&nc, p.wish.x, p.wish.z, inp.run, inp.jump_pressed)
+			game.net_client_send_input(&nc, p.wish.x, p.wish.z, inp.run, inp.jump_pressed, p.stance_wish, p.yaw)
 			game.net_client_reconcile_local(&nc, &p)
 		}
 		game.net_client_update_remotes(&nc, frame_dt)
+		player.player_evaluate_pose(&p, frame_dt)
+		for r in nc.remotes { player.player_evaluate_pose(r.p, frame_dt) }
 		core.entities_sweep(&ents)
 		engine.lighting_update(cam.cam.position)
 		engine.ui_begin(&ui, frame_dt)
@@ -243,6 +255,7 @@ main :: proc() {
 		core.entities_draw(&ents)
 		player.player_draw(&p)
 		for r in nc.remotes { player.player_draw(r.p) }
+		if grip_debug { player.player_draw_grip_debug(&p) }
 		rl.EndMode3D()
 		if !engine.ui_any_modal(&ui) {
 			draw_interact_prompt(&cam, &interact)
@@ -265,9 +278,8 @@ main :: proc() {
 @(private)
 drop_held_item :: proc(p: ^player.Player, ents: ^core.Entities, terrain: core.Terrain_Query) {
 	item := player.player_drop(p, .Right)
-	if item == nil {
-		return
-	}
+	if item == nil { item = player.player_drop(p, .Left) }
+	if item == nil { return }
 	fwd := rl.Vector3{engine.sin_f(p.yaw), 0, engine.cos_f(p.yaw)}
 	px := p.position.x + fwd.x * 1.3
 	pz := p.position.z + fwd.z * 1.3
@@ -327,6 +339,6 @@ draw_hud :: proc(p: ^player.Player) {
 	rl.DrawFPS(10, 10)
 	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
 	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD  Shift run  Space jump  F interact  LMB use  G drop  M map  Tab inventory  Backtick capture  Esc menu")
+	help := cstring("WASD  Shift run  Space jump  C crouch  Z prone  F interact  LMB punch  H impact  G drop  M map  Tab inventory  Esc menu")
 	rl.DrawText(help, 10, config.WINDOW_H - 28, 18, config.C_UI_TEXT)
 }

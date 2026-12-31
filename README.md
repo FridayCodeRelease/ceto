@@ -20,8 +20,9 @@ make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 ```
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move, **Shift** run,
-**Space** jump, **F** interact, **LMB** use held item, **G** drop, **M** map,
-**Tab** inventory, **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
+**Space** jump, **F** interact, **C** crouch, **Z** prone, **LMB** punch, **H** impact reaction,
+**G** drop, **M** map, **Tab** inventory, **mouse** look, `` ` `` release/capture cursor,
+**Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
 mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
@@ -51,7 +52,8 @@ assets/                  authored assets, one folder per prefab (mirrors src/)
   world/island/          island.glb + island.prefab.json + island.height
   world/overworld/       overworld.blend (level) + overworld.world.json (export)
   prop/<name>/           scene props: <name>.glb + <name>.prefab.json (prop.static)
-  item/flag/             item.flag pickup prefab (classname item.pickup)
+  item/flag/             item.flag pickup prefab (classname item.pickup, grip socket + pose)
+  item/long_gun/         item.long_gun two-handed training prop (grip profile)
   spawn/player/          spawn.player marker prefab (capsule; invisible in-game)
   world/testbed/         testbed level: testbed.glb + .prefab.json + .height + .world.json
   palette/               ceto_palette.blend (Asset Browser library)
@@ -66,6 +68,10 @@ tools/blender/           Blender scripts (headless + addon)
   build_world.py         overworld.blend with the island floor
   export_world.py        overworld.blend -> overworld.world.json
   build_flag.py          placeholder flag pickup prefab (item.flag)
+  build_player_stances.py  append crouch/prone clips to player.glb
+  build_grips.py         append neutral-arm free_* clips + grip profiles
+  grip_workshop.py       Blender authoring tool for a new item grip profile
+  check_grips.py / check_player_stances.py  offline regression checks
   build_testbed.py       testbed terrain + world manifest (ramps/stairs/platform/flag)
   ceto_level_tools.py    addon: Drop to Ground + Export World (Ceto sidebar)
   bridge/                live-Blender RPC + MCP proxy (see below)
@@ -88,7 +94,7 @@ src/
   server/main.odin       authoritative 60 Hz UDP game server
   game/objects/          base objects: prop.static, item.pickup (pickup/verb/hand/hold)
   world/island/          the island prefab object (classname "terrain.island")
-docs/                    conventions + manifest schema + Blender workflow + roadmap
+docs/                    conventions + MANIFEST + BLENDER_WORKFLOW + GRIPS + ROADMAP
 Dockerfile / .dockerignore  server container image
 ```
 

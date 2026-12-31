@@ -9,3 +9,6 @@ assets/download/
 
 # derived asset-library file — rebuild with `make palette`
 assets/palette/
+
+__pycache__/
+*.pyc

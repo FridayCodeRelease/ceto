@@ -81,6 +81,13 @@ transform_compose :: proc(parent, local: Transform) -> Transform {
 	}
 }
 
+// Inverse of a uniform-scale transform, used to make a socket coincide with a hand.
+transform_inverse :: proc(t: Transform) -> Transform {
+	r := rl.QuaternionInvert(t.rotation)
+	s := 1.0 / t.scale
+	return Transform{position = quat_rotate(r, -t.position*s), rotation = r, scale = s}
+}
+
 transform_point :: proc(t: Transform, p: rl.Vector3) -> rl.Vector3 {
 	return t.position + quat_rotate(t.rotation, p * t.scale)
 }

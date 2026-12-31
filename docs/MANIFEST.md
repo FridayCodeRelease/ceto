@@ -31,6 +31,8 @@ Authored/emitted by the Blender export script. Describes one reusable prefab.
 | `classname` | string | yes | Behavior object to construct (registry key). |
 | `mesh` | string | no | `.glb` filename in this folder. Omit for data-only prefabs. |
 | `sockets` | array | no | Attachment points. Each: `name`, `position` `[x,y,z]`, `rotation` quaternion `[x,y,z,w]`, `scale`. |
+| `grip_pose` | array | no | Masked arm rotations: records with bone `name` and parent-local quaternion `rotation` (xyzw). |
+| `grip_prone_pose` | array | no | Optional prone-specific override for the same grip sockets. See [GRIPS.md](GRIPS.md). |
 | `children` | array | no | Child bindings spawned at a socket: `socket` (socket name), `prefab` (child prefab name), optional `params` overrides. |
 | `params` | object | no | Free-form `string → string` key/values for the object module. Parsed by the module with typed helpers. |
 

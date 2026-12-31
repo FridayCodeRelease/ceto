@@ -8,11 +8,442 @@
     "replicated": "true",
     "interact_range": "3.2",
     "hand": "right",
-    "hold_x": "0.32",
-    "hold_y": "0.85",
-    "hold_z": "0.16",
-    "hold_yaw_deg": "0",
     "hold_scale": "1.0",
     "prompt_height": "2.6"
-  }
+  },
+  "sockets": [
+    {
+      "name": "socket.grip.right",
+      "position": [
+        0.06846,
+        0.6401725,
+        -0.0306821
+      ],
+      "rotation": [
+        0.14112741,
+        0.15352666,
+        0.64431292,
+        0.73578089
+      ],
+      "scale": 1.0
+    }
+  ],
+  "grip_pose": [
+    {
+      "name": "mixamorig:RightArm",
+      "rotation": [
+        0.35904476,
+        0.02153761,
+        0.11515285,
+        0.92593896
+      ]
+    },
+    {
+      "name": "mixamorig:RightForeArm",
+      "rotation": [
+        0.07654212,
+        0.09985445,
+        -0.60124469,
+        0.78909773
+      ]
+    },
+    {
+      "name": "mixamorig:RightHand",
+      "rotation": [
+        0.00748483,
+        0.00305594,
+        -0.0857139,
+        0.99628705
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex1",
+      "rotation": [
+        0.51056659,
+        0.01405438,
+        0.02228549,
+        0.8594346
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex2",
+      "rotation": [
+        0.54867744,
+        -0.02110652,
+        -0.03220114,
+        0.83514714
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex3",
+      "rotation": [
+        0.49576437,
+        -0.01268253,
+        0.0114024,
+        0.86828959
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex4",
+      "rotation": [
+        1e-08,
+        1.2e-07,
+        6e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle1",
+      "rotation": [
+        0.56115049,
+        0.00950685,
+        -0.00537101,
+        0.82764179
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle2",
+      "rotation": [
+        0.67173189,
+        -0.02826108,
+        -0.03233194,
+        0.73954868
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle3",
+      "rotation": [
+        0.28147674,
+        -0.00442049,
+        0.01332321,
+        0.95946538
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle4",
+      "rotation": [
+        0.0,
+        1e-08,
+        -7e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky1",
+      "rotation": [
+        0.68642724,
+        0.02441762,
+        -0.02449145,
+        0.72637576
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky2",
+      "rotation": [
+        0.45721501,
+        -1.124e-05,
+        -0.00073891,
+        0.8893559
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky3",
+      "rotation": [
+        0.22350386,
+        4.72e-06,
+        -0.00034737,
+        0.97470301
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky4",
+      "rotation": [
+        0.0,
+        0.0,
+        1e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing1",
+      "rotation": [
+        0.63661385,
+        0.01971694,
+        0.03571221,
+        0.7701031
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing2",
+      "rotation": [
+        0.59652072,
+        -0.00089253,
+        -0.01189192,
+        0.80250913
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing3",
+      "rotation": [
+        0.33498466,
+        0.00404441,
+        0.00956239,
+        0.94216639
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing4",
+      "rotation": [
+        -1e-08,
+        -1e-08,
+        -1.6e-07,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb1",
+      "rotation": [
+        0.46096832,
+        -0.10779353,
+        -0.00225441,
+        0.88084263
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb2",
+      "rotation": [
+        -0.09676889,
+        -0.15572226,
+        -0.01326992,
+        0.98295993
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb3",
+      "rotation": [
+        -0.12831745,
+        0.13563438,
+        0.1343611,
+        0.97318304
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb4",
+      "rotation": [
+        1e-08,
+        -1e-08,
+        -1e-08,
+        1.0
+      ]
+    }
+  ],
+  "grip_prone_pose": [
+    {
+      "name": "mixamorig:RightArm",
+      "rotation": [
+        -0.02952419,
+        -0.02944819,
+        -0.44857043,
+        0.89277416
+      ]
+    },
+    {
+      "name": "mixamorig:RightForeArm",
+      "rotation": [
+        -0.78745174,
+        -2.1e-07,
+        -0.00767961,
+        0.6163286
+      ]
+    },
+    {
+      "name": "mixamorig:RightHand",
+      "rotation": [
+        0.50232959,
+        0.21509917,
+        0.56960762,
+        0.61395806
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex1",
+      "rotation": [
+        0.51056659,
+        0.01405438,
+        0.02228549,
+        0.8594346
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex2",
+      "rotation": [
+        0.54867744,
+        -0.02110652,
+        -0.03220114,
+        0.83514714
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex3",
+      "rotation": [
+        0.49576437,
+        -0.01268253,
+        0.01140241,
+        0.86828965
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandIndex4",
+      "rotation": [
+        1e-08,
+        1.2e-07,
+        6e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle1",
+      "rotation": [
+        0.56115049,
+        0.00950685,
+        -0.00537101,
+        0.82764179
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle2",
+      "rotation": [
+        0.67173189,
+        -0.02826109,
+        -0.03233195,
+        0.73954868
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle3",
+      "rotation": [
+        0.28147677,
+        -0.00442049,
+        0.01332321,
+        0.95946538
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandMiddle4",
+      "rotation": [
+        0.0,
+        1e-08,
+        -7e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky1",
+      "rotation": [
+        0.68642724,
+        0.02441762,
+        -0.02449145,
+        0.7263757
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky2",
+      "rotation": [
+        0.45721501,
+        -1.124e-05,
+        -0.00073891,
+        0.8893559
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky3",
+      "rotation": [
+        0.22350386,
+        4.72e-06,
+        -0.00034737,
+        0.97470301
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandPinky4",
+      "rotation": [
+        1e-08,
+        1e-08,
+        1e-08,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing1",
+      "rotation": [
+        0.63661385,
+        0.01971694,
+        0.03571221,
+        0.7701031
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing2",
+      "rotation": [
+        0.59652072,
+        -0.00089253,
+        -0.01189193,
+        0.80250913
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing3",
+      "rotation": [
+        0.33498466,
+        0.00404441,
+        0.00956238,
+        0.94216639
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandRing4",
+      "rotation": [
+        -1e-08,
+        -1e-08,
+        -1.6e-07,
+        1.0
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb1",
+      "rotation": [
+        0.46096832,
+        -0.10779353,
+        -0.00225441,
+        0.88084263
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb2",
+      "rotation": [
+        -0.09676889,
+        -0.15572228,
+        -0.01326992,
+        0.98296005
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb3",
+      "rotation": [
+        -0.12831743,
+        0.13563438,
+        0.13436109,
+        0.97318298
+      ]
+    },
+    {
+      "name": "mixamorig:RightHandThumb4",
+      "rotation": [
+        1e-08,
+        -1e-08,
+        -1e-08,
+        1.0
+      ]
+    }
+  ]
 }

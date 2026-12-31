@@ -33,6 +33,8 @@ Client :: struct {
 	in_wish_x:    f32,
 	in_wish_z:    f32,
 	in_run:       bool,
+	in_stance:    sim.Stance,
+	in_yaw:       f32,
 	jump_pending: bool,
 	last_seen:    time.Tick,
 }
@@ -270,6 +272,8 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 		c.in_wish_x = im.wish_x
 		c.in_wish_z = im.wish_z
 		c.in_run = im.run
+		c.in_stance = im.stance
+		c.in_yaw = im.yaw
 		if im.jump {
 			c.jump_pending = true
 		}
@@ -315,12 +319,15 @@ step_tick :: proc(s: ^Server) {
 		c.jump_pending = false
 		wx, wz: f32 = 0, 0
 		run := false
+		stance := c.move.stance
 		if c.has_input {
 			wx = c.in_wish_x
 			wz = c.in_wish_z
 			run = c.in_run
+			stance = c.in_stance
 		}
-		sim.move_step(&c.move, s.procs, wx, wz, run, jump, TICK_DT)
+		sim.move_step(&c.move, s.procs, wx, wz, stance, run, jump, TICK_DT)
+		if c.has_input { c.move.yaw = c.in_yaw } // trust the client's facing (camera-oriented)
 	}
 
 	// broadcast a full snapshot to every active client
@@ -338,6 +345,7 @@ step_tick :: proc(s: ^Server) {
 			vel      = {c.move.vel.x, c.move.vel.y, c.move.vel.z},
 			yaw      = c.move.yaw,
 			grounded = c.move.grounded,
+			stance   = c.move.stance,
 		}
 		n += 1
 	}

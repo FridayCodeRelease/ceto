@@ -16,12 +16,15 @@ Action :: enum {
 	Strafe_Right,
 	Run,
 	Jump,
+	Crouch,
+	Prone,
 	Interact,      // interact with the focused object (default: F)
 	Primary_Use,   // use whatever is in the active hand (default: left mouse)
 	Secondary_Use, // default: right mouse
 	Drop,          // drop the held item (default: G)
 	Map,           // toggle the full map (default: M)
 	Inventory,     // toggle the inventory (default: Tab)
+	Impact,        // trigger the hit/impact reaction (default: H, test hook)
 	Release_Mouse, // free/lock the cursor manually (default: `)
 	Back,          // close the open UI, or open the menu if none is up (default: Esc)
 }
@@ -52,12 +55,15 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Strafe_Right]  = {.Key,   c.int(rl.KeyboardKey.D)}
 	b.slots[.Run]           = {.Key,   c.int(rl.KeyboardKey.LEFT_SHIFT)}
 	b.slots[.Jump]          = {.Key,   c.int(rl.KeyboardKey.SPACE)}
+	b.slots[.Crouch]        = {.Key,   c.int(rl.KeyboardKey.C)}
+	b.slots[.Prone]         = {.Key,   c.int(rl.KeyboardKey.Z)}
 	b.slots[.Interact]      = {.Key,   c.int(rl.KeyboardKey.F)}
 	b.slots[.Primary_Use]   = {.Mouse, c.int(rl.MouseButton.LEFT)}
 	b.slots[.Secondary_Use] = {.Mouse, c.int(rl.MouseButton.RIGHT)}
 	b.slots[.Drop]          = {.Key,   c.int(rl.KeyboardKey.G)}
 	b.slots[.Map]           = {.Key,   c.int(rl.KeyboardKey.M)}
 	b.slots[.Inventory]     = {.Key,   c.int(rl.KeyboardKey.TAB)}
+	b.slots[.Impact]        = {.Key,   c.int(rl.KeyboardKey.H)}
 	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.GRAVE)}
 	b.slots[.Back]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
@@ -124,12 +130,15 @@ Input :: struct {
 	move:              rl.Vector2, // x = strafe (+right), y = forward (+forward), normalised
 	run:               bool,
 	jump_pressed:      bool,
+	crouch_pressed:    bool,
+	prone_pressed:     bool,
 	interact_pressed:  bool,
 	interact_down:     bool,
 	primary_pressed:   bool,
 	primary_down:      bool,
 	secondary_pressed: bool,
 	drop_pressed:      bool,
+	impact_pressed:    bool,
 	map_pressed:       bool,
 	inventory_pressed: bool,
 	mouse_delta:       rl.Vector2,
@@ -156,12 +165,15 @@ input_sample :: proc(captured: bool) -> Input {
 
 	inp.run = action_down(.Run)
 	inp.jump_pressed = action_pressed(.Jump)
+	inp.crouch_pressed = action_pressed(.Crouch)
+	inp.prone_pressed = action_pressed(.Prone)
 	inp.interact_pressed = action_pressed(.Interact)
 	inp.interact_down = action_down(.Interact)
 	inp.primary_pressed = action_pressed(.Primary_Use)
 	inp.primary_down = action_down(.Primary_Use)
 	inp.secondary_pressed = action_pressed(.Secondary_Use)
 	inp.drop_pressed = action_pressed(.Drop)
+	inp.impact_pressed = action_pressed(.Impact)
 	inp.map_pressed = action_pressed(.Map)
 	inp.inventory_pressed = action_pressed(.Inventory)
 	inp.back_pressed = action_pressed(.Back)
