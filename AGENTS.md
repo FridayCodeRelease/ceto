@@ -442,6 +442,8 @@ tools/blender/bridge/
   Modal panels release the cursor automatically. **Esc (`Action.Back`)**: closes the top-most
   open UI (menu > map > inventory); if none is up it opens the menu panel, whose single
   "QUIT GAME" button sets `menu.quit_requested` and `main` exits. Esc never quits directly.
+  (`main` calls `rl.SetExitKey(.KEY_NULL)` to disable raylib's default Esc-to-close so
+  `WindowShouldClose` only fires on the window X button.)
 - **Dev hook**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots.
 
 ## 17. Read more

@@ -23,6 +23,8 @@ main :: proc() {
 	rl.SetConfigFlags(rl.ConfigFlags{.VSYNC_HINT, .MSAA_4X_HINT})
 	rl.InitWindow(config.WINDOW_W, config.WINDOW_H, config.WINDOW_TITLE)
 	defer rl.CloseWindow()
+	// Disable raylib's built-in escape-to-close; Esc is handled as Action.Back (UI/menu).
+	rl.SetExitKey(.KEY_NULL)
 	rl.SetTargetFPS(config.TARGET_FPS)
 	rl.DisableCursor()
 	rlgl.DisableBackfaceCulling()
