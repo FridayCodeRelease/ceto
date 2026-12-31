@@ -242,5 +242,9 @@ weapon_sight :: proc(p: ^Player) -> (pos: rl.Vector3, ok: bool) {
 	o := weapon_held(p)
 	if o == nil { return }
 	t := core.object_world_transform(o)
-	return core.transform_point(t, config.WEAPON_SIGHT), true
+	// eye point in weapon space; per-prefab (params sight_x/y/z) or config fallback
+	sx := core.prefab_param_f32(o.prefab, "sight_x", config.WEAPON_SIGHT[0])
+	sy := core.prefab_param_f32(o.prefab, "sight_y", config.WEAPON_SIGHT[1])
+	sz := core.prefab_param_f32(o.prefab, "sight_z", config.WEAPON_SIGHT[2])
+	return core.transform_point(t, rl.Vector3{sx, sy, sz}), true
 }

@@ -23,7 +23,7 @@ CETO_LEVEL=testbed CETO_GRIP_DEBUG=1 ./ceto
 - Walk to the flag and press **F**. The flag attaches to the right animated wrist.
   Walk, run (Shift), jump (Space), crouch (C), and prone (Z). **G** drops it and
   blends back to unarmed.
-- The training long gun is just to the right of the flag. Drop the flag first; pick up
+- The AK-47 is just to the right of the flag. Drop the flag first; pick up
   the training prop and repeat. The right hand owns it; the left follows the secondary
   socket. Tab shows which hand is supporting the item. Neither slot can equip another
   object while both hands are reserved.
@@ -64,7 +64,7 @@ wrist position without solving the elbow and shoulder.
 2. From the repo root create a temporary workshop. For example:
 
    ```sh
-   blender -b --python-exit-code 1 --python tools/blender/grip_workshop.py -- create assets/item/long_gun/long_gun.prefab.json long-gun-workshop.blend
+   blender -b --python-exit-code 1 --python tools/blender/grip_workshop.py -- create assets/item/ak47/ak47.prefab.json ak47-workshop.blend
    ```
 
 3. Open that .blend. On the Paladin armature, in Pose Mode, adjust the primary
@@ -77,7 +77,7 @@ wrist position without solving the elbow and shoulder.
 4. Save the blend and export the normal pose plus current wrist frames:
 
    ```sh
-   blender -b long-gun-workshop.blend --python-exit-code 1 --python tools/blender/grip_workshop.py -- export assets/item/long_gun/long_gun.prefab.json
+   blender -b ak47-workshop.blend --python-exit-code 1 --python tools/blender/grip_workshop.py -- export assets/item/ak47/ak47.prefab.json
    ```
 
    The exporter writes parent-local glTF quaternions (xyzw) into the sidecar and

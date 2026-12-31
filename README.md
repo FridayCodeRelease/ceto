@@ -56,7 +56,7 @@ assets/                  authored assets, one folder per prefab (mirrors src/)
   world/overworld/       overworld.blend (level) + overworld.world.json (export)
   prop/<name>/           scene props: <name>.glb + <name>.prefab.json (prop.static)
   item/flag/             item.flag pickup prefab (classname item.pickup, grip socket + pose)
-  item/long_gun/         item.long_gun two-handed training prop (grip profile)
+  item/ak47/             item.ak47 two-handed weapon (mesh+texture, grip sockets, sight)
   spawn/player/          spawn.player marker prefab (capsule; invisible in-game)
   world/testbed/         testbed level: testbed.glb + .prefab.json + .height + .world.json
   palette/               ceto_palette.blend (Asset Browser library)
@@ -76,7 +76,7 @@ tools/blender/           Blender scripts (headless + addon)
   grip_workshop.py       Blender authoring tool for a new item grip profile
   check_grips.py / check_player_stances.py  offline regression checks
   add_clip.py            append one Mixamo FBX clip to player.glb in place
-  fit_long_gun.py        long gun sights + wrist sockets
+  build_ak47.py          umodel AK-47 export -> item.ak47 prefab
   build_testbed.py       testbed terrain + world manifest (ramps/stairs/platform/flag)
   ceto_level_tools.py    addon: Drop to Ground + Export World (Ceto sidebar)
   bridge/                live-Blender RPC + MCP proxy (see below)

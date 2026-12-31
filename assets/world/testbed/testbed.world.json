@@ -50,8 +50,8 @@
       "scale": 1.0
     },
     {
-      "id": "long_gun",
-      "prefab": "item.long_gun",
+      "id": "ak47",
+      "prefab": "item.ak47",
       "position": [
         3,
         0,

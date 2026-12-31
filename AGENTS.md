@@ -70,7 +70,7 @@ tools/blender/                       Blender scripts (headless + addon)
   export_world.py                    overworld.blend -> overworld.world.json
   build_flag.py                      placeholder flag pickup prefab (item.flag)
   add_clip.py                        append one Mixamo FBX clip to player.glb in place
-  fit_long_gun.py                    long gun sights + wrist sockets (after build_grips demos)
+  build_ak47.py                      umodel AK-47 export -> item.ak47 prefab (sockets/sight/fingers)
   build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
   ceto_level_tools.py                Blender addon: Drop to Ground + Export World ("Ceto" sidebar)
   bridge/                            live-Blender RPC + MCP proxy (see §11)

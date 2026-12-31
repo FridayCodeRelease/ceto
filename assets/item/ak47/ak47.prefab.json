@@ -1,48 +1,51 @@
 {
-  "name": "item.long_gun",
+  "name": "item.ak47",
   "classname": "item.pickup",
-  "mesh": "long_gun.glb",
+  "mesh": "ak47.glb",
   "params": {
-    "item_name": "TRAINING LONG GUN",
+    "item_name": "AK-47",
     "hand": "right",
     "two_handed": "true",
     "replicated": "true",
     "interact_range": "2.5",
-    "ammo": "20",
-    "ammo_max": "20",
     "prompt_height": "0.8",
-    "hold_scale": "1.0"
+    "hold_scale": "1.0",
+    "ammo": "30",
+    "ammo_max": "30",
+    "sight_x": "0.0",
+    "sight_y": "0.12",
+    "sight_z": "-0.16"
   },
   "sockets": [
     {
       "name": "socket.grip.right",
       "position": [
-        -0.07992,
-        0.10362,
-        0.00914
+        -0.04243,
+        0.01457,
+        -0.06564
       ],
       "rotation": [
-        0.572249,
-        0.529066,
-        0.4821,
-        0.40025
+        0.604422,
+        0.456421,
+        0.533823,
+        0.376014
       ],
-      "scale": 1.0
+      "scale": 1
     },
     {
       "name": "socket.grip.left",
       "position": [
-        0.04597,
-        0.05088,
-        0.27
+        0.03225,
+        -0.01727,
+        0.2029
       ],
       "rotation": [
-        -0.245978,
-        0.783957,
-        0.560876,
-        0.101607
+        -0.196384,
+        0.776908,
+        0.592841,
+        0.079916
       ],
-      "scale": 1.0
+      "scale": 1
     }
   ],
   "grip_pose": [
