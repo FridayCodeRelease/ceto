@@ -31,9 +31,7 @@ Player_Snap :: struct {
 	present:  bool,
 	pos:      rl.Vector3,
 	vel:      rl.Vector3,
-	yaw:      f32,
-	grounded: bool,
-	stance:   sim.Stance,
+	net:      proto.Player_Net, // everything else, as received
 }
 
 Remote_Player :: struct {
@@ -134,7 +132,7 @@ net_client_send_hello :: proc(nc: ^Net_Client) {
 	net.send_udp(nc.sock, buf[:n], nc.server)
 }
 
-net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: bool, stance: sim.Stance, yaw: f32) {
+net_client_send_input :: proc(nc: ^Net_Client, p: ^player.Player) {
 	if nc.state != .Connected {
 		return
 	}
@@ -142,12 +140,17 @@ net_client_send_input :: proc(nc: ^Net_Client, wish_x, wish_z: f32, run, jump: b
 	buf: [proto.MAX_PACKET]u8
 	n := proto.encode_input(buf[:], proto.Input_Msg{
 		seq    = nc.input_seq,
-		wish_x = wish_x,
-		wish_z = wish_z,
-		run    = run,
-		jump   = jump,
-		stance = stance,
-		yaw    = yaw,
+		wish_x = p.wish.x,
+		wish_z = p.wish.z,
+		gait   = p.gait,
+		jump   = p.jump_sent > 0,
+		aiming = p.aiming,
+		armed  = player.player_armed(p),
+		stance = p.stance_wish,
+		yaw    = p.yaw,
+		pitch  = p.aim_pitch,
+		action     = u8(p.action),
+		action_seq = p.action_seq,
 	})
 	net.send_udp(nc.sock, buf[:n], nc.server)
 }
@@ -213,12 +216,10 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 			present  = true,
 			pos      = rl.Vector3{p.pos[0], p.pos[1], p.pos[2]},
 			vel      = rl.Vector3{p.vel[0], p.vel[1], p.vel[2]},
-			yaw      = p.yaw,
-			grounded = p.grounded,
-			stance   = p.stance,
+			net      = p,
 		}
 		if p.id != nc.my_id {
-			net_client_ensure_remote(nc, p.id)
+			net_client_ensure_remote(nc, p.id, local_p)
 		}
 	}
 	// drop remote players that are gone from the snapshot
@@ -263,7 +264,7 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 }
 
 @(private)
-net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8) {
+net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8, local_p: ^player.Player) {
 	for r in nc.remotes {
 		if r.id == id {
 			return
@@ -277,11 +278,13 @@ net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8) {
 	s := nc.snaps[id]
 	rp.position = s.pos
 	rp.velocity = s.vel
-	rp.yaw = s.yaw
-	rp.grounded = s.grounded
-	rp.stance = s.stance
-	rp.anim_blend = 1
-	rp.prev_anim_state = .Idle
+	rp.terrain = local_p.terrain
+	rp.last_pos = s.pos
+	rp.render_pos = s.pos
+	rp.yaw = s.net.yaw
+	rp.grounded = s.net.grounded
+	rp.stance = s.net.stance
+	rp.action_seq = s.net.action_seq
 	append(&nc.remotes, Remote_Player{id = id, p = rp})
 	fmt.printfln("net: player %d appeared", id)
 }
@@ -437,12 +440,35 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 			rl.Lerp(rp.position.y, s.pos.y, k),
 			rl.Lerp(rp.position.z, s.pos.z, k),
 		}
+		rp.render_pos = rp.position
+		rp.last_pos = rp.position
 		rp.velocity = s.vel
-		rp.yaw = engine.angle_lerp(rp.yaw, s.yaw, k)
-		rp.grounded = s.grounded
-		rp.stance = s.stance
-		player.player_remote_update(rp, dt)
+		rp.yaw = engine.angle_lerp(rp.yaw, s.net.yaw, k)
+		rp.grounded = s.net.grounded
+		rp.stance = s.net.stance
+		rp.mantle = s.net.mantle
+		rp.aiming = s.net.aiming
+		rp.aim_pitch += (s.net.pitch - rp.aim_pitch) * k
+		if rp.action_seq != s.net.action_seq { // something new happened over there: play it once
+			if s.net.action > u8(player.Action.None) && s.net.action <= u8(max(player.Action)) {
+				rp.action = .None
+				player.player_action(rp, player.Action(s.net.action))
+			}
+			rp.action_seq = s.net.action_seq
+		}
 	}
+}
+
+// net_client_bodies lists the other players for collision prediction.
+net_client_bodies :: proc(nc: ^Net_Client, out: []sim.Body) -> []sim.Body {
+	n := 0
+	if nc.state != .Connected { return out[:0] }
+	for r in nc.remotes {
+		if n >= len(out) { break }
+		out[n] = player.player_body(r.p)
+		n += 1
+	}
+	return out[:n]
 }
 
 // net_client_reconcile_local snaps the predicted local player back to the server position if
@@ -459,6 +485,12 @@ net_client_reconcile_local :: proc(nc: ^Net_Client, p: ^player.Player) {
 	dy := p.position.y - s.pos.y
 	dz := p.position.z - s.pos.z
 	if dx * dx + dy * dy + dz * dz > 2.25 { // > 1.5 m
-		player.player_apply_net(p, s.pos, s.vel, s.yaw, s.grounded, s.stance)
+		player.player_apply_net(p, s.pos, s.vel, s.net.yaw, s.net.grounded, s.net.stance, s.net.mantle)
+		return
+	}
+	// Standing still on both ends: ease out what little disagreement is left, so a punch
+	// lands where both players see each other.
+	if rl.Vector3Length(p.velocity) < 0.05 && rl.Vector3Length(s.vel) < 0.05 && p.mantle.phase == .None {
+		p.position -= rl.Vector3{dx, dy, dz} * 0.05
 	}
 }

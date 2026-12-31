@@ -69,6 +69,8 @@ tools/blender/                       Blender scripts (headless + addon)
   build_world.py                     overworld.blend with the island floor
   export_world.py                    overworld.blend -> overworld.world.json
   build_flag.py                      placeholder flag pickup prefab (item.flag)
+  add_clip.py                        append one Mixamo FBX clip to player.glb in place
+  fit_long_gun.py                    long gun sights + wrist sockets (after build_grips demos)
   build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
   ceto_level_tools.py                Blender addon: Drop to Ground + Export World ("Ceto" sidebar)
   bridge/                            live-Blender RPC + MCP proxy (see §11)
@@ -82,6 +84,8 @@ src/
   core/*.odin                        object system: object, registry, prefab, manifest, world_manifest,
                                      spawn, entities, transform, terrain, draw
   game/player/player.odin            the player (owns assets/characters/player/player.glb)
+  game/controls.odin                 inputs -> gait, aim, sights, fire, reload (shared with animbed)
+  animbed/                           animation test bed binary (make animtest)
   game/interaction.odin              focus nearest interactable -> prompt + highlight -> interact
   game/objects/prop.odin             base object: prop.static (generic scenery)
   game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
@@ -205,8 +209,11 @@ make world-export  # export world .blend -> <level>.world.json
 Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1` (synthetic
 forward/run input for headless testing).
 
-Controls: **WASD** move, **Shift** run, **Space** jump, **mouse** look, **Tab**
-capture/release cursor, **Esc** closes the open UI or opens the menu (Quit Game).
+Controls: **WASD** move (jog), **Shift** sprint
+(forward only), **Ctrl** walk, **Space** jump / climb the ledge you face, **C** crouch,
+**Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = sights,
+**Alt** free look, **R** reload, **F** interact, **Tab** inventory,
+**`` ` ``** release/capture cursor, **Esc** closes the open UI or opens the menu.
 
 ### The Blender level-editing loop (the world)
 
@@ -314,22 +321,11 @@ Reference implementations: `src/game/objects/prop.odin` (simplest), `src/world/i
 - **Fixed-step simulation, variable-rate render.** `player_update` gets `config.FIXED_DT`.
 - **Third-person camera starts behind the player** (`camera_init(..., p.yaw + PI)`), looking
   along the player's facing, so W moves forward and we see the player's back.
-- **Player animation** (`game/player`, `engine/pose.odin`, `game/player/grip.odin`): the
-  player GLB holds **60 fps** Mixamo clips (`idle/walk/run/jump`, strafes
-  `strafe_walk/run_left/right`, `impact`, `punch`) plus procedural `crouch/prone` stances
-  and neutral-arm `free_*` variants. Animation runs on a mutable model-space
-  `engine.Skeleton_Pose`: sample/cross-fade base clips by **normalized phase** (durations in
-  `config.ANIM_DURATION_*`, natural ground speeds in `ANIM_REF_*`), then apply the equipped
-  item's **masked arm pose + wrist/palm attachments** (generic, via prefab `grip_pose` +
-  `socket.grip.*`, `docs/GRIPS.md`) and analytic two-bone support-arm IK, then one transient
-  `UpdateModelAnimation` submit for skinning. Movement faces the **camera** forward so A/D
-  strafe (strafe clips selected by local velocity direction); camera-facing yaw is sent in
-  `Input` so remote players face correctly. Stances (C crouch / Z prone) are shared `sim`
-  state. One-shot actions (`player_action(p, .Punch/.Impact)`) play once and blend back.
-  Actions are one-shot overlays: **Punch** (LMB unarmed), **Fire/Reload** (a firearm pickup
-with `ammo`/`ammo_max` params; ammo replicates as a generic entity prop), **Impact** (H test
-hook), and **Climb_Ledge** (F at a terrain ledge: kinematic traversal over the clip).
-The server is authoritative for stance/movement; the client evaluates all poses.
+- **Player animation** (`src/game/player/`; read `docs/ANIMATION.md` before touching it):
+  `anim.odin` picks one bone-space pose per frame, `legs.odin` plants the feet, `weapon.odin`
+  puts both hands on the gun, `grip.odin` does one-handed items and fingers. Blend in bone
+  space only (blending model-space joints shortens limbs). Pose evaluation runs per rendered
+  frame and never writes kinematic state. Run `make animtest` after any change here.
 - **Lighting + shadows.** `assets/shaders/lit.{vs,fs}` (sun + hemisphere ambient + fog +
   shadow lookup) and `shadow.{vs,fs}` (depth pass), driven by `engine/lighting.odin`. A
   single directional shadow map follows the player; the shadow pass reuses the normal draw
@@ -403,6 +399,7 @@ tools/blender/bridge/
 - [ ] If assets changed: re-exported the prefab and/or the world manifest
       (`make palette`, `make world-export`).
 - [ ] If you added a tool/script, documented it here and in the relevant `docs/` file.
+- [ ] Movement, animation, weapon or player-model change: `make animtest` passes.
 - [ ] Verified with `make shot` (or `make run`) when it affects rendering/gameplay.
 
 ---
@@ -412,7 +409,7 @@ tools/blender/bridge/
 - **Central input mapping** (`engine/input.odin`): named `Action`s, a remappable
   `Bindings` table (`engine.input_set_binding`), and an `Input` snapshot with action flags
   (`interact_pressed`, `primary_pressed`, `drop_pressed`, …). Systems read actions, never
-  raw keys. Defaults: Interact **F**, Primary_Use **LMB**, Drop **G**, Jump Space, Run Shift.
+  raw keys. Defaults: Interact **F**, Primary_Use **LMB**, Drop **G**, Jump Space, Run (sprint) Shift, Walk Ctrl, Secondary_Use (aim) RMB, Free_Look Alt.
   The prompt label uses `engine.action_label(.Interact)` so it follows rebinds.
 - **Interactable contract** (`core/object.odin`): an object opts in by providing the vtable's
   `prompt` → `Interact_Prompt{verb, range, offset, ok}` and `highlight`. `game/interaction`
@@ -465,15 +462,16 @@ tools/blender/bridge/
 ## 17. Multiplayer (UDP) & server
 
 - **Shared sim** (`src/sim`, pure, no raylib): canonical movement tuning (`MOVE_*`),
-  `move_step` (kinematics: accel, gravity/jump, slope limit, ground snap, facing) and
+  `move_step` (kinematics: accel, gravity/jump, slope limit, ground snap, player-vs-player
+  collision, ledge mantling) and
   `Terrain_Field` (CETH heightmap loader + queries). `config` aliases `sim.MOVE_*`; the
   client `player_update` adapts `core.Terrain_Query` -> `sim.Terrain_Procs` and calls
   `move_step`; the server calls the same `move_step` with a `sim.Terrain_Field`. One physics
   implementation, two users.
 - **Protocol** (`net/protocol.odin`, package `proto`): little-endian UDP datagrams,
   `"CT" + [type]` header. Messages: `Hello`/`Welcome` (join -> assigned id), `Input`
-  (seq, wish dir x/z, run, jump), `Entity_Update` (client -> server: accepted mutation of
-  one entity's state), `Snapshot` (tick + every player's pos/vel/yaw/grounded + replicated
+  (seq, wish dir x/z, gait/jump/aim/armed flags, stance, yaw, pitch, action + sequence), `Entity_Update` (client -> server: accepted mutation of
+  one entity's state), `Snapshot` (tick + every player's pos/vel/yaw/pitch/flags/action/mantle + replicated
   entity states). Snapshots are full & loss-tolerant, broadcast every tick. Today: fixed
   caps (`MAX_PLAYERS 16`, entities 8, packet 1400 B). **Chunked/delta snapshots + interest
   management are the next layer for large matches (see `docs/ROADMAP.md`) — they live at

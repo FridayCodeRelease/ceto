@@ -175,6 +175,12 @@ pickup_try_fire :: proc(o: ^core.Object) -> bool {
 	return true
 }
 
+pickup_can_reload :: proc(o: ^core.Object) -> bool {
+	if !pickup_is_firearm(o) { return false }
+	p := (^Pickup)(o.payload)
+	return p.ammo < p.ammo_max
+}
+
 pickup_reload :: proc(o: ^core.Object) -> bool {
 	if !pickup_is_firearm(o) { return false }
 	p := (^Pickup)(o.payload)

@@ -1,5 +1,10 @@
 # Held-item animation: grip sockets and masked poses
 
+> **Two-handed weapons no longer use the arm part of `grip_pose`.** `weapon.odin` places the
+> weapon from a table of holds and solves both arms onto `socket.grip.right/left`; only finger
+> rotations are read from the sidecar, and there is no `grip_prone_pose`. Everything below
+> still applies to one-handed items and to sockets. See `docs/ANIMATION.md`.
+
 This is the small late-2000s-style animation stack for Ceto. The item is an ordinary
 prefab instance, not geometry embedded in the player mesh. Blender is the pose editor;
 Odin evaluates the rig and raylib skins it. No separate animation assets are required

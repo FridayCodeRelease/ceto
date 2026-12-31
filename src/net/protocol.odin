@@ -11,7 +11,7 @@ import sim "../sim"
 
 MAGIC0 :: u8('C')
 MAGIC1 :: u8('T')
-PROTOCOL_VERSION :: u8(3)
+PROTOCOL_VERSION :: u8(4)
 DEFAULT_PORT :: 27015
 
 MAX_PLAYERS  :: sim.STATE_PLAYERS_MAX
@@ -39,10 +39,15 @@ Input_Msg :: struct {
 	seq:    u32,
 	wish_x: f32,
 	wish_z: f32,
-	run:    bool,
+	gait:   sim.Gait,
 	jump:   bool,
+	aiming: bool,
+	armed:  bool,
 	stance: sim.Stance,
 	yaw:    f32, // client facing (so remote players strafe/face correctly)
+	pitch:  f32, // where the client looks, + = up
+	action:     u8, // player.Action currently or last playing
+	action_seq: u8, // changes once per action
 }
 
 Player_Net :: struct {
@@ -51,7 +56,12 @@ Player_Net :: struct {
 	vel:      [3]f32,
 	yaw:      f32,
 	grounded: bool,
+	aiming:   bool,
 	stance:   sim.Stance,
+	pitch:    f32,
+	action:     u8,
+	action_seq: u8,
+	mantle:   sim.Mantle, // only the fields the pose needs travel: see put_player
 }
 
 Snapshot_Msg :: struct {
@@ -117,6 +127,25 @@ read_header :: proc(data: []u8) -> (t: Msg, off: int, ok: bool) {
 	return Msg(data[2]), 3, true
 }
 
+// Angles travel as 16 bits (0.01 degree).
+@(private)
+put_angle :: proc(b: []u8, off: ^int, v: f32) {
+	turn := v / 6.2831853
+	turn -= sim.floor_f(turn)
+	q := u32(turn * 65536) & 0xffff
+	b[off^] = u8(q)
+	b[off^ + 1] = u8(q >> 8)
+	off^ += 2
+}
+
+@(private)
+get_angle :: proc(b: []u8, off: ^int) -> f32 { // (-PI, PI]
+	q := u32(b[off^]) | u32(b[off^ + 1]) << 8
+	off^ += 2
+	v := f32(q) / 65536 * 6.2831853
+	return v - 6.2831853 if v > 3.1415927 else v
+}
+
 // ---- entity state -----------------------------------------------------------
 @(private)
 put_entity :: proc(b: []u8, off: ^int, e: sim.Entity_Net) {
@@ -139,7 +168,7 @@ put_entity :: proc(b: []u8, off: ^int, e: sim.Entity_Net) {
 
 @(private)
 get_entity :: proc(data: []u8, off: ^int) -> (e: sim.Entity_Net, ok: bool) {
-	if len(data) < off^ + 23 {
+	if len(data) < off^ + 24 {
 		return e, false
 	}
 	e.id = get_u32(data, off)
@@ -201,27 +230,40 @@ encode_input :: proc(b: []u8, m: Input_Msg) -> int {
 	put_u32(b, &off, m.seq)
 	put_f32(b, &off, m.wish_x)
 	put_f32(b, &off, m.wish_z)
-	put_u8(b, &off, 1 if m.run else 0)
-	put_u8(b, &off, 1 if m.jump else 0)
+	flags: u8 = u8(m.gait)
+	if m.jump { flags |= 4 }
+	if m.aiming { flags |= 8 }
+	if m.armed { flags |= 16 }
+	put_u8(b, &off, flags)
 	put_u8(b, &off, u8(m.stance))
-	put_f32(b, &off, m.yaw)
+	put_angle(b, &off, m.yaw)
+	put_angle(b, &off, m.pitch)
+	put_u8(b, &off, m.action)
+	put_u8(b, &off, m.action_seq)
 	return off
 }
 
 decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	t, off, hok := read_header(data)
-	if !hok || t != .Input || len(data) < off + 19 {
+	if !hok || t != .Input || len(data) < off + 20 {
 		return m, false
 	}
 	m.seq = get_u32(data, &off)
 	m.wish_x = get_f32(data, &off)
 	m.wish_z = get_f32(data, &off)
-	m.run = get_u8(data, &off) != 0
-	m.jump = get_u8(data, &off) != 0
+	flags := get_u8(data, &off)
+	if flags & 3 > u8(sim.Gait.Sprint) { return m, false }
+	m.gait = sim.Gait(flags & 3)
+	m.jump = flags & 4 != 0
+	m.aiming = flags & 8 != 0
+	m.armed = flags & 16 != 0
 	stance := get_u8(data, &off)
 	if stance > u8(sim.Stance.Prone) { return m, false }
 	m.stance = sim.Stance(stance)
-	m.yaw = get_f32(data, &off)
+	m.yaw = get_angle(data, &off)
+	m.pitch = get_angle(data, &off)
+	m.action = get_u8(data, &off)
+	m.action_seq = get_u8(data, &off)
 	return m, true
 }
 
@@ -240,6 +282,61 @@ decode_entity_update :: proc(data: []u8) -> (e: sim.Entity_Net, ok: bool) {
 	return get_entity(data, &off)
 }
 
+// ---- player state -------------------------------------------------------------
+PLAYER_MIN_BYTES    :: 33
+PLAYER_MANTLE_BYTES :: 22
+
+@(private)
+put_player :: proc(b: []u8, off: ^int, p: Player_Net) {
+	put_u8(b, off, p.id)
+	for v in p.pos { put_f32(b, off, v) }
+	for v in p.vel { put_f32(b, off, v) }
+	put_angle(b, off, p.yaw)
+	put_angle(b, off, p.pitch)
+	put_u8(b, off, (1 if p.grounded else 0) | (2 if p.aiming else 0) | u8(p.stance) << 2 | u8(p.mantle.phase) << 4)
+	put_u8(b, off, p.action)
+	put_u8(b, off, p.action_seq)
+	put_u8(b, off, 0) // spare
+	if p.mantle.phase != .None {
+		put_f32(b, off, p.mantle.t)
+		put_f32(b, off, p.mantle.from.y)
+		put_f32(b, off, p.mantle.lip.x)
+		put_f32(b, off, p.mantle.lip.y)
+		put_f32(b, off, p.mantle.lip.z)
+		put_angle(b, off, p.mantle.yaw)
+	}
+}
+
+@(private)
+get_player :: proc(b: []u8, off: ^int) -> (p: Player_Net, ok: bool) {
+	if len(b) < off^ + PLAYER_MIN_BYTES { return p, false }
+	p.id = get_u8(b, off)
+	for &v in p.pos { v = get_f32(b, off) }
+	for &v in p.vel { v = get_f32(b, off) }
+	p.yaw = get_angle(b, off)
+	p.pitch = get_angle(b, off)
+	flags := get_u8(b, off)
+	p.grounded = flags & 1 != 0
+	p.aiming = flags & 2 != 0
+	stance, phase := (flags >> 2) & 3, (flags >> 4) & 3
+	if stance > u8(sim.Stance.Prone) || phase > u8(sim.Mantle_Phase.Climb) { return p, false }
+	p.stance = sim.Stance(stance)
+	p.mantle.phase = sim.Mantle_Phase(phase)
+	p.action = get_u8(b, off)
+	p.action_seq = get_u8(b, off)
+	_ = get_u8(b, off)
+	if p.mantle.phase != .None {
+		if len(b) < off^ + PLAYER_MANTLE_BYTES { return p, false }
+		p.mantle.t = get_f32(b, off)
+		p.mantle.from.y = get_f32(b, off)
+		p.mantle.lip.x = get_f32(b, off)
+		p.mantle.lip.y = get_f32(b, off)
+		p.mantle.lip.z = get_f32(b, off)
+		p.mantle.yaw = get_angle(b, off)
+	}
+	return p, true
+}
+
 // ---- Snapshot ---------------------------------------------------------------
 encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 	off := write_header(b, .Snapshot)
@@ -248,17 +345,7 @@ encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 	if count > MAX_PLAYERS { count = MAX_PLAYERS }
 	put_u8(b, &off, u8(count))
 	for i in 0 ..< count {
-		p := m.players[i]
-		put_u8(b, &off, p.id)
-		put_f32(b, &off, p.pos[0])
-		put_f32(b, &off, p.pos[1])
-		put_f32(b, &off, p.pos[2])
-		put_f32(b, &off, p.vel[0])
-		put_f32(b, &off, p.vel[1])
-		put_f32(b, &off, p.vel[2])
-		put_f32(b, &off, p.yaw)
-		put_u8(b, &off, 1 if p.grounded else 0)
-		put_u8(b, &off, u8(p.stance))
+		put_player(b, &off, m.players[i])
 	}
 	ecount := m.entity_count
 	if ecount > MAX_ENTITIES { ecount = MAX_ENTITIES }
@@ -276,26 +363,16 @@ decode_snapshot :: proc(data: []u8) -> (m: Snapshot_Msg, ok: bool) {
 	}
 	m.tick = get_u32(data, &off)
 	count := int(get_u8(data, &off))
-	if count > MAX_PLAYERS || len(data) < off + count * 31 + 1 {
+	if count > MAX_PLAYERS || len(data) < off + count * PLAYER_MIN_BYTES + 1 {
 		return m, false
 	}
 	m.count = count
 	for i in 0 ..< count {
-		p: Player_Net
-		p.id = get_u8(data, &off)
-		p.pos[0] = get_f32(data, &off)
-		p.pos[1] = get_f32(data, &off)
-		p.pos[2] = get_f32(data, &off)
-		p.vel[0] = get_f32(data, &off)
-		p.vel[1] = get_f32(data, &off)
-		p.vel[2] = get_f32(data, &off)
-		p.yaw = get_f32(data, &off)
-		p.grounded = get_u8(data, &off) != 0
-		stance := get_u8(data, &off)
-		if stance > u8(sim.Stance.Prone) { return m, false }
-		p.stance = sim.Stance(stance)
+		p, pok := get_player(data, &off)
+		if !pok { return m, false }
 		m.players[i] = p
 	}
+	if len(data) < off + 1 { return m, false }
 	ecount := int(get_u8(data, &off))
 	if ecount > MAX_ENTITIES {
 		return m, false

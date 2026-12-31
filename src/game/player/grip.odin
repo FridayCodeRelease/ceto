@@ -1,6 +1,6 @@
-// game/player/grip — weapon/item carry is a masked pose layer, not a locomotion state.
-// Primary: attach the object rigidly to the final wrist. Secondary: solve the
-// other arm to the item's secondary wrist socket with the authored elbow as pole.
+// game/player/grip — hand anchors, one-handed carry poses and finger curls.
+// Held objects are always rigid children of the final wrist. Two-handed weapons place both
+// wrists in weapon.odin first; here they only get their fingers.
 package player
 
 import rl "vendor:raylib"
@@ -61,20 +61,11 @@ grip_active :: proc(p: ^Player, hand: Hand) -> ^core.Object {
 }
 
 @(private)
-pose_for_state :: proc(prefab: ^core.Prefab, state: Anim_State) -> []core.Grip_Bone {
-	if (state == .Prone_Idle || state == .Prone_Crawl) && len(prefab.grip_prone_pose) > 0 {
-		return prefab.grip_prone_pose
-	}
-	return prefab.grip_pose
-}
-
-@(private)
 grip_bone_rotation :: proc(bones: []core.Grip_Bone, name: string) -> (rl.Quaternion, bool) {
 	for b in bones {
 		if b.name == name {
 			q := core.quat_make(b.rotation[0],b.rotation[1],b.rotation[2],b.rotation[3])
-			if rl.QuaternionLength(q) < 0.001 { return rl.Quaternion(1), false }
-			return rl.QuaternionNormalize(q), true
+			return engine.quat_unit(q), true
 		}
 	}
 	return rl.Quaternion(1), false
@@ -84,25 +75,17 @@ grip_bone_rotation :: proc(bones: []core.Grip_Bone, name: string) -> (rl.Quatern
 grip_apply_mask :: proc(p: ^Player, hand: Hand, prefab: ^core.Prefab, weight: f32) {
 	root := p.arm[hand].upper
 	if root < 0 || prefab == nil || weight <= 0 { return }
-	current := pose_for_state(prefab, p.anim_state)
-	previous := current
-	state_weight: f32 = 1.0
-	if p.anim_blending {
-		previous = pose_for_state(prefab, p.prev_anim_state)
-		t := p.anim_blend
-		state_weight = t*t*(3.0-2.0*t)
-	}
-	// Raylib requires topologically ordered joints. Parent-first is important:
-	// the rotation of each child is relative to the already edited parent.
+	// Two-handed weapons solve their arms (weapon.odin); only the finger curls are authored.
+	fingers_only := core.prefab_two_handed(prefab)
+	bones := prefab.grip_pose
+	if p.stance == .Prone && len(prefab.grip_prone_pose) > 0 { bones = prefab.grip_prone_pose }
+	// Parent-first is important: each child is relative to the already edited parent.
 	for i in 0 ..< len(p.pose.joints) {
 		if !engine.pose_descends_from(&p.pose, i, root) { continue }
-		name := engine.pose_bone_name(&p.pose, i)
-		q, ok := grip_bone_rotation(current, name)
-		old, old_ok := grip_bone_rotation(previous, name)
-		if !ok && !old_ok { continue }
-		if !ok { q = old }
-		if !old_ok { old = q }
-		engine.pose_set_local_rotation(&p.pose, i, rl.QuaternionSlerp(old, q, state_weight), weight)
+		if fingers_only && (i == p.arm[hand].upper || i == p.arm[hand].lower || i == p.arm[hand].wrist) { continue }
+		if q, ok := grip_bone_rotation(bones, engine.pose_bone_name(&p.pose, i)); ok {
+			engine.pose_set_local_rotation(&p.pose, i, q, weight)
+		}
 	}
 }
 
@@ -120,7 +103,7 @@ grip_apply :: proc(p: ^Player, dt: f32) {
 	for hand in HANDS {
 		item := grip_active(p, hand)
 		want: f32 = 0
-		if item != nil && item.prefab != nil &&
+		if item != nil && item.prefab != nil && p.mantle.phase == .None && 
 			core.prefab_grip_socket(item.prefab, hand == .Left) != nil {
 			p.grip_prefab[hand] = item.prefab
 			want = 1
@@ -133,22 +116,10 @@ grip_apply :: proc(p: ^Player, dt: f32) {
 		grip_apply_mask(p, hand, p.grip_prefab[hand], w)
 		if w <= 0 { p.grip_prefab[hand] = nil }
 	}
-	// Primary hand stays authoritative. Solve only the secondary arm;
-	// otherwise two mutually constrained hands would form a transform cycle.
-	for primary in HANDS {
-		item := player_hand_item(p, primary)
-		if item == nil || !core.prefab_two_handed(item.prefab) || p.arm[primary].wrist < 0 { continue }
-		support := other_hand(primary)
-		marker := core.prefab_grip_socket(item.prefab, support == .Left)
-		item_pose := core.transform_compose(grip_wrist_pose(p, primary), item.transform)
-		target := core.transform_compose(item_pose, marker.transform)
-		a := p.arm[support]
-		engine.pose_arm_ik(&p.pose, a.upper, a.lower, a.wrist, target.position, target.rotation, p.grip_weight[support])
-	}
 }
 
 player_sync_anchors :: proc(p: ^Player) {
-	p.anchor.transform = core.transform_from_yaw(p.position, p.yaw)
+	p.anchor.transform = core.transform_from_yaw(p.render_pos, p.yaw)
 	// The hand's model-space pose must use the exact yaw offset and scale that
 	// player_draw uses for the skinned mesh.
 	model_local := core.transform_from_yaw({}, config.PLAYER_MODEL_YAW, config.PLAYER_SCALE)

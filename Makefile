@@ -5,7 +5,7 @@ SRC           := src
 RAYLIB_SHARED ?= true
 BLENDER       ?= blender
 
-.PHONY: all build run shot island markers palette world world-export testbed run-testbed server docker-build docker-run docker-ip clean
+.PHONY: all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
 
 all: build
 
@@ -18,6 +18,17 @@ run: build
 # Run the testbed level (flat plane + ramps/stairs/platform + flag).
 run-testbed: build
 	CETO_LEVEL=testbed ./$(OUT)
+
+# Score scripted movement sequences with the real player code; fails on a regression.
+# Needs a display (the window stays hidden); headless: xvfb-run -a make animtest
+animbed:
+	$(ODIN) build src/animbed -out:ceto-animbed -define:RAYLIB_SHARED=$(RAYLIB_SHARED) -o:speed
+
+animtest: animbed
+	./ceto-animbed
+
+animwatch: animbed
+	./ceto-animbed --watch
 
 # Regenerate the testbed terrain + flag prefabs (headless Blender).
 testbed:
@@ -64,4 +75,4 @@ docker-ip:
 	docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ceto-server
 
 clean:
-	rm -f $(OUT) ceto-server shot*.png
+	rm -f $(OUT) ceto-server ceto-animbed shot*.png

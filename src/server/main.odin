@@ -30,12 +30,11 @@ Client :: struct {
 	id:           u8,
 	move:         sim.Move_State,
 	has_input:    bool,
-	in_wish_x:    f32,
-	in_wish_z:    f32,
-	in_run:       bool,
-	in_stance:    sim.Stance,
-	in_yaw:       f32,
-	jump_pending: bool,
+	input:        sim.Move_Input, // latest intent
+	jump_t:       f32,            // a jump request stays valid this long (s)
+	pitch:        f32,
+	action:       u8,
+	action_seq:   u8,
 	last_seen:    time.Tick,
 }
 
@@ -269,13 +268,20 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 		}
 		c.last_seen = time.tick_now()
 		c.has_input = true
-		c.in_wish_x = im.wish_x
-		c.in_wish_z = im.wish_z
-		c.in_run = im.run
-		c.in_stance = im.stance
-		c.in_yaw = im.yaw
+		c.input = sim.Move_Input{
+			wish_x = im.wish_x,
+			wish_z = im.wish_z,
+			yaw    = im.yaw, // trust the client's facing (camera-oriented)
+			stance = im.stance,
+			gait   = im.gait,
+			aiming = im.aiming,
+			armed  = im.armed,
+		}
+		c.pitch = im.pitch
+		c.action = im.action
+		c.action_seq = im.action_seq
 		if im.jump {
-			c.jump_pending = true
+			c.jump_t = 0.12
 		}
 	case .Entity_Update:
 		e, eok := proto.decode_entity_update(data)
@@ -315,19 +321,25 @@ step_tick :: proc(s: ^Server) {
 			c.active = false
 			continue
 		}
-		jump := c.jump_pending
-		c.jump_pending = false
-		wx, wz: f32 = 0, 0
-		run := false
-		stance := c.move.stance
-		if c.has_input {
-			wx = c.in_wish_x
-			wz = c.in_wish_z
-			run = c.in_run
-			stance = c.in_stance
+		// everyone else is solid
+		bodies: [proto.MAX_PLAYERS]sim.Body
+		count := 0
+		for k in 0 ..< proto.MAX_PLAYERS {
+			if k != i && s.clients[k].active {
+				bodies[count] = sim.Body{pos = s.clients[k].move.pos}
+				count += 1
+			}
 		}
-		sim.move_step(&c.move, s.procs, wx, wz, stance, run, jump, TICK_DT)
-		if c.has_input { c.move.yaw = c.in_yaw } // trust the client's facing (camera-oriented)
+		inp := c.input
+		if !c.has_input {
+			inp.stance = c.move.stance
+			inp.yaw = c.move.yaw
+		}
+		inp.jump = c.jump_t > 0
+		c.jump_t = max(0, c.jump_t - TICK_DT)
+		was_grounded := c.move.grounded
+		sim.move_step(&c.move, s.procs, bodies[:count], inp, TICK_DT)
+		if was_grounded && !c.move.grounded { c.jump_t = 0 }
 	}
 
 	// broadcast a full snapshot to every active client
@@ -346,6 +358,11 @@ step_tick :: proc(s: ^Server) {
 			yaw      = c.move.yaw,
 			grounded = c.move.grounded,
 			stance   = c.move.stance,
+			aiming   = c.input.aiming,
+			pitch    = c.pitch,
+			action   = c.action,
+			action_seq = c.action_seq,
+			mantle   = c.move.mantle,
 		}
 		n += 1
 	}

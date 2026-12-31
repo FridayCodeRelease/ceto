@@ -16,12 +16,15 @@ make world-export  # export the world .blend -> overworld.world.json
 make server     # build the headless UDP game server (pure Odin)
 make docker-build / docker-run / docker-ip   # run the server in Docker
 make testbed    # generate the testbed level prefabs (flag + ramps/stairs/platform)
+make animtest   # score every scripted movement sequence (slide, float, pops, grips...)
+make animwatch  # watch those sequences play in a window
 make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
 ```
 
-Controls (central, remappable in `engine/input.odin`): **WASD** move, **Shift** run,
-**Space** jump, **F** interact / climb ledge, **C** crouch, **Z** prone, **LMB** fire held gun
-(else punch), **R** reload, **H** impact reaction, **G** drop, **M** map, **Tab** inventory,
+Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Shift** sprint
+(forward only), **Ctrl** walk, **Space** jump / climb the ledge you face, **C** crouch,
+**Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = sights,
+**Alt** free look, **R** reload, **F** interact, **H** impact reaction, **G** drop, **M** map, **Tab** inventory,
 **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
@@ -72,6 +75,8 @@ tools/blender/           Blender scripts (headless + addon)
   build_grips.py         append neutral-arm free_* clips + grip profiles
   grip_workshop.py       Blender authoring tool for a new item grip profile
   check_grips.py / check_player_stances.py  offline regression checks
+  add_clip.py            append one Mixamo FBX clip to player.glb in place
+  fit_long_gun.py        long gun sights + wrist sockets
   build_testbed.py       testbed terrain + world manifest (ramps/stairs/platform/flag)
   ceto_level_tools.py    addon: Drop to Ground + Export World (Ceto sidebar)
   bridge/                live-Blender RPC + MCP proxy (see below)
@@ -82,6 +87,8 @@ src/
   core/                  object system: Object/vtable, registry, prefab, manifest loader,
                          world manifest, spawn, entities, transform, terrain query, draw
   game/player/           the third-person avatar (owns player.glb) + hand/inventory state
+  game/controls.odin     what inputs mean: gait, aim, sights, fire, reload
+  animbed/               animation test bed (runs the real player code)
   game/interaction.odin  focus nearest interactable -> prompt + glow -> interact
   game/ui.odin           UI state: minimap, full map (M), inventory (Tab)
   game/ui_map.odin       map view + minimap/full-map panels

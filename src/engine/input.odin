@@ -14,13 +14,15 @@ Action :: enum {
 	Move_Back,
 	Strafe_Left,
 	Strafe_Right,
-	Run,
+	Run,           // sprint while held (default: Left Shift)
+	Walk,          // walk while held (default: Left Ctrl)
+	Free_Look,     // look around without turning (default: Left Alt)
 	Jump,
 	Crouch,
 	Prone,
 	Interact,      // interact with the focused object (default: F)
 	Primary_Use,   // use whatever is in the active hand (default: left mouse)
-	Secondary_Use, // default: right mouse
+	Secondary_Use, // aim: hold = shoulder, tap = sights (default: right mouse)
 	Drop,          // drop the held item (default: G)
 	Map,           // toggle the full map (default: M)
 	Inventory,     // toggle the inventory (default: Tab)
@@ -55,6 +57,8 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Strafe_Left]   = {.Key,   c.int(rl.KeyboardKey.A)}
 	b.slots[.Strafe_Right]  = {.Key,   c.int(rl.KeyboardKey.D)}
 	b.slots[.Run]           = {.Key,   c.int(rl.KeyboardKey.LEFT_SHIFT)}
+	b.slots[.Walk]          = {.Key,   c.int(rl.KeyboardKey.LEFT_CONTROL)}
+	b.slots[.Free_Look]     = {.Key,   c.int(rl.KeyboardKey.LEFT_ALT)}
 	b.slots[.Jump]          = {.Key,   c.int(rl.KeyboardKey.SPACE)}
 	b.slots[.Crouch]        = {.Key,   c.int(rl.KeyboardKey.C)}
 	b.slots[.Prone]         = {.Key,   c.int(rl.KeyboardKey.Z)}
@@ -131,6 +135,8 @@ action_pressed :: proc(a: Action) -> bool {
 Input :: struct {
 	move:              rl.Vector2, // x = strafe (+right), y = forward (+forward), normalised
 	run:               bool,
+	walk:              bool,
+	free_look:         bool,
 	jump_pressed:      bool,
 	crouch_pressed:    bool,
 	prone_pressed:     bool,
@@ -139,6 +145,7 @@ Input :: struct {
 	primary_pressed:   bool,
 	primary_down:      bool,
 	secondary_pressed: bool,
+	secondary_down:    bool,
 	drop_pressed:      bool,
 	impact_pressed:    bool,
 	reload_pressed:    bool,
@@ -167,6 +174,8 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.move = move
 
 	inp.run = action_down(.Run)
+	inp.walk = action_down(.Walk)
+	inp.free_look = action_down(.Free_Look)
 	inp.jump_pressed = action_pressed(.Jump)
 	inp.crouch_pressed = action_pressed(.Crouch)
 	inp.prone_pressed = action_pressed(.Prone)
@@ -175,6 +184,7 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.primary_pressed = action_pressed(.Primary_Use)
 	inp.primary_down = action_down(.Primary_Use)
 	inp.secondary_pressed = action_pressed(.Secondary_Use)
+	inp.secondary_down = action_down(.Secondary_Use)
 	inp.drop_pressed = action_pressed(.Drop)
 	inp.impact_pressed = action_pressed(.Impact)
 	inp.reload_pressed = action_pressed(.Reload)

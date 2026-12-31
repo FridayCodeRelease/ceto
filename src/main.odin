@@ -18,6 +18,7 @@ import "game"
 import "game/player"
 import "game/objects"
 import "world/island"
+import sim "sim"
 
 main :: proc() {
 	rl.SetConfigFlags(rl.ConfigFlags{.VSYNC_HINT, .MSAA_4X_HINT})
@@ -101,7 +102,8 @@ main :: proc() {
 
 	cam: engine.ThirdPersonCamera
 	// camera sits behind the player: looking along the player's facing (yaw + PI)
-	engine.camera_init(&cam, p.position + rl.Vector3{0, 1, 0}, p.yaw + engine.PI)
+	engine.camera_init(&cam, p.position, p.yaw + engine.PI)
+	controls: game.Controls
 
 	clk: engine.Fixed_Clock
 	engine.clock_init(&clk, config.FIXED_DT, config.MAX_STEPS)
@@ -132,6 +134,7 @@ main :: proc() {
 
 	captured := true
 	last_cursor_captured := true
+	captured_frames := 0
 
 	// ---- multiplayer client (UDP) ----
 	nc: game.Net_Client
@@ -193,41 +196,26 @@ main :: proc() {
 		if effective_captured != last_cursor_captured {
 			if effective_captured { rl.DisableCursor() } else { rl.EnableCursor() }
 			last_cursor_captured = effective_captured
+			captured_frames = 0
 		}
-		if effective_captured && !p.climbing {
-			engine.camera_orbit(&cam, inp.mouse_delta)
-			player.player_select_stance(&p, inp)
-			if inp.primary_pressed {
-				fired := false
-				if p.right_hand != nil && objects.pickup_try_fire(p.right_hand) {
-					player.player_action(&p, .Fire)
-					fired = true
-				}
-				if !fired {
-					player.player_action(&p, .Punch)
-				}
-			}
-			if inp.reload_pressed && p.right_hand != nil {
-				if objects.pickup_reload(p.right_hand) {
-					player.player_action(&p, .Reload)
-				}
-			}
-			if inp.impact_pressed { player.player_action(&p, .Impact) }
-		}
-
+		// capturing the cursor warps it, which reads as one huge mouse move
+		captured_frames += 1
+		if captured_frames <= 3 { inp.mouse_delta = {} }
 		frame_dt := rl.GetFrameTime()
-		steps, _ := engine.clock_advance(&clk, frame_dt)
-		for _ in 0 ..< steps {
-			player.player_update(&p, &cam, terrain, inp, config.FIXED_DT)
+		if !effective_captured {
+			inp = {} // a menu is open: the character stands still
+			if auto_run { inp.move = {0, 1} }
 		}
-		cam.height = player.player_camera_height(&p)
-		engine.camera_follow(&cam, p.position, frame_dt)
+		game.controls_update(&controls, &p, &cam, inp, frame_dt)
+
+		steps, alpha := engine.clock_advance(&clk, frame_dt)
+		body_buf: [sim.STATE_PLAYERS_MAX]sim.Body
+		bodies := game.net_client_bodies(&nc, body_buf[:])
+		for _ in 0 ..< steps {
+			player.player_update(&p, &cam, terrain, bodies, inp, config.FIXED_DT)
+		}
 		core.entities_update(&ents, frame_dt)
 		game.interaction_update(&interact, &p, &ents, inp)
-		ledge_to, ledge_ok := player.player_find_ledge(&p, terrain)
-		if ledge_ok && !interact.has_target && !p.climbing && effective_captured && inp.interact_pressed {
-			player.player_start_climb(&p, ledge_to)
-		}
 		if inp.drop_pressed {
 			drop_held_item(&p, &ents, terrain)
 		}
@@ -237,11 +225,13 @@ main :: proc() {
 		}
 		game.net_client_poll(&nc, frame_dt, &ents, &p)
 		if nc.state == .Connected {
-			game.net_client_send_input(&nc, p.wish.x, p.wish.z, inp.run, inp.jump_pressed, p.stance_wish, p.yaw)
+			game.net_client_send_input(&nc, &p)
 			game.net_client_reconcile_local(&nc, &p)
 		}
 		game.net_client_update_remotes(&nc, frame_dt)
+		player.player_interpolate(&p, alpha)
 		player.player_evaluate_pose(&p, frame_dt)
+		game.controls_camera(&p, &cam, frame_dt)
 		for r in nc.remotes { player.player_evaluate_pose(r.p, frame_dt) }
 		core.entities_sweep(&ents)
 		engine.lighting_update(cam.cam.position)
@@ -249,7 +239,7 @@ main :: proc() {
 		engine.ui_update(&ui)
 
 		// ---- shadow-map pass: render casters from the sun's view ----
-		engine.lighting_shadow_begin(p.position)
+		engine.lighting_shadow_begin(p.render_pos)
 		for _, pf in lib.prefabs {
 			engine.lighting_apply_shadow(&pf.model)
 		}
@@ -277,9 +267,7 @@ main :: proc() {
 		rl.EndMode3D()
 		if !engine.ui_any_modal(&ui) {
 			draw_interact_prompt(&cam, &interact)
-			if ledge_ok && !interact.has_target && !p.climbing {
-				draw_climb_prompt(&cam, &p)
-			}
+			draw_crosshair(&cam, &p)
 		}
 		draw_hud(&p)
 		draw_net_status(&nc)
@@ -293,7 +281,7 @@ main :: proc() {
 		}
 	}
 
-	fmt.printfln("ceto: exit pos=(%.1f, %.1f, %.1f) anim=%v", p.position.x, p.position.y, p.position.z, p.anim_state)
+	fmt.printfln("ceto: exit pos=(%.1f, %.1f, %.1f) motion=%v", p.position.x, p.position.y, p.position.z, p.anim.motion)
 }
 
 @(private)
@@ -340,17 +328,23 @@ draw_net_status :: proc(nc: ^game.Net_Client) {
 	}
 }
 
+// Four ticks that open up with movement and recoil; hidden while looking down the sights.
 @(private)
-draw_climb_prompt :: proc(cam: ^engine.ThirdPersonCamera, p: ^player.Player) {
-	world := p.position + rl.Vector3{0, 1.9, 0}
-	sp := rl.GetWorldToScreen(world, cam.cam)
-	if sp.x < 0 || sp.x > f32(config.WINDOW_W) || sp.y < 0 || sp.y > f32(config.WINDOW_H) {
+draw_crosshair :: proc(cam: ^engine.ThirdPersonCamera, p: ^player.Player) {
+	if cam.sights > 0.3 || cam.free_look { return }
+	cx, cy := f32(config.WINDOW_W) * 0.5, f32(config.WINDOW_H) * 0.5
+	if !player.player_armed(p) {
+		rl.DrawCircleV({cx, cy}, 2, config.C_UI_TEXT)
 		return
 	}
-	text := fmt.ctprintf("PRESS %s TO CLIMB", engine.action_label(.Interact))
-	w := rl.MeasureText(text, 22)
-	rl.DrawText(text, c.int(sp.x) - w / 2 + 2, c.int(sp.y) + 2, 22, config.C_UI_SHADOW)
-	rl.DrawText(text, c.int(sp.x) - w / 2, c.int(sp.y), 22, config.C_UI_TEXT)
+	spd := rl.Vector3Length({p.velocity.x, 0, p.velocity.z})
+	gap := (5 + spd * 2.2 + p.recoil * 90) * (1 - 0.45 * cam.aim)
+	if !p.grounded { gap += 12 }
+	for d in ([4]rl.Vector2{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+		a := rl.Vector2{cx, cy} + d * gap
+		rl.DrawLineEx(a, a + d * 7, 3, config.C_UI_SHADOW)
+		rl.DrawLineEx(a, a + d * 7, 1.5, config.C_UI_TEXT)
+	}
 }
 
 @(private)
@@ -373,6 +367,6 @@ draw_hud :: proc(p: ^player.Player) {
 	rl.DrawFPS(10, 10)
 	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
 	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD  Shift run  Space jump  C crouch  Z prone  F interact/climb  LMB fire/punch  R reload  H impact  G drop  M map  Tab inv  Esc menu")
-	rl.DrawText(help, 10, config.WINDOW_H - 28, 18, config.C_UI_TEXT)
+	help := cstring("WASD   Shift sprint   Ctrl walk   Space jump/climb   C crouch   Z prone   LMB fire/punch   RMB aim (tap: sights)   R reload   F use   G drop   Alt look   Esc menu")
+	rl.DrawText(help, 10, config.WINDOW_H - 24, 14, config.C_UI_TEXT)
 }

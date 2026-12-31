@@ -19,11 +19,12 @@ capability moves or is added, tick it off here.
       gun keeps its remaining rounds for whoever picks it up next. Long gun = test firearm.
       Unarmed/one-handed LMB = **Punch** (melee; no sword asset yet). **Follow-ups:** muzzle
       flash/tracer/impact FX, real damage hit detection, sword asset + swing clip, reload
-      cancels, replicate action animation to remote players.
-- [x] **Ledge climb (pass 1).** Terrain probe ahead for a 0.9–2.6 m ledge; **F** plays the
-      `climb_ledge` clip while kinematically traversing up/forward onto it (testbed platform).
-      **Follow-ups:** wall/ladder/rope/vault clips, climb-down, climb over low obstacles,
-      proper IK hand contact, cancel windows.
+      cancels.
+- [x] **Movement + animation (pass 2).** PUBG gaits, foot planting, jump/landing matched to the
+      arc, run_stop, action layers over running legs, two-hand weapon solve, shoulder aim and
+      sights, solid players, jump-to-mantle (server-side), replicated aim/actions/mantle, and
+      the animation test bed. See `docs/ANIMATION.md`. **Follow-ups:** collision with props
+      (trees/rocks), turn-in-place and 8-way rifle clips, lean/peek, vault over low walls.
 - [ ] **Inventory polish.** Drag/equip between left/right hand, drop with left hand, item
       icons (thumbnails), weight/stacking if needed.
 - [ ] **More prefab families.** buildings with sockets + doors (`rigid_body` /

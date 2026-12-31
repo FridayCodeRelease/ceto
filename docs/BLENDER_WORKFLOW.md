@@ -89,14 +89,14 @@ when the loop wraps. So we **bake the root motion out** (make the clips in-place
 
 - `tools/blender/bake_inplace.py -- <in.glb> <out.glb>` detrends the Hips location curves and
   prints each clip's natural ground speed. (Also built into `build_player_glb.py`.)
-- `config.odin` stores the measured natural speeds: `ANIM_REF_WALK_SPEED 1.38`,
-  `ANIM_REF_RUN_SPEED 3.82` m/s. `player_update` scales playback by `hspd / ref`, so leg
-  cadence always matches travel for any chosen `PLAYER_*_SPEED`.
+- `CLIP_INFO` in `game/player/anim.odin` stores each clip's length and the ground it covers per
+  cycle. Phase advances by distance travelled, so the feet match any movement speed.
 - Looping uses period `keyframeCount - 1` (raylib clamps `nextFrame` to the last keyframe;
   looping on the count holds the last pose for a frame and causes a hitch).
 
-If you re-export the player clips, keep them in-place and update the `ANIM_REF_*` speeds to
-the printed values.
+If you re-export the player clips, keep them in-place and update `CLIP_INFO` with
+the printed values, then run `make animtest`. To add a single clip use `add_clip.py`; rebuilding
+the model or the `free_*` clips drops added clips, so run it again afterwards for `run_stop`.
 
 ## Conventions reminders
 
