@@ -439,6 +439,16 @@
     },
     {
       "socket": "socket.muzzle",
+      "prefab": "fx.tracer",
+      "params": {}
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.decal",
+      "params": {}
+    },
+    {
+      "socket": "socket.muzzle",
       "prefab": "fx.sound",
       "params": {
         "sound": "assets/audio/weapon/vector/fire_01.wav",
@@ -458,6 +468,18 @@
         "pitch_jitter": "0.03",
         "range": "70",
         "when": "suppressed"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/impact/dirt_01.wav,assets/audio/impact/dirt_02.wav,assets/audio/impact/dirt_03.wav",
+        "trigger": "impact",
+        "volume": "0.55",
+        "pitch_jitter": "0.08",
+        "range": "80",
+        "cooldown": "0.02"
       }
     }
   ]

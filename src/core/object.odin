@@ -25,6 +25,15 @@ Object :: struct {
 	tags:      map[string]bool,  // generic object state flags (e.g. "suppressed") read by fx
 }
 
+// Shot_Hit is the result of a projectile ray query: where it landed, the surface normal and
+// how far the ray travelled. Passed to the generic `impact` hook of an object's fx children.
+Shot_Hit :: struct {
+	hit:      bool,
+	position: rl.Vector3,
+	normal:   rl.Vector3,
+	distance: f32,
+}
+
 // Interact_Prompt is what an interactable object advertises to the interaction system:
 // the verb shown in "PRESS F TO <VERB>", the reach distance, and how high above its origin
 // the HUD prompt floats.
@@ -55,6 +64,9 @@ Object_VTable :: struct {
 	// Optional "triggered" hook (weapon fires, machine starts, ...). The object's children
 	// receive it too via object_fire_tree, so fx (sound, muzzle flash) are just child objects.
 	fire: proc(o: ^Object, actor: ^Object),
+	// Optional "impact" hook: something the object fired hit a surface here. Walked over the
+	// subtree by object_impact_tree (decals, impact sounds, sparks...).
+	impact: proc(o: ^Object, h: Shot_Hit),
 }
 
 // object_world_transform composes the local transform up the parent chain.
@@ -138,6 +150,22 @@ object_fire_tree :: proc(o: ^Object, actor: ^Object = nil) {
 	for c in o.children {
 		object_fire(c, actor)
 		object_fire_tree(c, actor)
+	}
+}
+
+// object_impact notifies the object that a shot it (or an ancestor) fired hit a surface.
+object_impact :: proc(o: ^Object, h: Shot_Hit) {
+	if o != nil && o.vtable != nil && o.vtable.impact != nil {
+		o.vtable.impact(o, h)
+	}
+}
+
+// object_impact_tree delivers a shot hit to every child of `o` (depth-first, not `o`).
+object_impact_tree :: proc(o: ^Object, h: Shot_Hit) {
+	if o == nil { return }
+	for c in o.children {
+		object_impact(c, h)
+		object_impact_tree(c, h)
 	}
 }
 

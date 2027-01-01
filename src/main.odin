@@ -105,6 +105,7 @@ main :: proc() {
 	}
 	defer player.player_unload(&p)
 	player.player_spawn(&p, terrain, spawn_x, spawn_z, spawn_yaw)
+	p.is_local = true
 
 	// dev hooks for headless weapon / ADS screenshots:
 	//   CETO_EQUIP=item.ak47  equip that prefab in the right hand
@@ -125,6 +126,10 @@ main :: proc() {
 	cam: engine.ThirdPersonCamera
 	// camera sits behind the player: looking along the player's facing (yaw + PI)
 	engine.camera_init(&cam, p.position, p.yaw + engine.PI)
+	// dev hook: CETO_PITCH=<rad> starts the camera looking up/down (screenshot aim tests)
+	if pv := os.get_env_alloc("CETO_PITCH", context.allocator); len(pv) > 0 {
+		if v, ok := strconv.parse_f64(string(pv)); ok { cam.pitch = f32(v) }
+	}
 	controls: game.Controls
 
 	clk: engine.Fixed_Clock

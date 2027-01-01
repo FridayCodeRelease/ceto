@@ -77,6 +77,8 @@ tools/blender/                       Blender scripts (headless + addon)
   ../extract_weapon_audio.py         WeaponsBank.bnk -> assets/audio/weapon/<stem>/ (vgmstream)
   ../extract_weapon_anims.py         PUBG reload/recoil sequences -> player.glb clips + prefab params
   ../build_muzzle_flash.py           procedural muzzle-flash sprite -> assets/fx/
+  ../build_decal.py                  procedural bullet-hole decal sprite -> assets/fx/decal/
+  ../build_impact_sound.py           synthesised terrain impact takes -> assets/audio/impact/
   build_weapon.py                    generalized UE weapon glTF -> two-handed prefab (sockets/sight)
   ../extract_weapons.py              umodel the TslGame rifle/shotgun set -> assets/item/<stem>/ (all 18)
   build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
@@ -481,6 +483,16 @@ tools/blender/bridge/
   recoil clip as an *additive* torso delta (spine/neck/head) over the normal carry pose
   (weapon_solve stays fully engaged). Weapons without clips fall back to the Mixamo `fire`
   clip / procedural reload.
+- **Tracers & decals (impacts)**: level with the rest of the fx tree. `fx.tracer` (child at
+  `socket.muzzle`) traces each shot on `fire`: local player = active camera centre line,
+  remote actors = eye + yaw/aim_pitch; `core.raycast_terrain` marches the heightfield for the
+  hit; it draws a short bright cylinder streak and on hit delivers a `core.Shot_Hit` to the
+  weapon's subtree via `core.object_impact_tree(parent, hit)`. Children implement the
+  generic `impact` vtable hook: `fx.decal` keeps a ring buffer of world-space hits (position,
+  normal, spin, size) drawn as surface-aligned alpha quads (offset along the normal, oldest
+  recycled, `max` param); `fx.sound` with `trigger="impact"` plays the terrain impact take at
+  the hit point. `fx.decal`/`fx.sound` are just more children from `add_weapon_fx.py`
+  (tracer, decal, impact sound). No new code paths in the weapon/gameplay — same fire tree.
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).
@@ -518,7 +530,8 @@ tools/blender/bridge/
   trigger on that frame (headless muzzle-flash/sound check; combine with `CETO_AUTOPICK=1`
   + the testbed suppressor next to spawn to exercise the suppressed branch).
   `CETO_HOLD_FIRE=<frame>` holds LMB from that frame (chain-fire test; exit prints ammo),
-  `CETO_RELOAD=<frame>` presses reload (reload-anim test).
+  `CETO_RELOAD=<frame>` presses reload (reload-anim test); `CETO_PITCH=<rad>` starts the
+  camera looking up/down (headless aim/tracer/decal tests).
 
 ## 17. Multiplayer (UDP) & server
 

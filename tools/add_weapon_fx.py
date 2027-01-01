@@ -64,8 +64,15 @@ def muzzle_of(pts):
     return [round(cx, 4), round(cy, 4), round(zmax - 0.012, 4)]
 
 
+IMPACT_SOUNDS = ",".join("assets/audio/impact/dirt_%02d.wav" % i for i in (1, 2, 3))
+
+
 def fx_children(stem):
-    children = [{"socket": "socket.muzzle", "prefab": "fx.muzzle_flash", "params": {}}]
+    children = [
+        {"socket": "socket.muzzle", "prefab": "fx.muzzle_flash", "params": {}},
+        {"socket": "socket.muzzle", "prefab": "fx.tracer", "params": {}},
+        {"socket": "socket.muzzle", "prefab": "fx.decal", "params": {}},
+    ]
     adir = os.path.join(ROOT, "assets", "audio", "weapon", stem)
     takes = sorted(os.path.basename(p) for p in glob.glob(os.path.join(adir, "fire_[0-9]*.wav")))
     if not takes:
@@ -86,6 +93,13 @@ def fx_children(stem):
         sup_params = {"sound": sound_list, "volume": "0.38", "pitch": "0.92",
                       "pitch_jitter": "0.03", "range": "70", "when": "suppressed"}
     children.append({"socket": "socket.muzzle", "prefab": "fx.sound", "params": sup_params})
+    children.append({
+        "socket": "socket.muzzle", "prefab": "fx.sound",
+        "params": {
+            "sound": IMPACT_SOUNDS, "trigger": "impact", "volume": "0.55",
+            "pitch_jitter": "0.08", "range": "80", "cooldown": "0.02",
+        },
+    })
     return children
 
 

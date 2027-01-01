@@ -1,0 +1,11 @@
+{
+  "name": "fx.tracer",
+  "classname": "fx.tracer",
+  "params": {
+    "speed": "420.0",
+    "length": "5.0",
+    "radius": "0.012",
+    "max_range": "320.0",
+    "color": "255,226,150"
+  }
+}

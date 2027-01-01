@@ -48,6 +48,10 @@ Rules:
   so `fx.sound` / `fx.muzzle_flash` children are the whole effect tree (no hardcoding).
 - Generic state flags live on the object (`core.object_tag`/`object_tag_set`), e.g. a weapon's
   `"suppressed"`; fx children gate on them with `when` / `unless` params.
+- Fireable objects also deliver shot hits: `core.object_impact_tree(o, hit)` calls every
+  child's `impact` vtable hook with a `core.Shot_Hit{position, normal, distance}`
+  (`fx.tracer` casts the ray and calls it; `fx.decal` stamps a decal, `fx.sound` with
+  `trigger:"impact"` plays the hit sound).
 
 ---
 

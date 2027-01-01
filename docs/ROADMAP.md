@@ -95,3 +95,12 @@ See AGENTS.md §18 ("How we work") for the reasoning.
   to the Mixamo rig). Fire modes/rates are per-prefab (`fire_mode`/`fire_rate`/`burst`).
 - Follow-ups: firemode-switch montages, bolt-action cycles per sniper, the weapon-rig
   mag/bolt animations (needs skeletal weapon meshes), prone/crouch reload variants.
+
+## Tracers / decals notes
+- Tracers + decals now ride the fx tree: `fx.tracer` raycasts the terrain heightfield from the
+  camera centre line (or remote actor aim), draws a streak, and delivers a `Shot_Hit` through
+  `object_impact_tree` to `fx.decal` (surface-aligned hole quads, ring buffer per weapon) and
+  an impact `fx.sound`.
+- Follow-ups: collide shots with players/props/static meshes (currently terrain only), impact
+  sparks, multiple surface decal types (dirt/wood/metal by surface), decal normal blending,
+  tracer penetration, and moving decals into a world-owned pool instead of per-weapon ring.

@@ -39,6 +39,7 @@ Action :: enum u8 {
 }
 
 Player :: struct {
+	is_local:    bool, // this client's own avatar (camera-aimed shots); remotes are false
 	// ---- kinematic state (written by the sim step or by server snapshots) ----
 	position:    rl.Vector3, // feet
 	velocity:    rl.Vector3,

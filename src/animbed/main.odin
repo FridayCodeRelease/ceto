@@ -161,6 +161,7 @@ run :: proc(w: ^World, s: Scenario, strip_dir: string, watch: bool) -> (m: Metri
 	bones_init(p)
 	start := s.pos if s.pos != {0, 0} else [2]f32{-40, -40} // open flat ground
 	player.player_spawn(p, w.terrain, start.x, start.y, 0)
+	p.is_local = true
 	other: ^player.Player
 	if s.other != {0, 0} {
 		other = new(player.Player)

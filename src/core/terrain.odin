@@ -20,6 +20,39 @@ terrain_height_at :: proc(tq: Terrain_Query, x, z: f32) -> f32 {
 	return tq.height_at(tq.ctx, x, z)
 }
 
+// raycast_terrain marches a ray against the heightfield (the only collidable world surface
+// today) and returns the first surface hit with its normal. `dir` need not be normalised.
+raycast_terrain :: proc(tq: Terrain_Query, origin, dir: rl.Vector3, max_range: f32) -> Shot_Hit {
+	if tq.height_at == nil {
+		return {}
+	}
+	d := rl.Vector3Normalize(dir)
+	step := f32(0.5)
+	prev_t := f32(0)
+	t := f32(0)
+	for t <= max_range {
+		q := origin + d * t
+		if q.y <= terrain_height_at(tq, q.x, q.z) {
+			lo, hi := prev_t, t
+			for _ in 0 ..< 10 {
+				mid := (lo + hi) * 0.5
+				m := origin + d * mid
+				if m.y <= terrain_height_at(tq, m.x, m.z) {
+					hi = mid
+				} else {
+					lo = mid
+				}
+			}
+			hp := origin + d * hi
+			hp.y = terrain_height_at(tq, hp.x, hp.z)
+			return Shot_Hit{hit = true, position = hp, normal = terrain_normal_at(tq, hp.x, hp.z), distance = hi}
+		}
+		prev_t = t
+		t += step
+	}
+	return Shot_Hit{}
+}
+
 terrain_normal_at :: proc(tq: Terrain_Query, x, z: f32) -> rl.Vector3 {
 	if tq.normal_at == nil {
 		return {0, 1, 0}

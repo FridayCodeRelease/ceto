@@ -28,6 +28,8 @@ FX_MUZZLE_FLASH :: "fx.muzzle_flash"
 fx_register :: proc(reg: ^core.Registry) {
 	core.registry_register(reg, FX_SOUND, fx_sound_spawn)
 	core.registry_register(reg, FX_MUZZLE_FLASH, fx_muzzle_spawn)
+	core.registry_register(reg, FX_TRACER, fx_tracer_spawn)
+	core.registry_register(reg, FX_DECAL, fx_decal_spawn)
 }
 
 // ---- fx.sound ----------------------------------------------------------------------
@@ -43,6 +45,7 @@ sound_vtable := core.Object_VTable{
 	update = fx_sound_update,
 	destroy = fx_sound_destroy,
 	fire   = fx_sound_fire,
+	impact = fx_sound_impact,
 }
 
 @(private)
@@ -67,28 +70,42 @@ fx_sound_update :: proc(o: ^core.Object, dt: f32) {
 }
 
 @(private)
-fx_sound_fire :: proc(o: ^core.Object, actor: ^core.Object) {
-	f := (^Sound_Fx)(o.payload)
+fx_sound_emit :: proc(o: ^core.Object, f: ^Sound_Fx, pos: rl.Vector3, gate_parent: bool) {
 	if f.cooldown_t > 0 { return }
-	parent := o.parent // the object whose state gates this sound (e.g. the weapon)
-	if w := core.object_param(o, "when", ""); len(w) > 0 && !core.object_tag(parent, w) { return }
-	if u := core.object_param(o, "unless", ""); len(u) > 0 && core.object_tag(parent, u) { return }
+	if gate_parent {
+		parent := o.parent // the object whose state gates this sound (e.g. the weapon)
+		if w := core.object_param(o, "when", ""); len(w) > 0 && !core.object_tag(parent, w) { return }
+		if u := core.object_param(o, "unless", ""); len(u) > 0 && core.object_tag(parent, u) { return }
+	}
 	list := core.object_param(o, "sound", "")
 	if len(list) == 0 { return }
-
 	// pick one take from the comma-separated list
 	takes, _ := strings.split(list, ",", context.temp_allocator)
 	idx := int(engine.rng_u32(&f.rng) % u32(len(takes)))
 	path := strings.trim_space(takes[idx])
-
 	volume := core.object_param_f32(o, "volume", 1.0)
 	pitch := core.object_param_f32(o, "pitch", 1.0)
 	jitter := core.object_param_f32(o, "pitch_jitter", 0.04)
 	pitch *= 1 + engine.rng_range(&f.rng, -jitter, jitter)
 	range_ := core.object_param_f32(o, "range", 120)
-	pos := core.object_world_transform(o).position
 	engine.audio_play_at(path, pos, volume, pitch, range_)
 	f.cooldown_t = core.object_param_f32(o, "cooldown", 0.02)
+}
+
+// `trigger` param selects what fires this sound: "fire" (default, weapon shot) or "impact".
+@(private)
+fx_sound_fire :: proc(o: ^core.Object, actor: ^core.Object) {
+	if core.object_param(o, "trigger", "fire") != "fire" { return }
+	f := (^Sound_Fx)(o.payload)
+	fx_sound_emit(o, f, core.object_world_transform(o).position, true)
+}
+
+@(private)
+fx_sound_impact :: proc(o: ^core.Object, h: core.Shot_Hit) {
+	if !h.hit { return }
+	if core.object_param(o, "trigger", "fire") != "impact" { return }
+	f := (^Sound_Fx)(o.payload)
+	fx_sound_emit(o, f, h.position, false)
 }
 
 @(private)
@@ -199,6 +216,7 @@ flash_texture :: proc(path: string) -> (rl.Texture2D, bool) {
 
 // fx_shutdown releases cached textures (program exit).
 fx_shutdown :: proc() {
+	decal_shutdown()
 	for _, tex in flash_textures {
 		if tex.id != 0 { rl.UnloadTexture(tex) }
 	}

@@ -1,0 +1,10 @@
+{
+  "name": "fx.decal",
+  "classname": "fx.decal",
+  "mesh": "",
+  "params": {
+    "texture": "assets/fx/decal/decal.png",
+    "size": "0.15",
+    "max": "48"
+  }
+}
