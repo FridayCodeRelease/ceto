@@ -38,6 +38,27 @@ Action :: enum u8 {
 	Reload,
 }
 
+// Where carried things go. Slots 1-5 can be held in the hands. Replicated by value.
+Slot :: enum u8 {
+	None,
+	Primary1,
+	Primary2,
+	Sidearm,
+	Melee,
+	Throwable,
+	Helmet,
+	Vest,
+	Backpack,
+}
+
+// The shot being fired: who aims decides the line, the weapon's effects only follow it.
+Shot :: struct {
+	target: rl.Vector3, // world point the barrel is lined up with
+	spread: f32,        // degrees
+	zero:   f32,        // sights are set for this distance (m)
+	pattern: f32,       // shotgun pattern, degrees
+}
+
 Player :: struct {
 	is_local:    bool, // this client's own avatar (camera-aimed shots); remotes are false
 	// ---- kinematic state (written by the sim step or by server snapshots) ----
@@ -56,6 +77,7 @@ Player :: struct {
 	aiming:      bool, // shoulder aim or sights
 	sights:      bool, // looking down the sights (local only)
 	aim_pitch:   f32,  // radians, + = up
+	ads_rate:    f32,  // how fast this gun comes up (1/s)
 	raise_t:     f32,  // seconds the weapon stays shouldered after firing
 	jump_buffer: f32,  // a press just before landing still jumps
 	jump_sent:   f32,  // the request is repeated for a few packets in case one is lost
@@ -70,7 +92,8 @@ Player :: struct {
 	// ---- presentation ----
 	render_pos:  rl.Vector3, // interpolated between fixed steps; what everyone draws
 	last_pos:    rl.Vector3,
-	hide_head:   bool, // the camera is inside the helmet
+	first_person: bool, // looking down the sights: only the arms are drawn
+	arm_tris:    [dynamic]c.int, // per mesh: how many leading triangles are arms
 	terrain:     core.Terrain_Query,
 	model:       rl.Model,
 	clips:       [Clip_Id]engine.Clip,
@@ -93,17 +116,34 @@ Player :: struct {
 	grip_weight: [Hand]f32,
 	weapon:      Weapon_State,
 
-	// Equipped objects are children of the final animated wrist anchors.
+	// ---- what is carried (rules: game/inventory) ----
+	gear:        [Slot]^core.Object,
+	bag:         [dynamic]^core.Object,
+	active:      Slot, // in the hands
+	select:      Slot, // being drawn; the old weapon goes away first
+	select_t:    f32,
+	holstered:   Slot, // X puts the weapon away and brings back the same one
+	drop_turn:   f32,
 	anchor:      core.Object,
+	stow:        [Slot]core.Object, // where slung weapons hang, on the animated spine
 	left_hand:   ^core.Object,
-	right_hand:  ^core.Object,
+	right_hand:  ^core.Object, // always gear[active]
+
+	// ---- aiming detail ----
+	shot:        Shot,
+	lean:        f32, // peeking, -1 left .. +1 right
+	lean_wish:   f32,
+	view_yaw:    f32, // look direction minus body yaw, so the gun points exactly where you look
 }
 
 player_load :: proc(p: ^Player) -> bool {
 	// the player anchor gives held items a parent transform (see player_draw)
+	p.ads_rate = config.WEAPON_RAISE_RATE
 	p.anchor = core.Object{classname = "player", payload = p}
 	p.left_hand = nil
 	p.right_hand = nil
+	for &a in p.stow { a = core.Object{classname = "player.stow", parent = &p.anchor, transform = core.transform_identity()} }
+	append(&all_players, p)
 
 	p.model = rl.LoadModel(MODEL_PATH)
 	if p.model.meshCount == 0 {
@@ -118,6 +158,7 @@ player_load :: proc(p: ^Player) -> bool {
 
 	engine.pose_init(&p.pose, p.model)
 	grip_init(p)
+	first_person_init(p)
 	bones_find(p)
 
 	cnt: c.int
@@ -259,7 +300,7 @@ has_prefix :: proc(s, pre: string) -> bool {
 // player_action starts a one-shot upper-body action. Firing may interrupt itself.
 player_action :: proc(p: ^Player, a: Action) -> bool {
 	if p.mantle.phase != .None { return false }
-	if p.action != .None && !(a == .Fire && p.action == .Fire) && a != .Impact { return false }
+	if p.action != .None && !(p.action == .Fire && (a == .Fire || a == .Reload)) && a != .Impact { return false }
 	p.action = a
 	p.action_t = 0
 	p.action_seq += 1
@@ -271,8 +312,8 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 		dur: f32 = 0
 		switch a {
 		case .Reload:
-			name = fmt.aprintf("reload_%s", core.prefab_stem(gun.prefab.name))
-			dur = core.object_param_f32(gun, "reload_time", 0)
+			name = fmt.tprintf("reload_%s", core.prefab_stem(gun.prefab.name))
+			dur = p.weapon.fit.reload_time if p.weapon.fit.reload_time > 0 else core.object_param_f32(gun, "reload_time", 0)
 		case .Fire:
 			if rc := core.object_param(gun, "recoil_clip", ""); len(rc) > 0 {
 				name = rc
@@ -292,7 +333,7 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 	p.anim.ext_fire = a == .Fire && p.act_clip_valid
 	if a == .Fire {
 		p.raise_t = config.WEAPON_RAISE_HOLD
-		p.recoil_vel += config.WEAPON_RECOIL_KICK
+		p.recoil_vel = min(p.recoil_vel + config.WEAPON_RECOIL_KICK, config.WEAPON_RECOIL_KICK * 1.5)
 	}
 	return true
 }
@@ -325,24 +366,19 @@ player_camera_height :: proc(p: ^Player) -> f32 {
 // is presentation: it reads the kinematic state and never writes it.
 player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 	if dt > 0 {
+		select_advance(p, dt)
 		actions_advance(p, dt)
 		weapon_advance(p, dt)
 		local := anim_evaluate(p, dt)      // what the body wants to do
 		engine.pose_from_local(&p.pose, &local)
 		legs_solve(p, dt)                  // feet meet the ground and stay put
 		if weapon_held(p) != nil || p.weapon.weight > 0 {
-			if p.action == .Reload && p.act_clip_valid && p.anim.use_ext {
-				// retargeted humanoid reload clip drives both arms; the gun rides the right
-				// wrist (hand anchor + socket hold) instead of the IK hold
-			} else {
-				weapon_solve(p)            // chest, head, gun, both hands
-			}
+			weapon_solve(p)                // chest, head, gun, both hands
 		} else {
 			look_solve(p, 1)
 		}
 		lip_solve(p, dt)                   // hands on a ledge
 		grip_apply(p, dt)                  // one-handed items and fingers
-		if p.hide_head { head_collapse(p) }
 		engine.pose_submit(&p.pose, p.model)
 	}
 	player_sync_anchors(p)
@@ -351,50 +387,100 @@ player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 player_draw :: proc(p: ^Player) {
 	deg := (p.yaw + config.PLAYER_MODEL_YAW) * engine.RAD2DEG
 	s := config.PLAYER_SCALE
+	if p.first_person && !engine.lighting_shadow_active() {
+		first_person_draw(p, deg, s)
+		return
+	}
 	rl.DrawModelEx(p.model, p.render_pos, {0, 1, 0}, deg, {s, s, s}, rl.WHITE)
 
-	// Draw held items using the final wrist/legacy anchor transform.
-	if p.right_hand != nil { core.object_draw(p.right_hand) }
-	if p.left_hand != nil { core.object_draw(p.left_hand) }
 }
 
-// player_take equips the item. Current inventory is only the two equipped slots;
-// a future backpack can own inactive objects without changing pose/attachment code.
+// Every loaded player, so an item can be traced to whoever carries it.
+@(private)
+all_players: [dynamic]^Player
+
+player_carrying :: proc(o: ^core.Object) -> ^Player {
+	if o == nil { return nil }
+	for p in all_players {
+		for g in p.gear { if g == o { return p } }
+		for b in p.bag { if b == o { return p } }
+	}
+	return nil
+}
+
+// player_gear_set is the low-level slot write; game/inventory decides what may go where.
+player_gear_set :: proc(p: ^Player, slot: Slot, o: ^core.Object) {
+	p.gear[slot] = o
+	gear_refresh(p)
+}
+
+// Hang every slotted item off the right anchor: the active one in the hand, the rest slung.
+@(private)
+gear_refresh :: proc(p: ^Player) {
+	p.right_hand = p.gear[p.active] if p.active != .None else nil
+	for o, s in p.gear {
+		if o == nil || s == .None { continue }
+		if s == p.active {
+			o.parent = &p.hand_anchor[.Right]
+			o.transform = core.object_net_hold(o)
+		} else {
+			o.parent = &p.stow[s]
+			o.transform = core.transform_identity()
+		}
+	}
+}
+
+// player_select draws the weapon in a slot (None = put away what is in hand).
+player_select :: proc(p: ^Player, slot: Slot) {
+	if slot != .None && p.gear[slot] == nil { return }
+	if p.select == slot { return }
+	p.select = slot
+	if p.select_t <= 0 { p.select_t = config.WEAPON_SWAP_TIME }
+	if slot != .None { p.holstered = .None }
+}
+
+// Selecting is two halves: the old weapon comes down, then the new one comes up.
+@(private)
+select_advance :: proc(p: ^Player, dt: f32) {
+	if p.gear[p.select] == nil && p.select != .None { p.select = .None }
+	if p.active == p.select && p.select_t <= 0 {
+		if p.right_hand != p.gear[p.active] { gear_refresh(p) }
+		return
+	}
+	before := p.select_t
+	p.select_t = max(0, p.select_t - dt)
+	half := config.WEAPON_SWAP_TIME * 0.5
+	if p.active != p.select && (p.select_t <= half || p.active == .None) && before > 0 {
+		p.active = p.select
+		gear_refresh(p)
+		p.select_t = min(p.select_t, half)
+	}
+}
+
+player_swapping :: proc(p: ^Player) -> bool { return p.select_t > 0 }
+
+// player_take puts an item straight into the hand (test bed and dev hooks).
 player_take :: proc(p: ^Player, item: ^core.Object, hand: Hand, local: core.Transform) -> bool {
 	if item == nil { return false }
-	if player_hand_item(p, hand) == item { return true }
-	if player_owns_item(p, item) || player_hand_reserved(p, hand) { return false }
-	if core.prefab_two_handed(item.prefab) && player_hand_reserved(p, other_hand(hand)) { return false }
-	has_socket := core.prefab_grip_socket(item.prefab, hand == .Left) != nil
-	if has_socket && p.arm[hand].wrist < 0 { return false }
-	if core.prefab_two_handed(item.prefab) && p.arm[other_hand(hand)].wrist < 0 { return false }
-	if hand == .Right { p.right_hand = item } else { p.left_hand = item }
-	item.remove_me = false
-	item.parent = &p.hand_anchor[hand] if has_socket else &p.anchor
-	item.transform = local
+	p.gear[.Primary1] = item
+	p.active, p.select = .Primary1, .Primary1
+	gear_refresh(p)
 	return true
 }
 
-// Drop preserves the currently rendered item transform before clearing ownership.
-// World placement (e.g. a terrain snap) belongs to the caller.
-player_drop :: proc(p: ^Player, hand: Hand) -> ^core.Object {
-	item := player_hand_item(p, hand)
-	if item == nil { return nil }
-	player_sync_anchors(p)
-	wt := core.object_world_transform(item)
-	if hand == .Right { p.right_hand = nil } else { p.left_hand = nil }
-	item.parent = nil
-	item.transform = wt
-	item.remove_me = false
-	return item
-}
-
 player_forget_item :: proc(p: ^Player, item: ^core.Object) {
-	if p.right_hand == item { player_drop(p, .Right) }
-	if p.left_hand == item { player_drop(p, .Left) }
+	for &g in p.gear { if g == item { g = nil } }
+	for i := len(p.bag) - 1; i >= 0; i -= 1 { if p.bag[i] == item { ordered_remove(&p.bag, i) } }
+	if item != nil { item.parent = nil; item.hidden = false }
+	gear_refresh(p)
 }
 
 player_unload :: proc(p: ^Player) {
+	for q, i in all_players { if q == p { unordered_remove(&all_players, i); break } }
+	for g in p.gear { if g != nil { player_forget_item(p, g) } }
+	for len(p.bag) > 0 { player_forget_item(p, p.bag[0]) }
+	delete(p.bag)
+	delete(p.arm_tris)
 	engine.pose_destroy(&p.pose)
 	for &clip in p.clips { engine.clip_unload(&clip) }
 	for _, &c in p.weapon_clips { engine.clip_unload(&c) }

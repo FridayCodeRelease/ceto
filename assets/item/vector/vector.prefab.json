@@ -10,17 +10,35 @@
     "interact_range": "2.5",
     "prompt_height": "0.8",
     "hold_scale": "1.0",
-    "ammo": "13",
-    "ammo_max": "13",
-    "sight": "holo",
-    "sight_x": "0.0",
-    "sight_y": "0.081",
-    "sight_z": "-0.045",
+    "ammo": "19",
+    "ammo_max": "19",
+    "sight_x": "0",
+    "sight_y": "0.119",
+    "sight_z": "-0.17",
     "fire_mode": "auto",
     "fire_rate": "1100",
     "reload_time": "2.083",
     "recoil_clip": "recoil_9",
-    "recoil_time": "0.833"
+    "recoil_time": "0.833",
+    "kind": "weapon",
+    "category": "SMG",
+    "weapon_class": "smg",
+    "attach": "muzzle,mag,sight,grip,stock",
+    "caliber": "45",
+    "caliber_name": ".45 ACP",
+    "damage": "31",
+    "pellets": "1",
+    "velocity": "300",
+    "ammo_big": "33",
+    "recoil_up": "0.8",
+    "recoil_side": "0.34",
+    "recoil_grow": "7",
+    "recoil_settle": "0.15",
+    "spread_hip": "2.3",
+    "spread_aim": "1.1",
+    "sway": "0.24",
+    "ads_rate": "26",
+    "butt_z": "-0.24"
   },
   "sockets": [
     {
@@ -59,6 +77,126 @@
         0.0001,
         0.0479,
         0.3374
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.sight",
+      "position": [
+        0.0,
+        0.083,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.muzzle",
+      "position": [
+        0.0001,
+        0.0479,
+        0.3374
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.mag",
+      "position": [
+        0.0,
+        -0.06,
+        0.187
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.grip",
+      "position": [
+        0.0,
+        0.02,
+        0.29
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.stock",
+      "position": [
+        0.0,
+        0.0011,
+        -0.1397
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.iron.rear",
+      "position": [
+        0.0,
+        0.083,
+        0.02
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.iron.front",
+      "position": [
+        0.0,
+        0.083,
+        0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.eject",
+      "position": [
+        -0.022,
+        0.074,
+        0.07
       ],
       "rotation": [
         0,
@@ -480,6 +618,13 @@
         "pitch_jitter": "0.08",
         "range": "80",
         "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.eject",
+      "prefab": "fx.casing",
+      "params": {
+        "size": ".7"
       }
     }
   ]

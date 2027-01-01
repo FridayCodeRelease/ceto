@@ -18,7 +18,12 @@ Object :: struct {
 	payload:   rawptr,
 	transform: Transform, // LOCAL, relative to `parent` (world for roots)
 	parent:    ^Object,
+	hidden:    bool, // not drawn, nor anything fitted to it (inside a backpack)
+	solid:     bool, // bullets hit its mesh
+	dead:      bool, // used up: destroyed at the next sweep
 	remove_me: bool, // set by behaviour to despawn from the world list (owner keeps it)
+	runtime:   bool, // created while playing, not placed by the level
+	tracked:   bool, // the network layer knows about it
 	net_id:    u32,  // stable replicated id from the world-manifest instance (0 = not replicated)
 	params:    map[string]string, // per-instance param overrides (child bindings etc.)
 	children:  [dynamic]^Object, // live child objects (spawned off this prefab's sockets)
@@ -32,6 +37,8 @@ Shot_Hit :: struct {
 	position: rl.Vector3,
 	normal:   rl.Vector3,
 	distance: f32,
+	body:     rawptr, // the player that was hit, if any (nil = world)
+	head:     bool,
 }
 
 // Interact_Prompt is what an interactable object advertises to the interaction system:
@@ -76,6 +83,12 @@ object_world_transform :: proc(o: ^Object) -> Transform {
 		return transform_compose(object_world_transform(o.parent), t)
 	}
 	return t
+}
+
+// object_visible is false when the object or anything it is fitted to is hidden.
+object_visible :: proc(o: ^Object) -> bool {
+	for q := o; q != nil; q = q.parent { if q.hidden { return false } }
+	return true
 }
 
 object_update :: proc(o: ^Object, dt: f32) {
@@ -211,7 +224,7 @@ object_tag :: proc(o: ^Object, name: string) -> bool {
 object_tag_set :: proc(o: ^Object, name: string, on := true) {
 	if o == nil { return }
 	if o.tags == nil { o.tags = make(map[string]bool) }
-	o.tags[strings.clone(name)] = on
+	if name in o.tags { o.tags[name] = on } else if on { o.tags[strings.clone(name)] = on }
 }
 
 // object_net_capture asks the object to fill its custom replicated props.

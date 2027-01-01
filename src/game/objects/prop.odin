@@ -36,6 +36,7 @@ prop_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Object 
 		vtable    = &prop_vtable,
 		payload   = p,
 		transform = local,
+		solid     = true,
 	}
 	return &p.obj
 }

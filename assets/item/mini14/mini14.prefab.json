@@ -12,15 +12,33 @@
     "hold_scale": "1.0",
     "ammo": "20",
     "ammo_max": "20",
-    "sight": "dot",
-    "sight_x": "0.0",
-    "sight_y": "0.105",
-    "sight_z": "0.05",
+    "sight_x": "0",
+    "sight_y": "0.106",
+    "sight_z": "-0.178",
     "fire_mode": "semi",
     "fire_rate": "400",
     "reload_time": "2.783",
     "recoil_clip": "recoil_556",
-    "recoil_time": "0.833"
+    "recoil_time": "0.833",
+    "kind": "weapon",
+    "category": "DMR",
+    "weapon_class": "dmr",
+    "attach": "muzzle,mag,sight",
+    "caliber": "556",
+    "caliber_name": "5.56mm",
+    "damage": "46",
+    "pellets": "1",
+    "velocity": "990",
+    "ammo_big": "30",
+    "recoil_up": "1.9",
+    "recoil_side": "0.45",
+    "recoil_grow": "3",
+    "recoil_settle": "0.3",
+    "spread_hip": "4.5",
+    "spread_aim": "1.8",
+    "sway": "0.38",
+    "ads_rate": "16",
+    "butt_z": "-0.248"
   },
   "sockets": [
     {
@@ -59,6 +77,81 @@
         -0.0,
         0.083,
         0.6427
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.sight",
+      "position": [
+        0.0,
+        0.096,
+        0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.muzzle",
+      "position": [
+        -0.0,
+        0.083,
+        0.6427
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.mag",
+      "position": [
+        0.0,
+        0.032,
+        0.165
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.stock",
+      "position": [
+        0.0,
+        0.0568,
+        -0.1485
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.eject",
+      "position": [
+        -0.022,
+        0.061,
+        0.07
       ],
       "rotation": [
         0,
@@ -480,6 +573,13 @@
         "pitch_jitter": "0.08",
         "range": "80",
         "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.eject",
+      "prefab": "fx.casing",
+      "params": {
+        "size": "1.0"
       }
     }
   ]

@@ -14,6 +14,7 @@ RAD2DEG :: 180.0 / PI
 
 sin_f :: proc(x: f32) -> f32 { return f32(math.sin(f64(x))) }
 cos_f :: proc(x: f32) -> f32 { return f32(math.cos(f64(x))) }
+tan_f :: proc(x: f32) -> f32 { return f32(math.tan(f64(x))) }
 atan2_f :: proc(y, x: f32) -> f32 { return f32(math.atan2(f64(y), f64(x))) }
 acos_f :: proc(x: f32) -> f32 { return f32(math.acos(f64(x))) }
 sqrt_f :: proc(x: f32) -> f32 { return f32(math.sqrt(f64(x))) }

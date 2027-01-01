@@ -17,13 +17,16 @@ UI_Context :: struct {
 	mouse:         rl.Vector2,
 	mouse_pressed: bool,
 	mouse_down:    bool,
+	mouse_released: bool,
+	right_pressed: bool,
+	wheel:         f32,
 	dt:            f32,
 }
 
 UI_Panel :: struct {
 	name:    string,
 	visible: bool,
-	modal:   bool, // while visible: cursor is freed, camera look blocked
+	modal:   bool, // while visible: cursor is freed, camera look blocked, other panels step aside
 	vtable:  ^UI_Panel_VTable,
 	data:    rawptr,
 }
@@ -58,6 +61,9 @@ ui_begin :: proc(u: ^UI, dt: f32) {
 	u.ctx.mouse = rl.GetMousePosition()
 	u.ctx.mouse_pressed = rl.IsMouseButtonPressed(.LEFT)
 	u.ctx.mouse_down = rl.IsMouseButtonDown(.LEFT)
+	u.ctx.mouse_released = rl.IsMouseButtonReleased(.LEFT)
+	u.ctx.right_pressed = rl.IsMouseButtonPressed(.RIGHT)
+	u.ctx.wheel = rl.GetMouseWheelMove()
 	u.ctx.dt = dt
 }
 
@@ -79,7 +85,9 @@ ui_update :: proc(u: ^UI) {
 }
 
 ui_draw :: proc(u: ^UI) {
+	modal := ui_any_modal(u)
 	for p in u.panels {
+		if modal && !p.modal { continue } // the minimap steps aside for a full screen
 		if p.visible && p.vtable != nil && p.vtable.draw != nil {
 			p.vtable.draw(p, &u.ctx)
 		}
@@ -151,3 +159,39 @@ ui_text_input :: proc(ctx: ^UI_Context, x, y, w, h: f32, buf: []u8, length: ^int
 	_ = ctx
 	return rl.IsKeyPressed(.ENTER) || rl.IsKeyPressed(.KP_ENTER)
 }
+
+// ---- typeface (Oswald, SIL Open Font License: assets/font) --------------------
+Font_Weight :: enum { Regular, Medium }
+
+@(private)
+fonts: [Font_Weight]rl.Font
+
+ui_fonts_load :: proc() {
+	for path, w in ([Font_Weight]cstring{.Regular = "assets/font/Oswald-Regular.ttf", .Medium = "assets/font/Oswald-Medium.ttf"}) {
+		fonts[w] = rl.LoadFontEx(path, 48, nil, 0)
+		rl.GenTextureMipmaps(&fonts[w].texture)
+		rl.SetTextureFilter(fonts[w].texture, .TRILINEAR)
+	}
+}
+
+ui_fonts_unload :: proc() { for f in fonts { if f.texture.id != 0 { rl.UnloadFont(f) } } }
+
+ui_width :: proc(text: cstring, size: f32, w := Font_Weight.Regular) -> f32 {
+	return rl.MeasureTextEx(fonts[w], text, size, size * 0.02).x
+}
+
+Align :: enum { Left, Center, Right }
+
+// ui_label draws text whose line box starts at y. A soft shadow keeps it readable anywhere.
+ui_label :: proc(text: cstring, x, y, size: f32, color: rl.Color, align := Align.Left, w := Font_Weight.Regular, shadow := true) {
+	px := x
+	if align != .Left {
+		tw := ui_width(text, size, w)
+		px -= tw * (0.5 if align == .Center else 1)
+	}
+	at := rl.Vector2{f32(i32(px)), f32(i32(y))}
+	if shadow { rl.DrawTextEx(fonts[w], text, at + {1, 1}, size, size * 0.02, {0, 0, 0, u8(f32(color.a) * 0.6)}) }
+	rl.DrawTextEx(fonts[w], text, at, size, size * 0.02, color)
+}
+
+ui_hover :: proc(ctx: ^UI_Context, r: rl.Rectangle) -> bool { return rl.CheckCollisionPointRec(ctx.mouse, r) }

@@ -38,6 +38,7 @@ lit_state: struct {
 	loc_shadow_map:   c.int,
 	loc_shadow_texel: c.int,
 	loc_emissive:     c.int,
+	loc_studio:       c.int,
 	shadow_pass:      bool,
 }
 
@@ -61,6 +62,7 @@ lighting_init :: proc() -> bool {
 	lit_state.loc_shadow_map   = rl.GetShaderLocation(s, "shadowMap")
 	lit_state.loc_shadow_texel = rl.GetShaderLocation(s, "shadowTexel")
 	lit_state.loc_emissive     = rl.GetShaderLocation(s, "emissive")
+	lit_state.loc_studio       = rl.GetShaderLocation(s, "studio")
 	zero: f32 = 0
 	rl.SetShaderValue(s, lit_state.loc_emissive, &zero, .FLOAT)
 
@@ -199,4 +201,15 @@ lighting_shutdown :: proc() {
 		rl.UnloadShader(lit_state.shader)
 		lit_state.ok = false
 	}
+}
+
+// lighting_studio switches to a fixed key light for pictures of items (UI), independent of
+// where the world's sun and shadows are.
+lighting_studio :: proc(on: bool, toward_camera: rl.Vector3) {
+	if !lit_state.ok { return }
+	sun := rl.Vector3Normalize(rl.Vector3{config.SUN_DIR[0], config.SUN_DIR[1], config.SUN_DIR[2]})
+	if on { sun = rl.Vector3Normalize(rl.Vector3Normalize(toward_camera) + {0, 0.8, 0}) }
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_sun_dir, &sun, .VEC3)
+	flat: f32 = 1 if on else 0
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_studio, &flat, .FLOAT)
 }

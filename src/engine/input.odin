@@ -8,6 +8,7 @@ package engine
 
 import rl "vendor:raylib"
 import "core:c"
+import "core:strings"
 
 Action :: enum {
 	Move_Forward,
@@ -29,6 +30,14 @@ Action :: enum {
 	Impact,        // trigger the hit/impact reaction (default: H, test hook)
 	Reload,        // reload the held firearm (default: R)
 	Release_Mouse, // free/lock the cursor manually (default: `)
+	Slot_1, Slot_2, Slot_3, Slot_4, Slot_5, // draw the weapon in that slot (default: 1-5)
+	Holster,       // put the weapon away / take it back out (default: X)
+	Fire_Mode,     // automatic <-> single (default: B)
+	Peek_Left,     // lean out (default: Q / E)
+	Peek_Right,
+	Zero_Up,       // sight distance (default: Page Up / Page Down)
+	Zero_Down,
+	Spawn_Tool,    // training spawn menu (default: ,)
 	Back,          // close the open UI, or open the menu if none is up (default: Esc)
 }
 
@@ -71,6 +80,18 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Impact]        = {.Key,   c.int(rl.KeyboardKey.H)}
 	b.slots[.Reload]        = {.Key,   c.int(rl.KeyboardKey.R)}
 	b.slots[.Release_Mouse] = {.Key,   c.int(rl.KeyboardKey.GRAVE)}
+	b.slots[.Slot_1]        = {.Key,   c.int(rl.KeyboardKey.ONE)}
+	b.slots[.Slot_2]        = {.Key,   c.int(rl.KeyboardKey.TWO)}
+	b.slots[.Slot_3]        = {.Key,   c.int(rl.KeyboardKey.THREE)}
+	b.slots[.Slot_4]        = {.Key,   c.int(rl.KeyboardKey.FOUR)}
+	b.slots[.Slot_5]        = {.Key,   c.int(rl.KeyboardKey.FIVE)}
+	b.slots[.Holster]       = {.Key,   c.int(rl.KeyboardKey.X)}
+	b.slots[.Fire_Mode]     = {.Key,   c.int(rl.KeyboardKey.B)}
+	b.slots[.Peek_Left]     = {.Key,   c.int(rl.KeyboardKey.Q)}
+	b.slots[.Peek_Right]    = {.Key,   c.int(rl.KeyboardKey.E)}
+	b.slots[.Zero_Up]       = {.Key,   c.int(rl.KeyboardKey.PAGE_UP)}
+	b.slots[.Zero_Down]     = {.Key,   c.int(rl.KeyboardKey.PAGE_DOWN)}
+	b.slots[.Spawn_Tool]    = {.Key,   c.int(rl.KeyboardKey.COMMA)}
 	b.slots[.Back]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
 }
@@ -101,9 +122,19 @@ action_label :: proc(action: Action) -> string {
 		}
 		return "MOUSE"
 	}
+	#partial switch rl.KeyboardKey(b.code) { // keys without a printable name
+	case .LEFT_SHIFT, .RIGHT_SHIFT:     return "Shift"
+	case .LEFT_CONTROL, .RIGHT_CONTROL: return "Ctrl"
+	case .LEFT_ALT, .RIGHT_ALT:         return "Alt"
+	case .SPACE:     return "Space"
+	case .TAB:       return "Tab"
+	case .ESCAPE:    return "Esc"
+	case .PAGE_UP:   return "PgUp"
+	case .PAGE_DOWN: return "PgDn"
+	}
 	name := rl.GetKeyName(rl.KeyboardKey(b.code))
 	if name != nil {
-		return string(name)
+		return strings.to_upper(string(name), context.temp_allocator)
 	}
 	return "?"
 }
@@ -154,6 +185,13 @@ Input :: struct {
 	mouse_delta:       rl.Vector2,
 	back_pressed:      bool,
 	release_mouse:     bool,
+	slot:              int, // 1-5 pressed this frame, 0 = none
+	wheel:             f32,
+	holster_pressed:   bool,
+	fire_mode_pressed: bool,
+	peek:              f32, // -1 left, +1 right
+	zero:              int, // -1, 0, +1
+	spawn_pressed:     bool,
 }
 
 // input_sample reads the current keyboard/mouse state into an action snapshot. Mouse
@@ -193,7 +231,17 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.back_pressed = action_pressed(.Back)
 	inp.release_mouse = action_pressed(.Release_Mouse)
 
+	for a, i in ([5]Action{.Slot_1, .Slot_2, .Slot_3, .Slot_4, .Slot_5}) { if action_pressed(a) { inp.slot = i + 1 } }
+	inp.holster_pressed = action_pressed(.Holster)
+	inp.fire_mode_pressed = action_pressed(.Fire_Mode)
+	if action_down(.Peek_Left) { inp.peek -= 1 }
+	if action_down(.Peek_Right) { inp.peek += 1 }
+	if action_pressed(.Zero_Up) { inp.zero += 1 }
+	if action_pressed(.Zero_Down) { inp.zero -= 1 }
+	inp.spawn_pressed = action_pressed(.Spawn_Tool)
+
 	if captured {
+		inp.wheel = rl.GetMouseWheelMove()
 		inp.mouse_delta = rl.GetMouseDelta()
 	}
 	return inp

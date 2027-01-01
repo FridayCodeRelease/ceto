@@ -16,6 +16,7 @@
 package fx
 
 import rl "vendor:raylib"
+import rlgl "vendor:raylib/rlgl"
 import "core:fmt"
 import "core:strings"
 
@@ -30,6 +31,7 @@ fx_register :: proc(reg: ^core.Registry) {
 	core.registry_register(reg, FX_MUZZLE_FLASH, fx_muzzle_spawn)
 	core.registry_register(reg, FX_TRACER, fx_tracer_spawn)
 	core.registry_register(reg, FX_DECAL, fx_decal_spawn)
+	core.registry_register(reg, FX_CASING, fx_casing_spawn)
 }
 
 // ---- fx.sound ----------------------------------------------------------------------
@@ -111,6 +113,7 @@ fx_sound_impact :: proc(o: ^core.Object, h: core.Shot_Hit) {
 @(private)
 fx_sound_destroy :: proc(o: ^core.Object) {
 	free(o.payload)
+	free(o)
 }
 
 // ---- fx.muzzle_flash ---------------------------------------------------------------
@@ -148,6 +151,7 @@ fx_muzzle_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Ob
 @(private)
 fx_muzzle_fire :: proc(o: ^core.Object, actor: ^core.Object) {
 	f := (^Muzzle_Fx)(o.payload)
+	if core.object_tag(o.parent, "suppressed") || core.object_tag(o.parent, "noflash") { return }
 	f.age = 0
 	f.duration = max(0.01, core.object_param_f32(o, "duration", 0.06))
 	f.active = true
@@ -181,20 +185,26 @@ fx_muzzle_draw :: proc(o: ^core.Object) {
 	alpha := clamp(1 - k, 0, 1) * 0.95
 	tint := rl.Color{255, 250, 235, u8(255 * alpha)}
 	pos := core.object_world_transform(o).position
-	roll := engine.rng_range(&f.rng, -25, 25) * engine.DEG2RAD
+	roll := engine.rng_range(&f.rng, -25, 25) // degrees
+	if rl.Vector3Distance(pos, engine.camera_active().position) < 1.25 { size *= 0.5; tint.a = tint.a / 2 } // in your own sights: do not blind the shooter
 	sz := rl.Vector2{size, size}
 	src := rl.Rectangle{0, 0, f32(tex.width), f32(tex.height)}
 
 	cam := engine.camera_active()
+	// light has no depth: writing it would cut off the tracer leaving the barrel
+	rlgl.DrawRenderBatchActive()
+	rlgl.DisableDepthMask()
 	rl.BeginBlendMode(.ADDITIVE)
 	rl.DrawBillboardPro(cam, tex, src, pos, {0, 1, 0}, sz,
 		{sz.x * 0.5, sz.y * 0.5}, roll, tint)
-	rl.BeginBlendMode(.ALPHA)
+	rl.EndBlendMode()
+	rlgl.EnableDepthMask()
 }
 
 @(private)
 fx_muzzle_destroy :: proc(o: ^core.Object) {
 	free(o.payload)
+	free(o)
 }
 
 // ---- shared flash texture cache ----------------------------------------------------

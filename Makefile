@@ -5,7 +5,7 @@ SRC           := src
 RAYLIB_SHARED ?= true
 BLENDER       ?= blender
 
-.PHONY: all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
+.PHONY: items guntest nettest all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
 
 all: build
 
@@ -26,6 +26,18 @@ animbed:
 
 animtest: animbed
 	./ceto-animbed
+
+# Recoil and rate of fire of every gun, then the inventory rules.
+guntest: animbed
+	./ceto-animbed --guns
+
+# Two complete clients against a server that is already running (./ceto-server testbed).
+nettest: animbed
+	./ceto-animbed --net 127.0.0.1:27015
+
+# Rebuild attachments, gear and ammo, and write the gun balance table into the gun sidecars.
+items:
+	python3 tools/build_items.py
 
 animwatch: animbed
 	./ceto-animbed --watch

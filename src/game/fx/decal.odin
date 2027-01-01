@@ -58,11 +58,12 @@ fx_decal_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Obj
 @(private)
 fx_decal_destroy :: proc(o: ^core.Object) {
 	free(o.payload)
+	free(o)
 }
 
 @(private)
 fx_decal_impact :: proc(o: ^core.Object, h: core.Shot_Hit) {
-	if !h.hit {
+	if !h.hit || h.body != nil { // people do not keep bullet holes
 		return
 	}
 	f := (^Decal_Fx)(o.payload)
@@ -165,8 +166,9 @@ fx_decal_draw :: proc(o: ^core.Object) {
 		axis, ang := decal_orient(e.normal, e.spin)
 		rl.DrawModelEx(decal_model, e.pos, axis, ang, {e.size, e.size, e.size}, rl.WHITE)
 	}
+	rlgl.DrawRenderBatchActive()
+	rl.EndBlendMode()
 	rlgl.EnableDepthMask()
-	rl.BeginBlendMode(.ALPHA)
 }
 
 // decal_shutdown releases the shared decal model/texture (program exit).

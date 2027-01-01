@@ -113,10 +113,18 @@ prefab_load_from_disk :: proc(name: string) -> ^Prefab {
 	if len(p.mesh_file) > 0 {
 		model_path := fmt.ctprintf("%s/%s", p.dir, p.mesh_file)
 		p.model = rl.LoadModel(model_path)
+		// without mipmaps detailed metal sparkles as soon as it is a few metres away
+		for m in 0 ..< int(p.model.materialCount) {
+			tex := &p.model.materials[m].maps[rl.MaterialMapIndex.ALBEDO].texture
+			if tex.id == 0 || tex.width <= 4 || tex.mipmaps > 1 { continue }
+			rl.GenTextureMipmaps(tex)
+			rl.SetTextureFilter(tex^, .TRILINEAR)
+		}
 		p.loaded = p.model.meshCount > 0
 		if !p.loaded {
 			fmt.eprintfln("core: failed to load prefab mesh '%s'", model_path)
 		} else {
+			p.bounds = rl.GetModelBoundingBox(p.model)
 			engine.lighting_apply(&p.model)
 		}
 	}

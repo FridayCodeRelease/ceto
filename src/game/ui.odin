@@ -3,6 +3,7 @@
 package game
 
 import engine "../engine"
+import core "../core"
 import player "player"
 
 UI_State :: struct {
@@ -11,9 +12,10 @@ UI_State :: struct {
 	map_screen: Map_Screen_Panel,
 	inventory:  Inventory_Panel,
 	menu:       Menu_Panel,
+	spawn:      Spawn_Panel,
 }
 
-ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path: cstring, world_size: f32) {
+ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, w: ^core.World, ct: ^Controls, map_path: cstring, world_size: f32) {
 	map_view_load(&s.map_view, map_path, world_size)
 
 	s.minimap.view = &s.map_view
@@ -35,6 +37,9 @@ ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path:
 		data    = &s.map_screen,
 	}
 	s.inventory.player = p
+	s.inventory.world = w
+	s.spawn.player, s.spawn.world, s.spawn.controls = p, w, ct
+	s.spawn.panel = engine.UI_Panel{name = "spawn", modal = true, vtable = &spawn_vtable, data = &s.spawn}
 	s.inventory.panel = engine.UI_Panel{
 		name    = "inventory",
 		visible = false,
@@ -59,6 +64,7 @@ ui_state_init :: proc(s: ^UI_State, ui: ^engine.UI, p: ^player.Player, map_path:
 	engine.ui_add(ui, &s.minimap.panel)
 	engine.ui_add(ui, &s.map_screen.panel)
 	engine.ui_add(ui, &s.inventory.panel)
+	engine.ui_add(ui, &s.spawn.panel)
 	engine.ui_add(ui, &s.menu.panel)
 }
 
@@ -67,6 +73,7 @@ ui_state_toggle_map :: proc(s: ^UI_State) {
 	if s.map_screen.panel.visible {
 		s.inventory.panel.visible = false
 		s.menu.panel.visible = false
+		s.spawn.panel.visible = false
 	}
 }
 
@@ -74,6 +81,16 @@ ui_state_toggle_inventory :: proc(s: ^UI_State) {
 	s.inventory.panel.visible = !s.inventory.panel.visible
 	if s.inventory.panel.visible {
 		s.map_screen.panel.visible = false
+		s.menu.panel.visible = false
+		s.spawn.panel.visible = false
+	}
+}
+
+ui_state_toggle_spawn :: proc(s: ^UI_State) {
+	s.spawn.panel.visible = !s.spawn.panel.visible
+	if s.spawn.panel.visible {
+		s.map_screen.panel.visible = false
+		s.inventory.panel.visible = false
 		s.menu.panel.visible = false
 	}
 }
@@ -94,6 +111,10 @@ ui_state_back :: proc(s: ^UI_State) {
 	}
 	if s.inventory.panel.visible {
 		s.inventory.panel.visible = false
+		return
+	}
+	if s.spawn.panel.visible {
+		s.spawn.panel.visible = false
 		return
 	}
 	menu_open(&s.menu)

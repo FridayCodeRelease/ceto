@@ -9,7 +9,12 @@
     "interact_range": "3.2",
     "hand": "right",
     "hold_scale": "1.0",
-    "prompt_height": "2.6"
+    "prompt_height": "2.6",
+    "kind": "weapon",
+    "category": "ETC",
+    "weapon_class": "flag",
+    "attach": "",
+    "size": "0"
   },
   "sockets": [
     {

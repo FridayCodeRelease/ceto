@@ -62,20 +62,40 @@ WEAPON_LOWER_RATE      :: f32(8.0)
 WEAPON_RAISE_HOLD      :: f32(0.9)  // stays up this long after a hip shot
 WEAPON_FIRE_INTERVAL   :: f32(0.10)
 WEAPON_RELOAD_TIME     :: f32(1.9)
-WEAPON_RECOIL_KICK     :: f32(3.2)
-WEAPON_CAM_KICK        :: f32(0.007) // radians of view climb per shot
-WEAPON_SIGHT           :: [3]f32{0, 0.283, -0.16} // eye point in weapon space
+WEAPON_RECOIL_KICK     :: f32(3.0)
+WEAPON_KICK_BACK       :: f32(0.55) // metres the gun jumps back per unit of kick
+WEAPON_KICK_RISE       :: f32(0.35) // radians the muzzle rises per unit of kick
+WEAPON_SWAP_TIME       :: f32(0.50)
+
+// ---- shooting (each gun's numbers: tools/build_items.py) --------------------
+RECOIL_SNAP       :: f32(30.0) // 1/s: how fast a kick reaches the view
+RECOIL_SETTLE     :: f32(7.0)  // 1/s: how fast the small settling part comes back
+RECOIL_FIRST      :: f32(0.60) // strength of the first shot of a spray ...
+RECOIL_RESET      :: f32(0.25) // ... which counts as a new spray after this pause (s)
+RECOIL_CROUCH     :: f32(0.82)
+RECOIL_PRONE      :: f32(0.55)
+SPREAD_SIGHTS     :: f32(0.125) // share of the shoulder-aim spread left when using the sights
+SPREAD_MOVE       :: f32(0.35)  // extra spread per m/s, as a share
+SPREAD_AIR        :: f32(2.5)
+SWAY_MOVE         :: f32(0.5)
+BREATH_TIME       :: f32(5.0)   // seconds of held breath
+BREATH_SWAY       :: f32(0.12)
+BREATH_ZOOM       :: f32(1.18)
+BULLET_GRAVITY    :: f32(9.81)
+ZERO_STEP         :: f32(100)
+ZERO_MAX          :: f32(1000)
+LEAN_OFFSET       :: f32(0.34) // camera shift when peeking (m)
 CLAVICLE_GIVE          :: f32(0.06) // how far a shoulder may slide toward the grip (m)
 
 // ---- third-person camera ---------------------------------------------------
 // PUBG's third-person view is a fixed 80 degrees horizontal; these are vertical at 16:9.
 CAM_FOV           :: f32(50.5)
 CAM_AIM_FOV       :: f32(38.0)
-CAM_SIGHTS_FOV    :: f32(32.0)
+CAM_SIGHTS_FOV    :: f32(40.0)
 CAM_DISTANCE      :: f32(2.9)
-CAM_AIM_DISTANCE  :: f32(1.35)
+CAM_AIM_DISTANCE  :: f32(1.20)
 CAM_SIDE          :: f32(0.48) // over the right shoulder
-CAM_AIM_SIDE      :: f32(0.50)
+CAM_AIM_SIDE      :: f32(0.44)
 CAM_HEIGHT        :: f32(1.58) // look-at height above the player's feet
 CAM_CROUCH_HEIGHT :: f32(1.12)
 CAM_PRONE_HEIGHT  :: f32(0.55)

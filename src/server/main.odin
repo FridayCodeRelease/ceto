@@ -33,6 +33,8 @@ Client :: struct {
 	input:        sim.Move_Input, // latest intent
 	jump_t:       f32,            // a jump request stays valid this long (s)
 	pitch:        f32,
+	active_slot:  u8,
+	lean:         i8,
 	action:       u8,
 	action_seq:   u8,
 	last_seen:    time.Tick,
@@ -45,8 +47,10 @@ Server :: struct {
 	spawn:        sim.Vec3,
 	clients:      [proto.MAX_PLAYERS]Client,
 	tick:         u32,
-	entities:     [proto.MAX_ENTITIES]sim.Entity_Net,
+	entities:     [sim.STATE_ENTITIES_MAX]sim.Entity_Net,
 	entity_count: int,
+	fresh:        [sim.STATE_ENTITIES_MAX]u8, // sends left at top priority after a change
+	cursor:       int, // round-robin position for everything else
 }
 
 // ---- level loading (world manifest -> terrain prefab -> CETH heightmap) -----
@@ -138,13 +142,13 @@ load_world :: proc(s: ^Server, level: string) -> bool {
 
 	// replicated world entities = manifest instances whose prefab declares `replicated`
 	for inst in wf.instances {
-		if s.entity_count >= proto.MAX_ENTITIES {
+		if s.entity_count >= sim.STATE_ENTITIES_MAX {
 			break
 		}
 		if !prefab_is_replicated(inst.prefab) {
 			continue
 		}
-		e := sim.Entity_Net{id = sim.net_id_hash(inst.id), present = true, yaw = quat_yaw(inst.rotation)}
+		e := sim.Entity_Net{id = sim.net_id_hash(inst.id), kind = sim.hash_u32(inst.prefab), present = true, yaw = quat_yaw(inst.rotation)}
 		e.pos = inst.position
 		s.entities[s.entity_count] = e
 		s.entity_count += 1
@@ -278,6 +282,8 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 			armed  = im.armed,
 		}
 		c.pitch = im.pitch
+		c.active_slot = im.active
+		c.lean = im.lean
 		c.action = im.action
 		c.action_seq = im.action_seq
 		if im.jump {
@@ -288,25 +294,88 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 		if !eok {
 			return
 		}
-		server_apply_entity(s, &e)
+		c := find_client(s, from)
+		if c == nil { return }
+		server_apply_entity(s, &e, c.id)
 	case:
 	}
 }
 
-// server_apply_entity accepts a client's entity state as the new global truth (last write
-// wins; no validation/anti-cheat by design). Unknown ids are added if there is room.
+// server_apply_entity takes a client's change as the new truth unless someone else got there
+// first (sim.entity_update_allowed). Either way the item goes out again at once, so the
+// loser of a race sees it in the winner's hands. Unknown ids are items a client spawned.
 @(private)
-server_apply_entity :: proc(s: ^Server, e: ^sim.Entity_Net) {
+server_apply_entity :: proc(s: ^Server, e: ^sim.Entity_Net, sender: u8) {
 	for i in 0 ..< s.entity_count {
-		if s.entities[i].id == e.id {
-			s.entities[i] = e^
-			return
+		cur := &s.entities[i]
+		if cur.id != e.id { continue }
+		s.fresh[i] = 6
+		if sim.entity_update_allowed(cur, e, sender) {
+			rev := cur.rev + 1
+			cur^ = e^
+			cur.rev = rev
 		}
+		return
 	}
-	if s.entity_count < proto.MAX_ENTITIES {
-		s.entities[s.entity_count] = e^
+	if !e.present { return }
+	at := -1
+	for i in 0 ..< s.entity_count {
+		if !s.entities[i].present && s.fresh[i] == 0 { at = i; break } // reuse a used-up item's place
+	}
+	if at < 0 && s.entity_count < sim.STATE_ENTITIES_MAX {
+		at = s.entity_count
 		s.entity_count += 1
 	}
+	if at < 0 { return }
+	s.entities[at] = e^
+	s.entities[at].rev = 1
+	s.fresh[at] = 6
+}
+
+// Whatever a leaving player carried stays behind where they stood.
+@(private)
+drop_everything :: proc(s: ^Server, c: ^Client) {
+	n := 0
+	for i in 0 ..< s.entity_count {
+		e := &s.entities[i]
+		if e.holder != c.id || e.parent != 0 || !e.present { continue }
+		a := f32(n) * 2.4
+		r := 0.4 + 0.08 * f32(n)
+		e.pos = {c.move.pos.x + r * sim.cos_f(a), c.move.pos.y, c.move.pos.z + r * sim.sin_f(a)}
+		e.yaw = a
+		e.holder = 0
+		e.slot = 0
+		e.rev += 1
+		s.fresh[i] = 6
+		n += 1
+	}
+}
+
+// Changed items first, then a rotating window over the rest: with 512 items every one is
+// still refreshed a few times a second, and nothing depends on a single packet arriving.
+@(private)
+fill_entities :: proc(s: ^Server, snap: ^proto.Snapshot_Msg) {
+	n := 0
+	for i in 0 ..< s.entity_count {
+		if n >= proto.MAX_ENTITIES / 2 { break }
+		if s.fresh[i] > 0 {
+			s.fresh[i] -= 1
+			snap.entities[n] = s.entities[i]
+			n += 1
+		}
+	}
+	// stay inside what certainly fits next to the players
+	room := (proto.MAX_PACKET - 12 - snap.count * (proto.PLAYER_MIN_BYTES + proto.PLAYER_MANTLE_BYTES)) / proto.ENTITY_MAX_BYTES
+	room = min(room, proto.MAX_ENTITIES)
+	for _ in 0 ..< s.entity_count {
+		if n >= room { break }
+		i := s.cursor % s.entity_count
+		s.cursor = (s.cursor + 1) % s.entity_count
+		if s.fresh[i] > 0 { continue }
+		snap.entities[n] = s.entities[i]
+		n += 1
+	}
+	snap.entity_count = n
 }
 
 step_tick :: proc(s: ^Server) {
@@ -318,6 +387,7 @@ step_tick :: proc(s: ^Server) {
 		}
 		if time.duration_seconds(time.tick_since(c.last_seen)) > CLIENT_TIMEOUT {
 			fmt.printfln("server: player %d timed out", c.id)
+			drop_everything(s, c)
 			c.active = false
 			continue
 		}
@@ -360,6 +430,8 @@ step_tick :: proc(s: ^Server) {
 			stance   = c.move.stance,
 			aiming   = c.input.aiming,
 			pitch    = c.pitch,
+			active   = c.active_slot,
+			lean     = c.lean,
 			action   = c.action,
 			action_seq = c.action_seq,
 			mantle   = c.move.mantle,
@@ -367,13 +439,10 @@ step_tick :: proc(s: ^Server) {
 		n += 1
 	}
 	snap.count = n
-	snap.entity_count = s.entity_count
-	for i in 0 ..< s.entity_count {
-		snap.entities[i] = s.entities[i]
-	}
 	if n == 0 {
 		return
 	}
+	fill_entities(s, &snap)
 	buf: [proto.MAX_PACKET]u8
 	blen := proto.encode_snapshot(buf[:], snap)
 	for i in 0 ..< proto.MAX_PLAYERS {

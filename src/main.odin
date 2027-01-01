@@ -10,6 +10,7 @@ import rlgl "vendor:raylib/rlgl"
 import "core:fmt"
 import "core:os"
 import "core:strconv"
+import "core:strings"
 import "core:c"
 
 import "config"
@@ -19,6 +20,7 @@ import "game"
 import "game/fx"
 import "game/player"
 import "game/objects"
+import "game/inventory"
 import "world/island"
 import sim "sim"
 
@@ -39,6 +41,12 @@ main :: proc() {
 		fmt.eprintln("ceto: failed to load lighting shader")
 	}
 	defer engine.lighting_shutdown()
+
+	engine.ui_fonts_load()
+	defer engine.ui_fonts_unload()
+	defer game.thumbs_unload()
+	defer game.reticle_unload()
+	game.catalog_load()
 
 	// ---- object registry: classname -> spawner -----------------------------
 	reg: core.Registry
@@ -82,6 +90,14 @@ main :: proc() {
 		}
 	}
 
+	world := core.World{reg = &reg, lib = &lib, ents = &ents, terrain = terrain}
+	core.hit_scene.terrain = terrain
+	core.hit_scene.ents = &ents
+	inventory.world = &world
+	inventory.settle_world(&ents)
+	test_level := level == "testbed" // the spawn tool and free ammunition are for practice only
+	inventory.rules.infinite_ammo = test_level
+
 	// ---- find the spawn marker placed in the world (classname spawn.player) ----
 	spawn_x: f32
 	spawn_z: f32
@@ -108,30 +124,32 @@ main :: proc() {
 	p.is_local = true
 
 	// dev hooks for headless weapon / ADS screenshots:
-	//   CETO_EQUIP=item.ak47  equip that prefab in the right hand
-	//   CETO_SIGHTS=1         start looking down the sights
+	//   CETO_EQUIP=item.ak47,item.sight_dot  give these, in order (guns first, then what fits)
+	//   CETO_SIGHTS=1                        start looking down the sights
 	if eq := os.get_env_alloc("CETO_EQUIP", context.allocator); len(eq) > 0 {
-		if pf := core.prefab_library_get(&lib, string(eq)); pf != nil {
-			if o := core.spawn_prefab(&reg, &lib, &ents, pf, core.transform_identity()); o != nil {
-				player.player_take(&p, o, .Right, core.object_net_hold(o))
-				o.remove_me = true
-				core.entities_sweep(&ents)
-			}
+		rest := string(eq)
+		for name in strings.split_iterator(&rest, ",") {
+			if o := core.world_spawn(&world, name, core.transform_identity()); o != nil { inventory.take(&p, o) }
 		}
+		p.active, p.select_t = p.select, 0
+		player.player_gear_set(&p, .None, nil) // refresh the hands at once
 	}
+	controls: game.Controls
+	game.controls_init(&controls)
 	if len(os.get_env_alloc("CETO_SIGHTS", context.allocator)) > 0 {
-		p.sights = true
+		controls.want_sights = true
 	}
 
 	cam: engine.ThirdPersonCamera
 	// camera sits behind the player: looking along the player's facing (yaw + PI)
 	engine.camera_init(&cam, p.position, p.yaw + engine.PI)
+	if yv := os.get_env_alloc("CETO_YAW", context.allocator); len(yv) > 0 {
+		if v, ok := strconv.parse_f64(string(yv)); ok { cam.yaw += f32(v) }
+	}
 	// dev hook: CETO_PITCH=<rad> starts the camera looking up/down (screenshot aim tests)
 	if pv := os.get_env_alloc("CETO_PITCH", context.allocator); len(pv) > 0 {
 		if v, ok := strconv.parse_f64(string(pv)); ok { cam.pitch = f32(v) }
 	}
-	controls: game.Controls
-
 	clk: engine.Fixed_Clock
 	engine.clock_init(&clk, config.FIXED_DT, config.MAX_STEPS)
 
@@ -147,7 +165,7 @@ main :: proc() {
 	if terrain_prefab != nil {
 		map_path = fmt.ctprintf("%s/%s", terrain_prefab.dir, core.prefab_param(terrain_prefab, "map", "map.png"))
 	}
-	game.ui_state_init(&ui_state, &ui, &p, map_path, terrain_world_size)
+	game.ui_state_init(&ui_state, &ui, &p, &world, &controls, map_path, terrain_world_size)
 	defer game.ui_state_destroy(&ui_state)
 
 	// dev hook: CETO_UI=map|inventory opens a panel for headless screenshots
@@ -155,6 +173,7 @@ main :: proc() {
 		switch string(ui_req) {
 		case "map":       game.ui_state_toggle_map(&ui_state)
 		case "inventory": game.ui_state_toggle_inventory(&ui_state)
+		case "spawn":     game.ui_state_toggle_spawn(&ui_state)
 		case "menu":      ui_state.menu.panel.visible = true
 		}
 	}
@@ -167,7 +186,7 @@ main :: proc() {
 	nc: game.Net_Client
 	game.net_client_init(&nc)
 	defer game.net_client_destroy(&nc)
-	game.net_client_scan_world(&nc, &ents)
+	game.net_client_track(&nc, &ents, level = true)
 	// dev hook: CETO_SERVER=ip:port auto-connects on startup
 	if srv := os.get_env_alloc("CETO_SERVER", context.allocator); len(srv) > 0 {
 		game.net_client_connect(&nc, string(srv))
@@ -176,8 +195,13 @@ main :: proc() {
 	// CETO_AUTORUN drives synthetic forward/run input for headless testing.
 	shot_path := os.get_env_alloc("CETO_SHOT", context.allocator)
 	have_shot := len(shot_path) > 0
-	shot_cs := fmt.ctprintf("%s", shot_path)
+	shot_cs := fmt.caprintf("%s", shot_path)
 	auto_run := len(os.get_env_alloc("CETO_AUTORUN", context.allocator)) > 0
+	// CETO_STEP pretends every frame took 1/60 s, CETO_FRAME=<n> picks the frame for CETO_SHOT
+	step_dev := len(os.get_env_alloc("CETO_STEP", context.allocator)) > 0
+	shot_frame := 90
+	if fv := os.get_env_alloc("CETO_FRAME", context.allocator); len(fv) > 0 { shot_frame, _ = strconv.parse_int(fv) }
+	aim_dev := len(os.get_env_alloc("CETO_AIM", context.allocator)) > 0
 	auto_pick := len(os.get_env_alloc("CETO_AUTOPICK", context.allocator)) > 0
 	grip_debug := len(os.get_env_alloc("CETO_GRIP_DEBUG", context.allocator)) > 0
 	// CETO_FIRE=<frame> fires the held weapon on that frame (headless flash/sound test)
@@ -224,6 +248,7 @@ main :: proc() {
 			if frame == hold_fire { inp.primary_pressed = true }
 		}
 		if ui_state.menu.quit_requested { break }
+		if aim_dev { inp.secondary_down = true; inp.secondary_pressed = frame == 1 } // CETO_AIM: shoulder the gun
 		if inp.release_mouse {
 			captured = !captured
 		}
@@ -236,6 +261,7 @@ main :: proc() {
 		if inp.inventory_pressed {
 			game.ui_state_toggle_inventory(&ui_state)
 		}
+		if inp.spawn_pressed && test_level { game.ui_state_toggle_spawn(&ui_state) }
 		if ui_state.menu.connect_requested {
 			ui_state.menu.connect_requested = false
 			addr := string(ui_state.menu.addr_buf[:ui_state.menu.addr_len])
@@ -254,11 +280,12 @@ main :: proc() {
 		// capturing the cursor warps it, which reads as one huge mouse move
 		captured_frames += 1
 		if captured_frames <= 3 { inp.mouse_delta = {} }
-		frame_dt := rl.GetFrameTime()
+		frame_dt := f32(1.0 / 60) if step_dev else rl.GetFrameTime()
 		if !effective_captured {
 			inp = {} // a menu is open: the character stands still
 			if auto_run { inp.move = {0, 1} }
 		}
+		game.controls_fit(&p)
 		game.controls_update(&controls, &p, &cam, inp, frame_dt)
 
 		steps, alpha := engine.clock_advance(&clk, frame_dt)
@@ -269,14 +296,12 @@ main :: proc() {
 		}
 		core.entities_update(&ents, frame_dt)
 		game.interaction_update(&interact, &p, &ents, inp)
-		if inp.drop_pressed {
-			drop_held_item(&p, &ents, terrain)
-		}
+		if inp.drop_pressed { inventory.drop(&p, p.right_hand) }
 		// ---- multiplayer: push local mutations first, then apply authority ----
 		if nc.state == .Connected {
-			game.net_client_sync_entities(&nc, &ents, &p)
+			game.net_client_sync_entities(&nc, &world, &p)
 		}
-		game.net_client_poll(&nc, frame_dt, &ents, &p)
+		game.net_client_poll(&nc, frame_dt, &world, &p)
 		if nc.state == .Connected {
 			game.net_client_send_input(&nc, &p)
 			game.net_client_reconcile_local(&nc, &p)
@@ -284,16 +309,17 @@ main :: proc() {
 		game.net_client_update_remotes(&nc, frame_dt)
 		player.player_interpolate(&p, alpha)
 		player.player_evaluate_pose(&p, frame_dt)
-		game.controls_camera(&p, &cam, frame_dt)
+		game.controls_camera(&controls, &p, &cam, frame_dt)
 		for r in nc.remotes { player.player_evaluate_pose(r.p, frame_dt) }
+		shooters := make([dynamic]^player.Player, context.temp_allocator)
+		append(&shooters, &p)
+		for r in nc.remotes { append(&shooters, r.p) }
+		game.controls_bodies(shooters[:])
 		core.entities_sweep(&ents)
 		engine.lighting_update(cam.cam.position)
 		engine.audio_set_listener(cam.cam.position)
 		engine.ui_begin(&ui, frame_dt)
 		engine.ui_update(&ui)
-
-		// full ADS through an optic hides the world player+weapon (the overlay is the reticle)
-		optic_ads := game.reticle_is_optic(&p) && cam.sights > 0.9
 
 		// ---- shadow-map pass: render casters from the sun's view ----
 		engine.lighting_shadow_begin(p.render_pos)
@@ -303,7 +329,7 @@ main :: proc() {
 		engine.lighting_apply_shadow(&p.model)
 		for r in nc.remotes { engine.lighting_apply_shadow(&r.p.model) }
 		core.entities_draw(&ents)
-		if !optic_ads { player.player_draw(&p) }
+		player.player_draw(&p)
 		for r in nc.remotes { player.player_draw(r.p) }
 		engine.lighting_shadow_end()
 		for _, pf in lib.prefabs {
@@ -313,27 +339,30 @@ main :: proc() {
 		for r in nc.remotes { engine.lighting_apply(&r.p.model) }
 		engine.lighting_commit_shadow()
 
-		rl.BeginDrawing()
-		rl.ClearBackground(config.C_SKY_HORIZON)
-		draw_sky(&cam)
-		rl.BeginMode3D(cam.cam)
-		core.entities_draw(&ents)
-		if !optic_ads { player.player_draw(&p) }
-		for r in nc.remotes { player.player_draw(r.p) }
-		if grip_debug { player.player_draw_grip_debug(&p) }
-		rl.EndMode3D()
-		if !engine.ui_any_modal(&ui) {
-			draw_interact_prompt(&cam, &interact)
-			draw_crosshair(&cam, &p)
-			game.draw_sight_reticle(&p, &cam)
+		// ---- a magnified scope sees the world through its own camera ----
+		lens := game.lens_of(&p, &cam)
+		if lens.ok && lens.zoom > 1 {
+			rl.BeginTextureMode(game.scope_target())
+			draw_world(game.scope_camera(lens, &controls, &cam), &ents, &p, &nc, game.SCOPE_PX, game.SCOPE_PX, through_scope = true)
+			rl.EndTextureMode()
 		}
-		draw_hud(&p)
+
+		rl.BeginDrawing()
+		draw_world(cam.cam, &ents, &p, &nc, rl.GetScreenWidth(), rl.GetScreenHeight(), through_scope = false)
+		if grip_debug { rl.BeginMode3D(cam.cam); player.player_draw_grip_debug(&p); rl.EndMode3D() }
+		if !engine.ui_any_modal(&ui) {
+			game.draw_sight_reticle(lens, &cam)
+			draw_interact_prompt(&cam, &interact)
+			game.hud_draw(&controls, &p, &cam)
+		}
+		draw_debug(&p, test_level)
 		draw_net_status(&nc)
 		engine.ui_draw(&ui)
 		rl.EndDrawing()
 
+		free_all(context.temp_allocator)
 		frame += 1
-		if have_shot && frame >= 90 {
+		if have_shot && frame >= shot_frame {
 			rl.TakeScreenshot(shot_cs)
 			break
 		}
@@ -346,18 +375,23 @@ main :: proc() {
 	}
 }
 
+// One view of the world. Through a scope your own gun and arms are not in the picture.
 @(private)
-drop_held_item :: proc(p: ^player.Player, ents: ^core.Entities, terrain: core.Terrain_Query) {
-	item := player.player_drop(p, .Right)
-	if item == nil { item = player.player_drop(p, .Left) }
-	if item == nil { return }
-	fwd := rl.Vector3{engine.sin_f(p.yaw), 0, engine.cos_f(p.yaw)}
-	px := p.position.x + fwd.x * 1.3
-	pz := p.position.z + fwd.z * 1.3
-	gh := core.terrain_height_at(terrain, px, pz)
-	item.parent = nil
-	item.transform = core.Transform{position = {px, gh, pz}, rotation = core.quat_from_yaw(p.yaw), scale = 1}
-	core.entities_add(ents, item)
+draw_world :: proc(view: rl.Camera3D, ents: ^core.Entities, p: ^player.Player, nc: ^game.Net_Client, w, h: c.int, through_scope: bool) {
+	rl.ClearBackground(config.C_SKY_HORIZON)
+	draw_sky(view, w, h)
+	rl.BeginMode3D(view)
+	for o in ents.items {
+		if through_scope && o.parent != nil {
+			root := o
+			for root.parent != nil { root = root.parent }
+			if root == &p.anchor && o.classname != fx.FX_TRACER { continue }
+		}
+		core.object_draw(o)
+	}
+	if !through_scope { player.player_draw(p) }
+	for r in nc.remotes { player.player_draw(r.p) }
+	rl.EndMode3D()
 }
 
 @(private)
@@ -368,13 +402,11 @@ draw_interact_prompt :: proc(cam: ^engine.ThirdPersonCamera, st: ^game.Interact_
 	wt := core.object_world_transform(st.target)
 	world := wt.position + rl.Vector3{0, st.offset, 0}
 	sp := rl.GetWorldToScreen(world, cam.cam)
-	if sp.x < 0 || sp.x > f32(config.WINDOW_W) || sp.y < 0 || sp.y > f32(config.WINDOW_H) {
+	if sp.x < 0 || sp.x > f32(rl.GetScreenWidth()) || sp.y < 0 || sp.y > f32(rl.GetScreenHeight()) {
 		return
 	}
-	text := fmt.ctprintf("PRESS %s TO %s", engine.action_label(.Interact), st.verb)
-	w := rl.MeasureText(text, 22)
-	rl.DrawText(text, c.int(sp.x) - w / 2 + 2, c.int(sp.y) + 2, 22, config.C_UI_SHADOW)
-	rl.DrawText(text, c.int(sp.x) - w / 2, c.int(sp.y), 22, config.C_UI_TEXT)
+	text := fmt.ctprintf("[%s]  %s  %s", engine.action_label(.Interact), st.verb, st.name)
+	engine.ui_label(text, sp.x, sp.y, 19 * f32(rl.GetScreenHeight()) / 720, config.C_UI_TEXT, .Center)
 }
 
 @(private)
@@ -386,49 +418,32 @@ draw_net_status :: proc(nc: ^game.Net_Client) {
 	case .Disconnected:
 	}
 	if text != nil {
-		rl.DrawText(text, 10, 62, 18, config.C_UI_TEXT)
-	}
-}
-
-// Four ticks that open up with movement and recoil; hidden while looking down the sights.
-@(private)
-draw_crosshair :: proc(cam: ^engine.ThirdPersonCamera, p: ^player.Player) {
-	if cam.sights > 0.3 || cam.free_look { return }
-	cx, cy := f32(config.WINDOW_W) * 0.5, f32(config.WINDOW_H) * 0.5
-	if !player.player_armed(p) {
-		rl.DrawCircleV({cx, cy}, 2, config.C_UI_TEXT)
-		return
-	}
-	spd := rl.Vector3Length({p.velocity.x, 0, p.velocity.z})
-	gap := (5 + spd * 2.2 + p.recoil * 90) * (1 - 0.45 * cam.aim)
-	if !p.grounded { gap += 12 }
-	for d in ([4]rl.Vector2{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-		a := rl.Vector2{cx, cy} + d * gap
-		rl.DrawLineEx(a, a + d * 7, 3, config.C_UI_SHADOW)
-		rl.DrawLineEx(a, a + d * 7, 1.5, config.C_UI_TEXT)
+		engine.ui_label(text, 10, 46, 15, config.C_UI_TEXT)
 	}
 }
 
 @(private)
-draw_sky :: proc(cam: ^engine.ThirdPersonCamera) {
+draw_sky :: proc(view: rl.Camera3D, w, h: c.int) {
 	// vertical sky gradient (zenith -> horizon haze)
-	rl.DrawRectangleGradientV(0, 0, config.WINDOW_W, config.WINDOW_H, config.C_SKY_ZENITH, config.C_SKY_HORIZON)
+	rl.DrawRectangleGradientV(0, 0, w, h, config.C_SKY_ZENITH, config.C_SKY_HORIZON)
 
 	// visible sun: project the sun direction into screen space and draw a disc + halo
 	sun := rl.Vector3Normalize(rl.Vector3{config.SUN_DIR[0], config.SUN_DIR[1], config.SUN_DIR[2]})
-	far_pt := cam.cam.position + sun * 10000.0
-	sp := rl.GetWorldToScreen(far_pt, cam.cam)
-	if sp.x > -150 && sp.x < f32(config.WINDOW_W) + 150 && sp.y > -150 && sp.y < f32(config.WINDOW_H) + 150 {
-		rl.DrawCircleGradient(sp, 120, config.C_SUN_GLOW, rl.Color{255, 240, 200, 0})
-		rl.DrawCircleV(sp, 24, config.C_SUN_CORE)
+	if rl.Vector3DotProduct(sun, rl.Vector3Normalize(view.target - view.position)) <= 0 { return } // behind us
+	sp := rl.GetWorldToScreenEx(view.position + sun * 10000.0, view, w, h)
+	size := engine.tan_f(config.CAM_FOV * 0.5 * engine.DEG2RAD) / engine.tan_f(view.fovy * 0.5 * engine.DEG2RAD) * f32(h) / 720
+	if sp.x > -150 * size && sp.x < f32(w) + 150 * size && sp.y > -150 * size && sp.y < f32(h) + 150 * size {
+		rl.DrawCircleGradient(sp, 120 * size, config.C_SUN_GLOW, rl.Color{255, 240, 200, 0})
+		rl.DrawCircleV(sp, 24 * size, config.C_SUN_CORE)
 	}
 }
 
+// Small print for development: frame rate, position, keys.
 @(private)
-draw_hud :: proc(p: ^player.Player) {
-	rl.DrawFPS(10, 10)
-	pos := fmt.ctprintf("pos  %.1f  %.1f  %.1f", p.position.x, p.position.y, p.position.z)
-	rl.DrawText(pos, 10, 38, 18, config.C_UI_TEXT)
-	help := cstring("WASD   Shift sprint   Ctrl walk   Space jump/climb   C crouch   Z prone   LMB fire/punch   RMB aim (tap: sights)   R reload   F use   G drop   Alt look   Esc menu")
-	rl.DrawText(help, 10, config.WINDOW_H - 24, 14, config.C_UI_TEXT)
+draw_debug :: proc(p: ^player.Player, test_level: bool) {
+	s := f32(rl.GetScreenHeight()) / 720
+	dim := rl.Color{238, 240, 238, 130}
+	engine.ui_label(fmt.ctprintf("%d fps    %.1f  %.1f  %.1f", rl.GetFPS(), p.position.x, p.position.y, p.position.z), 10 * s, 6 * s, 13 * s, dim)
+	help := cstring("Tab inventory   1-5 weapons   X holster   B fire mode   Q/E peek   PgUp/PgDn zero   G drop") if !test_level else cstring("Tab inventory   , spawn tool   1-5 weapons   X holster   B fire mode   Q/E peek   PgUp/PgDn zero   G drop")
+	engine.ui_label(help, 10 * s, 24 * s, 12 * s, dim)
 }

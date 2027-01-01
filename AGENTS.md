@@ -102,7 +102,7 @@ src/
   game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
   game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
   game/fx/fx.odin                    fx.sound + fx.muzzle_flash objects (children fired via fire tree)
-  game/ui_reticle.odin               ADS sight overlay (iron/dot/holo/scope) + optic hide rule
+  game/ui_reticle.odin               red dot / holo reticles and the picture inside magnified scopes
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
   game/ui_menu.odin                  menu panel (Esc): Join Server (IP entry) / Quit Game
@@ -225,7 +225,7 @@ forward/run input for headless testing).
 Controls: **WASD** move (jog), **Shift** sprint
 (forward only), **Ctrl** walk, **Space** jump / climb the ledge you face, **C** crouch,
 **Z** prone, **LMB** fire held gun (else punch), **RMB** hold = shoulder aim, tap = full ADS
-(screen becomes the sight's reticle),
+(first person, through the real sight), **,** spawn tool in the testbed,
 **Alt** free look, **R** reload, **F** interact, **Tab** inventory,
 **`` ` ``** release/capture cursor, **Esc** closes the open UI or opens the menu.
 
@@ -435,22 +435,15 @@ tools/blender/bridge/
   giving any prefab `"classname": "item.pickup"`. Params: `interact_verb`, `interact_range`,
   `hand` (right/left), `hold_x/y/z`, `hold_yaw_deg`, `hold_scale`, `prompt_height`.
 - **Player hands** (`game/player`): `anchor` (a `core.Object` synced to position+yaw each
-  draw) is the parent for held items; `left_hand` / `right_hand` slots. `player_take`
-  reparents the item to `anchor` at its hold transform; `player_drop` returns it in world
-  space. Held items are drawn by `player_draw` (children of the anchor). Picking up sets
-  `o.remove_me = true`; `core.entities_sweep` despawns it from the world list (ownership moved
-  to the player). Per-item hold animation states are still a follow-up (no hold clips yet).
+  draw) is the parent for carried items. `gear[slot]` and `bag` say what a player carries; `active`
+  is the slot in hand. Carried items stay in the world's entity list, parented to a hand or to an
+  anchor on the back, and only `game/inventory` moves them (see `docs/WEAPONS.md`).
 - **Weapons / arsenal**: `item.pickup` prefabs with `two_handed` work as shoulder weapons.
   The testbed lays out the **full TslGame arsenal** (19 firearms: AK-47, M16A4, HK416,
   SCAR-L, Groza, M249, AWM, Kar98k, M24, MK14, Mini14, SKS, Vector, UMP, Uzi, Thompson,
   M1897, Saiga-12, Beretta 686) extracted from the UE4 paks by `tools/extract_weapons.py`
   (umodel -> `build_weapon.py`; sockets/sight derived from mesh bounds, finger curls shared).
-  `params.sight` = `iron | dot | holo | scope` picks the **ADS reticle**:
-  hold RMB = shoulder aim (dynamic crosshair); **tap RMB** toggles full ADS where the screen
-  becomes that sight's reticle and the camera sits on the sight eye point (`sight_x/y/z`).
-  Iron sights keep the 3D gun as the reticle; optics hide the world player+weapon and draw
-  `game/ui_reticle.odin`'s overlay. Dev hooks: `CETO_EQUIP=item.awm` equips a prefab in the
-  right hand, `CETO_SIGHTS=1` starts in full ADS (headless ADS screenshots).
+  Balance, attachments, sights and bullets: `docs/WEAPONS.md`.
 - **FX tree (sounds & muzzle flash)**: effects are ordinary child objects bound at sockets.
   `core.object_fire_tree(o)` walks `o.children` and calls each child's `fire` vtable hook —
   the weapon's fire path calls it once (`pickup_try_fire`), so adding a new effect is only
@@ -630,3 +623,11 @@ tools/blender/bridge/
 - [`docs/MANIFEST.md`](docs/MANIFEST.md) — prefab sidecar, world manifest, heightmap schema.
 - [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) — the day-to-day Blender loop.
 - [`README.md`](README.md) — project overview, build targets, repo layout, bridge.
+
+## Weapons and items
+
+Read [`docs/WEAPONS.md`](docs/WEAPONS.md) before touching guns, attachments or the inventory. Two rules matter most: balance
+lives in the table in `tools/build_items.py`, and items only ever move through `inventory.move`.
+Asset rule: we use the PUBG-derived assets (weapon meshes, suppressor, audio, fx). The
+generated low-poly placeholder item art from `build_items.py` is not committed; the gun
+sidecars still carry its balance/fit metadata and fx children.

@@ -11,11 +11,11 @@ import sim "../sim"
 
 MAGIC0 :: u8('C')
 MAGIC1 :: u8('T')
-PROTOCOL_VERSION :: u8(4)
+PROTOCOL_VERSION :: u8(5)
 DEFAULT_PORT :: 27015
 
 MAX_PLAYERS  :: sim.STATE_PLAYERS_MAX
-MAX_ENTITIES :: sim.STATE_ENTITIES_MAX
+MAX_ENTITIES :: 24 // per snapshot, packet space permitting; the server rotates through the rest
 MAX_PACKET   :: 1400 // stay under a typical 1500 MTU
 
 Msg :: enum u8 {
@@ -46,6 +46,8 @@ Input_Msg :: struct {
 	stance: sim.Stance,
 	yaw:    f32, // client facing (so remote players strafe/face correctly)
 	pitch:  f32, // where the client looks, + = up
+	active:     u8, // which gear slot is in the hands
+	lean:       i8, // peeking: -1 left, +1 right
 	action:     u8, // player.Action currently or last playing
 	action_seq: u8, // changes once per action
 }
@@ -59,6 +61,8 @@ Player_Net :: struct {
 	aiming:   bool,
 	stance:   sim.Stance,
 	pitch:    f32,
+	active:   u8,
+	lean:     i8,
 	action:     u8,
 	action_seq: u8,
 	mantle:   sim.Mantle, // only the fields the pose needs travel: see put_player
@@ -147,18 +151,29 @@ get_angle :: proc(b: []u8, off: ^int) -> f32 { // (-PI, PI]
 }
 
 // ---- entity state -----------------------------------------------------------
+// Only the fields the entity's location uses are sent.
+ENTITY_MAX_BYTES :: 4 + 4 + 1 + 2 + 14 + 1 + sim.STATE_PROPS_MAX * 8
+
 @(private)
 put_entity :: proc(b: []u8, off: ^int, e: sim.Entity_Net) {
 	put_u32(b, off, e.id)
-	put_u8(b, off, 1 if e.present else 0)
-	put_f32(b, off, e.pos[0])
-	put_f32(b, off, e.pos[1])
-	put_f32(b, off, e.pos[2])
-	put_f32(b, off, e.yaw)
-	put_u8(b, off, e.holder)
-	put_u8(b, off, e.hand)
-	count := e.prop_count
-	if count > sim.STATE_PROPS_MAX { count = sim.STATE_PROPS_MAX }
+	put_u32(b, off, e.kind)
+	where_: u8 = 2 if e.parent != 0 else (1 if e.holder != 0 else 0)
+	put_u8(b, off, (1 if e.present else 0) | where_ << 1)
+	put_u8(b, off, u8(e.rev))
+	put_u8(b, off, u8(e.rev >> 8))
+	switch where_ {
+	case 0:
+		for v in e.pos { put_f32(b, off, v) }
+		put_angle(b, off, e.yaw)
+	case 1:
+		put_u8(b, off, e.holder)
+		put_u8(b, off, e.slot)
+	case 2:
+		put_u32(b, off, e.parent)
+		put_u8(b, off, e.slot)
+	}
+	count := min(e.prop_count, sim.STATE_PROPS_MAX)
 	put_u8(b, off, u8(count))
 	for i in 0 ..< count {
 		put_u32(b, off, e.props[i].key)
@@ -168,21 +183,28 @@ put_entity :: proc(b: []u8, off: ^int, e: sim.Entity_Net) {
 
 @(private)
 get_entity :: proc(data: []u8, off: ^int) -> (e: sim.Entity_Net, ok: bool) {
-	if len(data) < off^ + 24 {
-		return e, false
-	}
+	if len(data) < off^ + 11 { return e, false }
 	e.id = get_u32(data, off)
-	e.present = get_u8(data, off) != 0
-	e.pos[0] = get_f32(data, off)
-	e.pos[1] = get_f32(data, off)
-	e.pos[2] = get_f32(data, off)
-	e.yaw = get_f32(data, off)
-	e.holder = get_u8(data, off)
-	e.hand = get_u8(data, off)
-	count := int(get_u8(data, off))
-	if count > sim.STATE_PROPS_MAX || len(data) < off^ + count * 8 {
-		return e, false
+	e.kind = get_u32(data, off)
+	flags := get_u8(data, off)
+	e.present = flags & 1 != 0
+	e.rev = u16(get_u8(data, off)) | u16(get_u8(data, off)) << 8
+	sizes := [4]int{14, 2, 5, 1 << 20}
+	where_ := (flags >> 1) & 3
+	if len(data) < off^ + sizes[where_] + 1 { return e, false }
+	switch where_ {
+	case 0:
+		for &v in e.pos { v = get_f32(data, off) }
+		e.yaw = get_angle(data, off)
+	case 1:
+		e.holder = get_u8(data, off)
+		e.slot = get_u8(data, off)
+	case 2:
+		e.parent = get_u32(data, off)
+		e.slot = get_u8(data, off)
 	}
+	count := int(get_u8(data, off))
+	if count > sim.STATE_PROPS_MAX || len(data) < off^ + count * 8 { return e, false }
 	e.prop_count = count
 	for i in 0 ..< count {
 		e.props[i].key = get_u32(data, off)
@@ -234,18 +256,21 @@ encode_input :: proc(b: []u8, m: Input_Msg) -> int {
 	if m.jump { flags |= 4 }
 	if m.aiming { flags |= 8 }
 	if m.armed { flags |= 16 }
+	if m.lean < 0 { flags |= 32 }
+	if m.lean > 0 { flags |= 64 }
 	put_u8(b, &off, flags)
 	put_u8(b, &off, u8(m.stance))
 	put_angle(b, &off, m.yaw)
 	put_angle(b, &off, m.pitch)
 	put_u8(b, &off, m.action)
 	put_u8(b, &off, m.action_seq)
+	put_u8(b, &off, m.active)
 	return off
 }
 
 decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	t, off, hok := read_header(data)
-	if !hok || t != .Input || len(data) < off + 20 {
+	if !hok || t != .Input || len(data) < off + 21 {
 		return m, false
 	}
 	m.seq = get_u32(data, &off)
@@ -257,6 +282,7 @@ decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	m.jump = flags & 4 != 0
 	m.aiming = flags & 8 != 0
 	m.armed = flags & 16 != 0
+	m.lean = -1 if flags & 32 != 0 else (1 if flags & 64 != 0 else 0)
 	stance := get_u8(data, &off)
 	if stance > u8(sim.Stance.Prone) { return m, false }
 	m.stance = sim.Stance(stance)
@@ -264,6 +290,7 @@ decode_input :: proc(data: []u8) -> (m: Input_Msg, ok: bool) {
 	m.pitch = get_angle(data, &off)
 	m.action = get_u8(data, &off)
 	m.action_seq = get_u8(data, &off)
+	m.active = get_u8(data, &off)
 	return m, true
 }
 
@@ -296,7 +323,7 @@ put_player :: proc(b: []u8, off: ^int, p: Player_Net) {
 	put_u8(b, off, (1 if p.grounded else 0) | (2 if p.aiming else 0) | u8(p.stance) << 2 | u8(p.mantle.phase) << 4)
 	put_u8(b, off, p.action)
 	put_u8(b, off, p.action_seq)
-	put_u8(b, off, 0) // spare
+	put_u8(b, off, p.active & 31 | (32 if p.lean < 0 else 0) | (64 if p.lean > 0 else 0))
 	if p.mantle.phase != .None {
 		put_f32(b, off, p.mantle.t)
 		put_f32(b, off, p.mantle.from.y)
@@ -324,7 +351,9 @@ get_player :: proc(b: []u8, off: ^int) -> (p: Player_Net, ok: bool) {
 	p.mantle.phase = sim.Mantle_Phase(phase)
 	p.action = get_u8(b, off)
 	p.action_seq = get_u8(b, off)
-	_ = get_u8(b, off)
+	hands := get_u8(b, off)
+	p.active = hands & 31
+	p.lean = -1 if hands & 32 != 0 else (1 if hands & 64 != 0 else 0)
 	if p.mantle.phase != .None {
 		if len(b) < off^ + PLAYER_MANTLE_BYTES { return p, false }
 		p.mantle.t = get_f32(b, off)
@@ -349,10 +378,15 @@ encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 	}
 	ecount := m.entity_count
 	if ecount > MAX_ENTITIES { ecount = MAX_ENTITIES }
-	put_u8(b, &off, u8(ecount))
+	count_at := off
+	put_u8(b, &off, 0)
+	fitted := 0
 	for i in 0 ..< ecount {
+		if off + ENTITY_MAX_BYTES > len(b) { break }
 		put_entity(b, &off, m.entities[i])
+		fitted += 1
 	}
+	b[count_at] = u8(fitted)
 	return off
 }
 

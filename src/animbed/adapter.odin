@@ -30,8 +30,9 @@ bed_step :: proc(p, other: ^player.Player, cam: ^engine.ThirdPersonCamera, terra
 		secondary_down = s.aim,
 		secondary_pressed = first && s.aim,
 	}
+	game.controls_fit(p)
+	controls.want_sights = s.ads && player.player_armed(p)
 	game.controls_update(&controls, p, cam, inp, DT)
-	if s.ads && player.player_armed(p) { p.sights = true; p.aiming = true } else if !s.aim { p.sights = false; p.aiming = false }
 	bodies: [1]sim.Body
 	n := 0
 	if other != nil { bodies[0] = player.player_body(other); n = 1 }
@@ -40,6 +41,6 @@ bed_step :: proc(p, other: ^player.Player, cam: ^engine.ThirdPersonCamera, terra
 }
 
 bed_camera_step :: proc(p: ^player.Player, cam: ^engine.ThirdPersonCamera) {
-	game.controls_camera(p, cam, DT)
-	if !game_view { p.hide_head = false }
+	game.controls_camera(&controls, p, cam, DT)
+	if !game_view { p.first_person = false }
 }

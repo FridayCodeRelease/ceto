@@ -32,6 +32,7 @@ Prefab :: struct {
 	mesh_file: string,
 	model:     rl.Model,
 	loaded:    bool,
+	bounds:    rl.BoundingBox, // of the model, item space
 	sockets:   []Socket,
 	children:  []Child_Binding,
 	params:    map[string]string,

@@ -5,6 +5,10 @@
 /shot*.png
 *.blend1
 
+# this player's settings and saved gear set
+/ceto.cfg
+/ceto_gear.json
+
 # raw asset warehouse (~1.7 GB of source packs) — kept out of version control
 assets/download/
 

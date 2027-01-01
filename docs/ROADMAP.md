@@ -84,8 +84,11 @@ See AGENTS.md §18 ("How we work") for the reasoning.
 - Weapon shot sounds + muzzle flash are live: `fx.sound` / `fx.muzzle_flash` child prefabs
   triggered by the generic `core.object_fire_tree` call in `pickup_try_fire`. Suppressor
   attachment sets the `suppressed` tag and switches to the suppressed take.
-- Follow-ups: attachment state isn't replicated over the network yet (remote guns always
-  sound unsuppressed); reload/equip sounds; shell-drop casings; per-weapon fire rate/auto
+- Done: attachments, inventory, spawn tool, casings, peek, hold breath, zeroing (`docs/WEAPONS.md`).
+- Next: damage and health (hits already report player and head), sidearms / melee / throwables (slots exist,
+  no items yet), a match rule for "no other weapon with the flag".
+- **Replace before release:** gun models, gun sounds and gun animations extracted from another game.
+- Follow-ups: reload/equip sounds; per-weapon fire rate/auto
   fire; tracers/impact decals; rifle fire montages from `TslGame-WindowsNoEditor_etc.pak`
   (Characters/Animations/Human_Biped/Military_Rifle) could replace the Mixamo `fire` clip.
 

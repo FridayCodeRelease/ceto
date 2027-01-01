@@ -5,6 +5,8 @@
 package core
 
 import "core:fmt"
+import "core:time"
+import sim "../sim"
 
 // spawn_prefab constructs the object for `prefab` at `local` (relative to `parent`, or
 // world if parent is nil), attaches any children at their sockets, and appends everything
@@ -48,3 +50,30 @@ spawn_prefab :: proc(reg: ^Registry, lib: ^Prefab_Library, ents: ^Entities, pref
 	}
 	return o
 }
+
+// World bundles what it takes to create and find live objects, so callers pass one thing.
+World :: struct {
+	reg:     ^Registry,
+	lib:     ^Prefab_Library,
+	ents:    ^Entities,
+	terrain: Terrain_Query,
+	next_id: u32, // salt for ids of objects spawned at run time
+}
+
+// world_spawn creates a prefab by name at run time, with a fresh replicated id.
+world_spawn :: proc(w: ^World, name: string, local: Transform, net_id: u32 = 0) -> ^Object {
+	pf := prefab_library_get(w.lib, name)
+	if pf == nil { return nil }
+	o := spawn_prefab(w.reg, w.lib, w.ents, pf, local)
+	if o == nil { return nil }
+	o.net_id = net_id
+	o.runtime = true
+	if net_id == 0 {
+		w.next_id += 1
+		o.net_id = sim.net_id_hash(fmt.tprintf("spawn.%d.%d", w.next_id, rand_salt()))
+	}
+	return o
+}
+
+@(private)
+rand_salt :: proc() -> i64 { return time.now()._nsec }

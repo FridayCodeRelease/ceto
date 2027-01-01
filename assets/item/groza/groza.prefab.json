@@ -12,15 +12,33 @@
     "hold_scale": "1.0",
     "ammo": "30",
     "ammo_max": "30",
-    "sight": "dot",
-    "sight_x": "0.0",
-    "sight_y": "0.155",
-    "sight_z": "-0.041",
+    "sight_x": "0",
+    "sight_y": "0.166",
+    "sight_z": "-0.137",
     "fire_mode": "auto",
     "fire_rate": "750",
     "reload_time": "2.167",
     "recoil_clip": "recoil_762",
-    "recoil_time": "0.833"
+    "recoil_time": "0.833",
+    "kind": "weapon",
+    "category": "AR",
+    "weapon_class": "ar",
+    "attach": "muzzle,mag,sight",
+    "caliber": "762",
+    "caliber_name": "7.62mm",
+    "damage": "47",
+    "pellets": "1",
+    "velocity": "715",
+    "ammo_big": "40",
+    "recoil_up": "1.55",
+    "recoil_side": "0.3",
+    "recoil_grow": "6",
+    "recoil_settle": "0.17",
+    "spread_hip": "3.0",
+    "spread_aim": "1.4",
+    "sway": "0.3",
+    "ads_rate": "20",
+    "butt_z": "-0.207"
   },
   "sockets": [
     {
@@ -59,6 +77,111 @@
         -0.0001,
         0.0701,
         0.2838
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.sight",
+      "position": [
+        0.0,
+        0.158,
+        0.15
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.muzzle",
+      "position": [
+        -0.0001,
+        0.0701,
+        0.2838
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.mag",
+      "position": [
+        0.0,
+        0.05,
+        -0.055
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.attach.stock",
+      "position": [
+        0.0,
+        0.1127,
+        -0.1068
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.iron.rear",
+      "position": [
+        0.0,
+        0.13,
+        0.085
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.iron.front",
+      "position": [
+        0.0,
+        0.13,
+        0.215
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.eject",
+      "position": [
+        -0.022,
+        0.121,
+        -0.06
       ],
       "rotation": [
         0,
@@ -480,6 +603,13 @@
         "pitch_jitter": "0.08",
         "range": "80",
         "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.eject",
+      "prefab": "fx.casing",
+      "params": {
+        "size": "1.1"
       }
     }
   ]

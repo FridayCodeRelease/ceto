@@ -118,6 +118,7 @@ world_init :: proc(w: ^World) {
 	core.prefab_library_init(&w.lib)
 	core.entities_init(&w.ents)
 	core.world_spawn_file(&w.reg, &w.lib, &w.ents, core.world_manifest_path("testbed"))
+	defer { core.hit_scene.terrain = w.terrain; core.hit_scene.ents = &w.ents }
 	for o in w.ents.items {
 		if o.classname == "terrain.island" || o.classname == "terrain.heightfield" {
 			w.terrain = island.island_terrain_query((^island.Island)(o.payload))
@@ -140,7 +141,7 @@ draw_scene :: proc(w: ^World, p, other: ^player.Player, cam: rl.Camera3D, held: 
 	rl.ClearBackground(config.C_SKY_HORIZON)
 	engine.lighting_update(cam.position)
 	rl.BeginMode3D(cam)
-	for o in w.ents.items { if o != held { core.object_draw(o) } }
+	for o in w.ents.items { core.object_draw(o) }
 	rl.DrawGrid(60, 0.5)
 	player.player_draw(p)
 	if other != nil { player.player_draw(other) }
@@ -271,7 +272,7 @@ run :: proc(w: ^World, s: Scenario, strip_dir: string, watch: bool) -> (m: Metri
 					l := rl.Vector3Distance(p.pose.joints[i].translation, p.pose.joints[par].translation)
 					m.bone_max = max(m.bone_max, abs(l - bind[i]) / bind[i])
 				}
-				if s.item == .Gun && p.stance != .Prone && !bed_climbing(p) {
+				if s.item == .Gun && p.stance != .Prone && !bed_climbing(p) && p.weapon.clip == 0 { // reload clips are authored
 					j := p.pose.joints
 					out := rl.Vector3Normalize(j[B.rarm].translation - j[B.larm].translation)
 					ua := rl.Vector3Normalize(j[B.relbow].translation - j[B.rarm].translation)
@@ -282,7 +283,12 @@ run :: proc(w: ^World, s: Scenario, strip_dir: string, watch: bool) -> (m: Metri
 					for left in ([2]bool{false, true}) {
 						if left && bed_support_free(p) { continue }
 						sock := core.transform_compose(wt, core.prefab_grip_socket(held.prefab, left).transform)
-						m.grip_max = max(m.grip_max, rl.Vector3Distance(sock.position, joint_world(p, B.lhand if left else B.rhand)))
+						off := joint_world(p, B.lhand if left else B.rhand) - sock.position
+						if left { // sliding back along the handguard is fine, leaving it is not
+							barrel := core.quat_rotate(wt.rotation, {0, 0, 1})
+							off -= barrel * clamp(rl.Vector3DotProduct(off, barrel), -0.35, 0)
+						}
+						m.grip_max = max(m.grip_max, rl.Vector3Length(off))
 					}
 				}
 			}
@@ -326,11 +332,13 @@ run :: proc(w: ^World, s: Scenario, strip_dir: string, watch: bool) -> (m: Metri
 }
 
 main :: proc() {
-	filter, strip_dir: string
-	watch := false
+	filter, strip_dir, net_addr: string
+	watch, guns := false, false
 	for i := 1; i < len(os.args); i += 1 {
 		switch os.args[i] {
 		case "--watch": watch = true
+		case "--guns": guns = true
+		case "--net": net_addr = "127.0.0.1:27015" if i + 1 >= len(os.args) else os.args[i + 1]; i += 1
 		case "--trace": trace = true
 		case "--game": game_view = true; TILE_W, TILE_H = 640, 360
 		case "--from": i += 1; v, _ := strconv.parse_f64(os.args[i]); strip_from = f32(v)
@@ -345,8 +353,11 @@ main :: proc() {
 	if watch { rl.SetTargetFPS(60) }
 	rlgl.DisableBackfaceCulling()
 	engine.lighting_init()
+	if net_addr != "" { code := net_checks(net_addr); rl.CloseWindow(); os.exit(code) }
 	w: World
 	world_init(&w)
+
+	if guns { code := gun_checks(&w); rl.CloseWindow(); os.exit(code) }
 
 	fmt.printfln("%-22s %7s %6s %6s %6s %-17s %6s %6s %6s", "scenario", "slide", "float", "sink", "glide", "pop", "elbow", "grip", "bone")
 	fails := 0

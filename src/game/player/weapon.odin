@@ -5,8 +5,10 @@
 // the wrist, so any chest motion the pose was not authored for dragged the arm across the
 // body.) The chest is steered to a rifle stance and kept calm; the legs run underneath.
 //
-// A hold is data: where the weapon origin sits relative to the right shoulder, and which
-// way the barrel points. Holds blend into each other, so there are no per-state arm clips.
+// A hold is data. Carrying holds say where the grip hand is. Shouldered holds say how the gun
+// meets the BODY: stock in the shoulder pocket, sight line at the eye. The position then
+// follows from that gun's own stock and sight height, so every weapon and every optic seats
+// correctly without per-gun numbers. The head comes down onto the stock to meet it.
 package player
 
 import rl "vendor:raylib"
@@ -16,24 +18,39 @@ import core "../../core"
 import sim "../../sim"
 
 Hold :: struct {
-	pos:   rl.Vector3, // weapon origin from the right shoulder (x = left, y = up, z = forward)
-	yaw:   f32,        // barrel: + = toward the character's left
-	pitch: f32,        // + = up
-	roll:  f32,        // + = top of the weapon leans left
-	blade: f32,        // chest turned away: right shoulder back, support shoulder forward
-	aim:   f32,        // how much of the look pitch it follows
-	lean:  f32,        // chest forward lean
+	grip:   rl.Vector3, // carried: grip-hand wrist from the right shoulder (x left, y up, z forward)
+	yaw:    f32, // barrel: + = toward the character's left
+	pitch:  f32, // + = up
+	roll:   f32,
+	blade:  f32, // chest turned away: right shoulder back, support shoulder forward
+	aim:    f32, // how much of the look direction it follows
+	lean:   f32, // chest forward lean
+	mount:  f32, // 1 = shouldered: placed by stock and sight line instead of `grip`
+	line:   f32, // sight line above the shoulder joint
+	pocket: f32, // butt plate ahead of the shoulder joint
+	inboard: f32, // gun this far toward the head
+	cheek:  f32, // 0..1 head down onto the stock
 }
 
 Hold_Id :: enum { Ready, Sprint, Hip, Shoulder, Sights, Prone }
 
 HOLDS := [Hold_Id]Hold{
-	.Ready    = {pos = {0.035, -0.32, 0.15}, yaw = 0.62, pitch = -0.42, roll = 0.10, blade = 0.40, aim = 0.15, lean = 0.05},
-	.Sprint   = {pos = {0.020, -0.34, 0.15}, yaw = 0.95, pitch = 0.42, roll = 0.30, blade = 0.18, aim = 0.0, lean = 0.20},
-	.Hip      = {pos = {0.045, -0.25, 0.20}, yaw = 0.0, pitch = 0.0, roll = 0.0, blade = 0.62, aim = 1.0, lean = 0.10},
-	.Shoulder = {pos = {0.060, -0.17, 0.20}, yaw = 0.0, pitch = 0.0, roll = 0.0, blade = 0.66, aim = 1.0, lean = 0.12},
-	.Sights   = {pos = {0.085, -0.12, 0.20}, yaw = 0.0, pitch = 0.0, roll = 0.0, blade = 0.68, aim = 1.0, lean = 0.12},
-	.Prone    = {pos = {0.060, -0.13, 0.19}, yaw = 0.0, pitch = 0.0, roll = 0.0, blade = 0.10, aim = 0.6, lean = 0.0},
+	.Ready    = {grip = {-0.010, -0.237, 0.200}, yaw = 0.62, pitch = -0.42, roll = 0.10, blade = 0.40, aim = 0.15, lean = 0.06},
+	.Sprint   = {grip = {-0.060, -0.267, 0.190}, yaw = 0.95, pitch = 0.42, roll = 0.30, blade = 0.18, lean = 0.20},
+	.Hip      = {blade = 0.60, aim = 1, lean = 0.13, mount = 1, line = 0.085, pocket = -0.005, inboard = 0.060, cheek = 0.35},
+	.Shoulder = {blade = 0.66, aim = 1, lean = 0.21, mount = 1, line = 0.150, pocket = -0.005, inboard = 0.085, cheek = 1},
+	.Sights   = {blade = 0.68, aim = 1, lean = 0.21, mount = 1, line = 0.155, pocket = -0.005, inboard = 0.088, cheek = 1},
+	.Prone    = {blade = 0.10, aim = 1, mount = 1, line = 0.115, pocket = 0.01, inboard = 0.070, cheek = 0.5},
+}
+
+// What the carry needs to know about the gun in hand; filled in by game/controls from the
+// item (this package does not know about attachments).
+Weapon_Fit :: struct {
+	eye:       rl.Vector3, // shooter's eye, weapon space
+	butt_z:    f32,
+	sway:      rl.Vector2, // current sight wander, radians
+	foregrip:  bool,
+	reload_time: f32,
 }
 
 Weapon_State :: struct {
@@ -41,7 +58,9 @@ Weapon_State :: struct {
 	hold:    Hold,
 	raise:   f32, // 0..1 toward a firing hold
 	prefab:  ^core.Prefab,
-	support_free: f32, // the support hand is busy (reloading)
+	fit:     Weapon_Fit,
+	clip:    f32, // 0..1 a reload clip is driving the arms; the gun rides the right wrist meanwhile
+	rest:    core.Transform, // the gun without recoil, model space: where the eye looks from
 	valid:   bool,
 }
 
@@ -60,15 +79,21 @@ weapon_advance :: proc(p: ^Player, dt: f32) {
 	o := weapon_held(p)
 	if o != nil { w.prefab = o.prefab }
 	want: f32 = 1 if o != nil && p.mantle.phase == .None else 0
-	step := dt / config.GRIP_BLEND_TIME
+	if player_swapping(p) && p.active != p.select { want = 0 } // going away
+	step := dt / (config.WEAPON_SWAP_TIME * 0.5 if player_swapping(p) else config.GRIP_BLEND_TIME)
 	w.weight = clamp(w.weight + clamp(want - w.weight, -step, step), 0, 1)
+
+	// hand the arms over to the clip and take them back, never in one frame
+	clip := reload_clip(p) && p.action_t < action_length(p, .Reload) - 0.20
+	w.clip = approach(w.clip, 1 if clip else 0, 13, dt)
+	if w.clip < 0.004 { w.clip = 0 }
 
 	id := Hold_Id.Ready
 	rate := config.WEAPON_LOWER_RATE
 	switch {
 	case p.stance == .Prone: id = .Prone; rate = 12
-	case p.sights:           id = .Sights; rate = config.WEAPON_RAISE_RATE
-	case p.aiming:           id = .Shoulder; rate = config.WEAPON_RAISE_RATE
+	case p.sights:           id = .Sights; rate = p.ads_rate
+	case p.aiming:           id = .Shoulder; rate = p.ads_rate
 	case p.raise_t > 0:      id = .Hip; rate = config.WEAPON_FIRE_RAISE_RATE
 	case p.anim.speed > 5.2 && p.grounded: id = .Sprint; rate = 11
 	}
@@ -76,13 +101,10 @@ weapon_advance :: proc(p: ^Player, dt: f32) {
 	if !w.valid { w.hold = t; w.valid = true }
 	k := 1 - engine.pow_f(2.7182818, -rate * dt)
 	h := &w.hold
-	h.pos += (t.pos - h.pos) * k
-	h.yaw += (t.yaw - h.yaw) * k
-	h.pitch += (t.pitch - h.pitch) * k
-	h.roll += (t.roll - h.roll) * k
-	h.blade += (t.blade - h.blade) * k
-	h.aim += (t.aim - h.aim) * k
-	h.lean += (t.lean - h.lean) * k
+	h.grip += (t.grip - h.grip) * k
+	a := transmute(^[size_of(Hold) / 4 - 3]f32)(rawptr(&h.yaw)) // every scalar after `grip`
+	b := transmute(^[size_of(Hold) / 4 - 3]f32)(rawptr(&t.yaw))
+	for i in 0 ..< len(a) { a[i] += (b[i] - a[i]) * k }
 	w.raise = approach(w.raise, 1 if id == .Hip || id == .Shoulder || id == .Sights || id == .Prone else 0, rate, dt)
 }
 
@@ -109,22 +131,17 @@ chest_solve :: proc(p: ^Player, goal: engine.Quat, weight: f32) {
 look_solve :: proc(p: ^Player, weight: f32) {
 	if p.anim.motion == .Climb || p.anim.motion == .Reach || p.stance == .Prone { return }
 	w := weight * 0.8 * (1 - 0.8 * p.anim.action_w)
-	goal := euler(0, clamp(p.aim_pitch, -0.9, 0.7) * 0.7, 0)
+	cheek := p.weapon.hold.cheek * engine.smoothstep(0, 1, p.weapon.weight)
+	look := clamp(p.aim_pitch, -0.9, 0.7)
+	// onto the stock: the neck drops forward and to the gun side, the head stays on target
+	neck := euler(-0.10 * cheek, look * 0.6 - 0.42 * cheek, 0.34 * cheek)
+	head := euler(-0.04 * cheek, look * (0.7 + 0.3 * cheek) - 0.06 * cheek, 0.30 * cheek)
+	goals := [2]engine.Quat{neck, head}
 	for b, k in ([2]int{p.bone.neck, p.bone.head}) {
 		cur := engine.pose_facing(&p.pose, b)
-		q := engine.quat_unit(engine.quat_mix(cur, goal, w * (0.5 if k == 0 else 1)) * conj(cur))
+		part := w * (0.5 + 0.5 * cheek if k == 0 else 1)
+		q := engine.quat_unit(engine.quat_mix(cur, goals[k], part) * conj(cur))
 		engine.pose_turn_branch(&p.pose, b, q)
-	}
-}
-
-@(private)
-head_collapse :: proc(p: ^Player) {
-	at := p.pose.joints[p.bone.head].translation
-	for i in 0 ..< len(p.pose.joints) {
-		if engine.pose_descends_from(&p.pose, i, p.bone.head) {
-			p.pose.joints[i].translation = at
-			p.pose.joints[i].scale = {0.001, 0.001, 0.001}
-		}
 	}
 }
 
@@ -134,14 +151,16 @@ weapon_solve :: proc(p: ^Player) {
 	if w.weight <= 0 || w.prefab == nil { look_solve(p, 1); return }
 	h := w.hold
 	ease := engine.smoothstep(0, 1, w.weight)
-	pitch := clamp(p.aim_pitch, -1.1, 1.0) * h.aim
+	pitch := p.aim_pitch * h.aim
+	yaw := p.view_yaw * h.aim
 	prone := p.stance == .Prone
 
 	// an additive recoil (ext_fire) rides the carry pose: keep the aim solve fully engaged
 	act_atten := f32(0)
 	if !p.anim.ext_fire { act_atten = 0.75 * p.anim.action_w }
+	act_atten = max(act_atten * (1 - w.clip), w.clip)
 	if !prone {
-		goal := euler(-h.blade, pitch * 0.55 - h.lean, 0)
+		goal := euler(-h.blade + yaw, clamp(pitch, -1.0, 0.9) * 0.55 - h.lean, 0.28 * p.lean)
 		chest_solve(p, goal, ease * (1 - act_atten))
 	}
 	look_solve(p, ease)
@@ -150,10 +169,19 @@ weapon_solve :: proc(p: ^Player) {
 	arm := p.arm
 	j := p.pose.joints
 	shoulder := j[arm[.Right].upper].translation
-	frame := engine.quat_axis({1, 0, 0}, -pitch)
+	frame := engine.quat_unit(engine.quat_axis({0, 1, 0}, yaw) * engine.quat_axis({1, 0, 0}, -pitch))
 	kick := p.recoil
-	rot := engine.quat_unit(frame * euler(h.yaw, h.pitch + kick * 0.9, h.roll))
-	pos := shoulder + engine.quat_rot(frame, h.pos) - engine.quat_rot(rot, {0, 0, kick * 0.5})
+	grip: rl.Vector3
+	if s := core.prefab_grip_socket(w.prefab, false); s != nil { grip = s.transform.position }
+	aim_rot := engine.quat_unit(frame * euler(h.yaw, h.pitch, h.roll))
+	carried := shoulder + engine.quat_rot(frame, h.grip) - engine.quat_rot(aim_rot, grip)
+	seated := shoulder + engine.quat_rot(frame, {h.inboard, h.line - w.fit.eye.y, h.pocket - w.fit.butt_z})
+	pos := carried + (seated - carried) * clamp(h.mount, 0, 1)
+	w.rest = core.Transform{position = pos, rotation = aim_rot, scale = 1}
+	// the kick: straight back into the shoulder with a little muzzle rise
+	rot := engine.quat_unit(aim_rot * euler(0, kick * config.WEAPON_KICK_RISE, 0))
+	// (braced harder in the sights, or the optic would punch into your eye)
+	pos -= engine.quat_rot(rot, {0, 0, kick * config.WEAPON_KICK_BACK * (0.25 if p.sights else 1)})
 	reload := reload_curve(p)
 	if reload > 0 { // tip the magazine well up and in toward the support hand
 		rot = engine.quat_unit(rot * euler(0.12 * reload, 0.30 * reload, -0.45 * reload))
@@ -166,13 +194,36 @@ weapon_solve :: proc(p: ^Player) {
 		sock := core.prefab_grip_socket(w.prefab, hand == .Left)
 		if sock == nil { continue }
 		goal := core.transform_compose(gun, sock.transform)
+		if hand == .Left {
+			if w.fit.foregrip { // around the foregrip instead of under the handguard
+				if g := core.prefab_socket(w.prefab, "socket.attach.grip"); g != nil {
+					goal.position = core.transform_point(gun, g.transform.position + {0.030, -0.045, -0.050})
+				}
+			}
+			goal.position = within_reach(p, goal.position, engine.quat_rot(rot, {0, 0, 1}))
+		}
 		if hand == .Left && reload > 0 { goal = reload_hand(p, gun, goal) }
 		side: f32 = 1 if hand == .Left else -1
 		pole := rl.Vector3{side * 0.35, -1, -0.15}
 		if hand == .Left { pole = {0.30, -1, 0.15} }
 		if prone { pole = {side * 0.9, -0.5, 0} }
-		hand_solve(p, hand, goal, pole, ease * (1 - 0.0 * p.anim.action_w))
+		if w.clip < 1 { hand_solve(p, hand, goal, pole, ease * (1 - engine.smoothstep(0, 1, w.clip))) }
 	}
+}
+
+// Short arms, long guns: the support hand slides back along the handguard until it reaches.
+@(private)
+within_reach :: proc(p: ^Player, goal, barrel: rl.Vector3) -> rl.Vector3 {
+	b := p.arm[.Left]
+	from := p.pose.joints[b.upper].translation
+	reach := (rl.Vector3Length(p.pose.offset[b.lower]) + rl.Vector3Length(p.pose.offset[b.wrist])) * 0.97 + config.CLAVICLE_GIVE * 0.8
+	d := goal - from
+	if rl.Vector3Length(d) <= reach { return goal }
+	// closest earlier point on the barrel line that is exactly at arm's length
+	m := rl.Vector3DotProduct(d, barrel)
+	disc := m * m - (rl.Vector3LengthSqr(d) - reach * reach)
+	if disc < 0 { return goal - barrel * m } // abreast of the shoulder
+	return goal - barrel * clamp(m - engine.sqrt_f(disc), 0, 0.35)
 }
 
 // Shoulder girdle first (it only slides a few cm), then the two-bone arm, then the wrist.
@@ -217,15 +268,18 @@ lip_solve :: proc(p: ^Player, dt: f32) {
 
 // ---- reload: the support hand goes magazine -> belt -> magazine -> handguard ----
 @(private)
+reload_clip :: proc(p: ^Player) -> bool { return p.action == .Reload && p.act_clip_valid && p.anim.use_ext }
+
+@(private)
 reload_curve :: proc(p: ^Player) -> f32 {
-	if p.action != .Reload { return 0 }
-	u := p.action_t / config.WEAPON_RELOAD_TIME
+	if p.action != .Reload || reload_clip(p) { return 0 }
+	u := p.action_t / action_length(p, .Reload)
 	return engine.smoothstep(0, 0.12, u) * (1 - engine.smoothstep(0.84, 1, u))
 }
 
 @(private)
 reload_hand :: proc(p: ^Player, gun, grip: core.Transform) -> core.Transform {
-	u := p.action_t / config.WEAPON_RELOAD_TIME
+	u := p.action_t / action_length(p, .Reload)
 	mag := core.transform_compose(gun, core.Transform{position = {0.045, 0.03, 0.14}, rotation = engine.Quat(1), scale = 1}).position
 	belt := p.pose.joints[p.bone.hips].translation + {0.20, 0.10, 0.10}
 	keys := [6]rl.Vector3{grip.position, mag, belt, belt, mag, grip.position}
@@ -240,14 +294,9 @@ reload_hand :: proc(p: ^Player, gun, grip: core.Transform) -> core.Transform {
 	return g
 }
 
-// World position/orientation of the sight line, for the aim-down-sights camera.
-weapon_sight :: proc(p: ^Player) -> (pos: rl.Vector3, ok: bool) {
-	o := weapon_held(p)
-	if o == nil { return }
-	t := core.object_world_transform(o)
-	// eye point in weapon space; per-prefab (params sight_x/y/z) or config fallback
-	sx := core.prefab_param_f32(o.prefab, "sight_x", config.WEAPON_SIGHT[0])
-	sy := core.prefab_param_f32(o.prefab, "sight_y", config.WEAPON_SIGHT[1])
-	sz := core.prefab_param_f32(o.prefab, "sight_z", config.WEAPON_SIGHT[2])
-	return core.transform_point(t, rl.Vector3{sx, sy, sz}), true
+// Where the eye goes when looking down the sights. Taken from the gun WITHOUT its recoil, so
+// the kick is something you see the gun do, not something that shakes your head.
+weapon_eye :: proc(p: ^Player) -> (pos: rl.Vector3, ok: bool) {
+	if weapon_held(p) == nil { return }
+	return to_world(p, core.transform_point(p.weapon.rest, p.weapon.fit.eye)), true
 }

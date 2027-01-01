@@ -43,8 +43,10 @@ entities_draw :: proc(e: ^Entities) {
 // item that the player/hand now owns). It does NOT destroy them — ownership moved.
 entities_sweep :: proc(e: ^Entities) {
 	n := 0
+	for o in e.items { if o != nil && o.dead { for c in o.children { c.dead = true } } }
 	for i in 0 ..< len(e.items) {
 		o := e.items[i]
+		if o != nil && o.dead { object_destroy(o); continue }
 		if o == nil || o.remove_me {
 			continue
 		}

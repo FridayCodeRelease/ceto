@@ -16,6 +16,11 @@ ThirdPersonCamera :: struct {
 	base:      rl.Vector3, // player's feet, height smoothed
 	aim:       f32, // 0 = normal, 1 = shoulder aim
 	sights:    f32, // 0..1 toward the weapon's sight line
+	fov:       f32, // vertical, down the sights
+	sway:      rl.Vector2, // sight wander added to the look (yaw, pitch)
+	lean:      f32, // -1..1 peeking
+	sens:      f32, // player's sensitivity setting for the current aim mode
+	vert:      f32, // vertical multiplier
 	free_look: bool, // Alt: orbit without turning the body
 	free_from: [2]f32, // yaw/pitch to return to
 	cam:       rl.Camera3D,
@@ -38,6 +43,8 @@ Ground_Query :: struct {
 camera_init :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, yaw: f32 = 0) {
 	c^ = {}
 	c.yaw = yaw
+	c.sens, c.vert = 1, 1
+	c.fov = config.CAM_SIGHTS_FOV
 	c.pitch = config.CAM_START_PITCH
 	c.height = config.CAM_HEIGHT
 	c.base = feet
@@ -51,9 +58,9 @@ camera_init :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, yaw: f32 = 0) {
 
 // camera_orbit applies mouse look, slowed with the zoom so aim speed on screen is constant.
 camera_orbit :: proc(c: ^ThirdPersonCamera, mouse_delta: rl.Vector2) {
-	s := config.CAM_SENSITIVITY * c.cam.fovy / config.CAM_FOV
+	s := config.CAM_SENSITIVITY * c.cam.fovy / config.CAM_FOV * c.sens
 	c.yaw -= mouse_delta.x * s
-	c.pitch = clamp(c.pitch + mouse_delta.y * s, config.CAM_PITCH_MIN, config.CAM_PITCH_MAX)
+	c.pitch = clamp(c.pitch + mouse_delta.y * s * c.vert, config.CAM_PITCH_MIN, config.CAM_PITCH_MAX)
 }
 
 camera_set_free_look :: proc(c: ^ThirdPersonCamera, on: bool) {
@@ -63,8 +70,9 @@ camera_set_free_look :: proc(c: ^ThirdPersonCamera, on: bool) {
 }
 
 camera_look :: proc(c: ^ThirdPersonCamera) -> rl.Vector3 {
-	h := cos_f(c.pitch)
-	return {-sin_f(c.yaw) * h, -sin_f(c.pitch), -cos_f(c.yaw) * h}
+	y, p := c.yaw + c.sway.x, c.pitch + c.sway.y
+	h := cos_f(p)
+	return {-sin_f(y) * h, -sin_f(p), -cos_f(y) * h}
 }
 
 // camera_follow places the camera for this frame. `sight` is the eye point behind the
@@ -77,7 +85,7 @@ camera_follow :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, height, frame_dt:
 	look := camera_look(c)
 	side := config.CAM_SIDE + (config.CAM_AIM_SIDE - config.CAM_SIDE) * c.aim
 	dist := config.CAM_DISTANCE + (config.CAM_AIM_DISTANCE - config.CAM_DISTANCE) * c.aim
-	pivot := c.base + rl.Vector3{0, c.height, 0} + camera_right(c) * side
+	pivot := c.base + rl.Vector3{0, c.height, 0} + camera_right(c) * (side + config.LEAN_OFFSET * c.lean)
 	// walk back from the pivot and stop short of the ground
 	if ground.height != nil {
 		for i in 1 ..= 12 {
@@ -94,7 +102,7 @@ camera_follow :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, height, frame_dt:
 	if has_sight && c.sights > 0 {
 		s := smoothstep(0, 1, c.sights)
 		pos += (sight - pos) * s
-		fov += (config.CAM_SIGHTS_FOV - fov) * s
+		fov += (c.fov - fov) * s
 	}
 	c.cam.position = pos
 	c.cam.target = pos + look

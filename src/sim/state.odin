@@ -1,13 +1,13 @@
 // sim/state — the generic replicated world-state model (pure; shared by server + client).
 //
 // An `Entity_Net` is the synced state of one replicated world entity (a flag, weapon, ...):
-// where it is, which player holds it, and a small open-ended prop table (e.g. an "ammo"
+// what it is, its ONE location, and a small open-ended prop table (e.g. an "ammo"
 // count). Nothing here is specific to a particular asset — new items just use these fields
 // and props. The server keeps the authoritative copy; clients capture/apply via object hooks.
 package sim
 
 STATE_PLAYERS_MAX  :: 16
-STATE_ENTITIES_MAX :: 8
+STATE_ENTITIES_MAX :: 512 // tracked by the server; snapshots carry a rotating share
 STATE_PROPS_MAX    :: 4
 
 Prop_Net :: struct {
@@ -15,15 +15,31 @@ Prop_Net :: struct {
 	value: f32,
 }
 
+// An entity is in exactly one place, chosen by the first of these that is set:
+//   parent != 0   fitted to another entity, in that entity's attachment slot `slot`
+//   holder != 0   carried by a player, in gear slot / bag `slot`
+//   otherwise     lying in the world at pos/yaw
+// Dropping, looting, equipping, attaching are all just a change of location.
 Entity_Net :: struct {
-	id:         u32, // stable id = net_id_hash(world instance id)
-	present:    bool,
-	pos:        [3]f32, // world placement (valid while in the world, holder == 0)
+	id:         u32, // stable id: hash of the world instance id, or picked by the client that spawned it
+	kind:       u32, // hash of the prefab name, so a client can create what it has never seen
+	present:    bool, // false = used up / destroyed
+	rev:        u16, // bumped by the server per accepted change; updates quote the one they saw
+	pos:        [3]f32,
 	yaw:        f32,
-	holder:     u8, // player id carrying it (0 = in the world)
-	hand:       u8, // 0 none, 1 left, 2 right
+	holder:     u8,
+	slot:       u8,
+	parent:     u32,
 	props:      [STATE_PROPS_MAX]Prop_Net,
 	prop_count: int,
+}
+
+// Two people grab the same thing: the first request the server sees wins. A later one that
+// was made without knowing about it is refused if it would take the item off someone else.
+entity_update_allowed :: proc(cur, next: ^Entity_Net, sender: u8) -> bool {
+	if !cur.present { return false }
+	if next.rev == cur.rev { return true }
+	return cur.holder == 0 || cur.holder == sender
 }
 
 // FNV-1a 32-bit: stable hashing for entity ids and property keys (same on server + client).
@@ -70,7 +86,7 @@ entity_get_prop :: proc(e: ^Entity_Net, key: u32) -> (value: f32, ok: bool) {
 // entity_state_eq compares two states for change detection (bit-exact floats are fine: the
 // state is captured from the same object each time).
 entity_state_eq :: proc(a, b: ^Entity_Net) -> bool {
-	if a.id != b.id || a.present != b.present || a.holder != b.holder || a.hand != b.hand {
+	if a.id != b.id || a.present != b.present || a.holder != b.holder || a.slot != b.slot || a.parent != b.parent {
 		return false
 	}
 	if a.pos != b.pos || a.yaw != b.yaw {

@@ -18,6 +18,7 @@ uniform vec3 ambSky;
 uniform vec3 ambGround;
 uniform vec3 fogColor;
 uniform float fogDensity;
+uniform float studio;         // 1 = item picture: no shadow map, no fog
 uniform float emissive;       // interaction highlight glow (0 = off)
 
 uniform mat4 lightVP;          // sun view-projection (same matrix used for the shadow pass)
@@ -74,10 +75,11 @@ void main()
 
     vec3 N = normalize(fragNormal);
     float ndl = max(dot(N, sunDir), 0.0);
-    float sh = sun_shadow(fragPosition, ndl);
+    float sh = studio > 0.5 ? 1.0 : sun_shadow(fragPosition, ndl);
 
     // hemisphere ambient: sky above, warm bounce below
     vec3 ambient = mix(ambGround, ambSky, N.y * 0.5 + 0.5);
+    if (studio > 0.5) ambient = vec3(0.78);
     vec3 lit = albedo * (ambient + sunColor * ndl * sh);
     lit += albedo * emissive * vec3(1.0, 0.85, 0.5); // highlight glow
 
@@ -85,7 +87,7 @@ void main()
     float dist = length(fragPosition - camPos);
     float f = dist * fogDensity;
     float fog = clamp(1.0 - exp(-f * f), 0.0, 1.0);
-    vec3 color = mix(lit, fogColor, fog);
+    vec3 color = mix(lit, fogColor, studio > 0.5 ? 0.0 : fog);
 
     finalColor = vec4(color, texel.a);
 }

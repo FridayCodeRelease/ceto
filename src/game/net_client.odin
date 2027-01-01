@@ -19,6 +19,8 @@ import proto "../net"
 import sim "../sim"
 import core "../core"
 import player "player"
+import inventory "inventory"
+import objects "objects"
 import engine "../engine"
 
 Net_State :: enum {
@@ -42,7 +44,10 @@ Remote_Player :: struct {
 // A replicated local object (e.g. a flag) and its last known/sent state.
 Rep_Entity :: struct {
 	obj:             ^core.Object,
-	in_world:        bool,
+	id, kind:        u32,
+	level:           bool, // placed by the level, so the server has it too
+	resend:          time.Tick, // a lost packet must not lose a pickup: repeat until echoed
+	rev:             u16, // the server's revision our knowledge is based on
 	last_sent:       sim.Entity_Net,
 	last_sent_valid: bool,
 	pending:         bool, // local change sent, waiting for the server to echo it
@@ -84,16 +89,13 @@ net_client_destroy :: proc(nc: ^Net_Client) {
 	nc.state = .Disconnected
 }
 
-// net_client_scan_world records the replicated world objects (call once after spawning).
-net_client_scan_world :: proc(nc: ^Net_Client, ents: ^core.Entities) {
+// net_client_track picks up replicated objects that are new in the world, whoever made them.
+net_client_track :: proc(nc: ^Net_Client, ents: ^core.Entities, level := false) {
 	for o in ents.items {
-		if o == nil || o.net_id == 0 {
-			continue
-		}
-		if !core.prefab_param_bool(o.prefab, "replicated", false) {
-			continue
-		}
-		append(&nc.rep, Rep_Entity{obj = o, in_world = o.parent == nil})
+		if o == nil || o.net_id == 0 || o.dead || o.tracked { continue }
+		if !core.prefab_param_bool(o.prefab, "replicated", false) { continue }
+		o.tracked = true
+		append(&nc.rep, Rep_Entity{obj = o, id = o.net_id, kind = sim.hash_u32(o.prefab.name), level = level})
 	}
 }
 
@@ -149,6 +151,8 @@ net_client_send_input :: proc(nc: ^Net_Client, p: ^player.Player) {
 		stance = p.stance_wish,
 		yaw    = p.yaw,
 		pitch  = p.aim_pitch,
+		active = u8(p.select),
+		lean   = i8(p.lean_wish),
 		action     = u8(p.action),
 		action_seq = p.action_seq,
 	})
@@ -157,7 +161,7 @@ net_client_send_input :: proc(nc: ^Net_Client, p: ^player.Player) {
 
 // net_client_poll drains incoming datagrams and applies authoritative state (players +
 // entities). Call once per frame before sending local mutations.
-net_client_poll :: proc(nc: ^Net_Client, dt: f32, ents: ^core.Entities, local_p: ^player.Player) {
+net_client_poll :: proc(nc: ^Net_Client, dt: f32, w: ^core.World, local_p: ^player.Player) {
 	if nc.state == .Disconnected || !nc.has_sock {
 		return
 	}
@@ -180,9 +184,12 @@ net_client_poll :: proc(nc: ^Net_Client, dt: f32, ents: ^core.Entities, local_p:
 			if wok && nc.state != .Connected {
 				nc.my_id = w.id
 				nc.state = .Connected
-				// force a full push of our replicated state so the server has it
+				// Tell the server about what we carry or have made. Level items we never touched
+				// are its business: pushing them would undo what other players did with them.
 				for &rep in nc.rep {
-					rep.last_sent_valid = false
+					st := capture_entity(nc, &rep, local_p)
+					rep.last_sent = st
+					rep.last_sent_valid = rep.level && st.holder == 0 && st.parent == 0
 				}
 				fmt.printfln("net: connected as player %d", w.id)
 			}
@@ -190,7 +197,7 @@ net_client_poll :: proc(nc: ^Net_Client, dt: f32, ents: ^core.Entities, local_p:
 			sn, sok := proto.decode_snapshot(buf[:n])
 			if sok {
 				nc.last_snap = time.tick_now()
-				net_client_apply_snapshot(nc, &sn, ents, local_p)
+				net_client_apply_snapshot(nc, &sn, w, local_p)
 			}
 		}
 	}
@@ -203,7 +210,7 @@ net_client_poll :: proc(nc: ^Net_Client, dt: f32, ents: ^core.Entities, local_p:
 }
 
 @(private)
-net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents: ^core.Entities, local_p: ^player.Player) {
+net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, w: ^core.World, local_p: ^player.Player) {
 	for i in 0 ..< len(nc.snaps) {
 		nc.snaps[i].present = false
 	}
@@ -229,7 +236,7 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 		if !nc.snaps[r.id].present {
 			// Detach owned items (including wrist children) before freeing the remote.
 			for &rep in nc.rep {
-				if player.player_owns_item(r.p, rep.obj) {
+				if rep.obj != nil && player.player_owns_item(r.p, rep.obj) {
 					player.player_forget_item(r.p, rep.obj)
 				}
 			}
@@ -244,9 +251,16 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 	for i in 0 ..< sn.entity_count {
 		st := &sn.entities[i]
 		rep := find_rep(nc, st.id)
-		if rep == nil {
-			continue
+		if rep == nil { // someone spawned it: make our own copy
+			name, known := item_name_of_kind(st.kind)
+			if !st.present || !known { continue }
+			o := core.world_spawn(w, name, core.transform_identity(), st.id)
+			if o == nil { continue }
+			net_client_track(nc, w.ents)
+			rep = find_rep(nc, st.id)
+			if rep == nil { continue }
 		}
+		rep.rev = st.rev
 		if rep.pending {
 			if time.tick_since(rep.pending_deadline) < 0 { // still waiting for our update to echo
 				if !sim.entity_state_eq(st, &rep.last_sent) {
@@ -257,7 +271,7 @@ net_client_apply_snapshot :: proc(nc: ^Net_Client, sn: ^proto.Snapshot_Msg, ents
 				rep.pending = false // timed out; accept authority (sync will retry if needed)
 			}
 		}
-		net_client_apply_entity(nc, rep, st, ents, local_p)
+		net_client_apply_entity(nc, rep, st, w, local_p)
 		rep.last_sent = st^
 		rep.last_sent_valid = true
 	}
@@ -292,7 +306,7 @@ net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8, local_p: ^player.Playe
 @(private)
 find_rep :: proc(nc: ^Net_Client, id: u32) -> ^Rep_Entity {
 	for &rep in nc.rep {
-		if rep.obj.net_id == id {
+		if rep.id == id {
 			return &rep
 		}
 	}
@@ -315,90 +329,61 @@ find_player :: proc(nc: ^Net_Client, local_p: ^player.Player, id: u8) -> ^player
 	return nil
 }
 
+// net_client_apply_entity puts our copy where the server says it is. Same `move` as when the
+// local player does it; if our inventory disagrees about the destination the server wins.
 @(private)
-clear_holder_slots :: proc(nc: ^Net_Client, local_p: ^player.Player, o: ^core.Object) {
-	player.player_forget_item(local_p, o)
-	for r in nc.remotes {
-		player.player_forget_item(r.p, o)
-	}
-}
-
-// net_client_apply_entity makes the local object match the authoritative state: in the world
-// at its placement, or carried in a (local or remote) player's hand.
-@(private)
-net_client_apply_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, st: ^sim.Entity_Net, ents: ^core.Entities, local_p: ^player.Player) {
+net_client_apply_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, st: ^sim.Entity_Net, w: ^core.World, local_p: ^player.Player) {
 	o := rep.obj
+	if o == nil || o.dead { return }
 	if !st.present {
+		if p := player.player_carrying(o); p != nil { player.player_forget_item(p, o) }
+		o.hidden = true
+		o.dead = true
+		rep.obj = nil
 		return
 	}
-	if st.holder == 0 {
-		clear_holder_slots(nc, local_p, o)
-		if !rep.in_world {
-			o.parent = nil
-			o.remove_me = false
-			rep.in_world = true
-			if !core.entities_contains(ents, o) {
-				core.entities_add(ents, o)
-			}
+	now := capture_entity(nc, rep, local_p)
+	if now.holder != st.holder || now.slot != st.slot || now.parent != st.parent || (st.holder == 0 && st.parent == 0 && (now.pos != st.pos || now.yaw != st.yaw)) {
+		to: inventory.Place
+		switch {
+		case st.parent != 0:
+			g := find_rep(nc, st.parent)
+			if g == nil || g.obj == nil { return } // its gun has not arrived yet; next round
+			if st.slot > u8(max(inventory.Attach_Slot)) { return }
+			to = {kind = .Fitted, gun = g.obj, attach = inventory.Attach_Slot(st.slot)}
+		case st.holder != 0:
+			p := find_player(nc, local_p, st.holder)
+			if p == nil { o.hidden = true; return }
+			to = {kind = .Bag, owner = p}
+			if st.slot <= u8(max(player.Slot)) && st.slot != 0 { to.kind, to.slot = .Gear, player.Slot(st.slot) }
+		case:
+			to = {kind = .World, pos = {st.pos[0], st.pos[1], st.pos[2]}, yaw = st.yaw}
 		}
-		o.parent = nil
-		o.transform = core.Transform{
-			position = {st.pos[0], st.pos[1], st.pos[2]},
-			rotation = core.quat_from_yaw(st.yaw),
-			scale    = 1.0,
-		}
-	} else {
-		if holder := find_player(nc, local_p, st.holder); holder != nil {
-			hand := player.Hand.Right if st.hand == 2 else player.Hand.Left
-			if player.player_hand_item(holder, hand) != o {
-				clear_holder_slots(nc, local_p, o)
-				if !player.player_take(holder, o, hand, core.object_net_hold(o)) {
-					// A simultaneous transfer can arrive in either entity order.
-					// Keep it world-rooted until a later snapshot resolves the slot.
-					o.parent = nil
-					o.remove_me = false
-					rep.in_world = true
-					if !core.entities_contains(ents, o) { core.entities_add(ents, o) }
-					return
-				}
-			}
-			if rep.in_world {
-				o.remove_me = true
-				rep.in_world = false
-			}
-		}
+		inventory.force(o, to)
 	}
 	core.object_net_apply(o, st)
 }
 
+BAG_SLOT :: u8(0)
+
 @(private)
 capture_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, local_p: ^player.Player) -> sim.Entity_Net {
 	o := rep.obj
-	st := sim.Entity_Net{id = o.net_id, present = true}
-	holder: u8 = 0
-	if player.player_owns_item(local_p, o) {
-		holder = nc.my_id
-	} else {
-		for r in nc.remotes {
-			if player.player_owns_item(r.p, o) { holder = r.id; break }
-		}
-	}
-	hand: u8 = 0
-	if holder != 0 {
-		if hp := find_player(nc, local_p, holder); hp != nil {
-			if hp.right_hand == o {
-				hand = 2
-			} else if hp.left_hand == o {
-				hand = 1
-			}
-		}
-	}
-	st.holder = holder
-	st.hand = hand
-	if holder == 0 {
-		wt := core.object_world_transform(o)
-		st.pos = {wt.position.x, wt.position.y, wt.position.z}
-		st.yaw = core.quat_yaw(wt.rotation)
+	st := sim.Entity_Net{id = rep.id, kind = rep.kind, rev = rep.rev}
+	if o == nil || o.dead { return st } // present = false
+	st.present = true
+	pl := inventory.current_place(o)
+	switch pl.kind {
+	case .Fitted:
+		st.parent = pl.gun.net_id
+		st.slot = u8(pl.attach)
+	case .Gear, .Bag:
+		st.holder = nc.my_id
+		for r in nc.remotes { if r.p == pl.owner { st.holder = r.id } }
+		st.slot = u8(pl.slot) if pl.kind == .Gear else BAG_SLOT
+	case .World:
+		st.pos = {pl.pos.x, pl.pos.y, pl.pos.z}
+		st.yaw = pl.yaw
 	}
 	core.object_net_capture(o, &st)
 	return st
@@ -406,22 +391,35 @@ capture_entity :: proc(nc: ^Net_Client, rep: ^Rep_Entity, local_p: ^player.Playe
 
 // net_client_sync_entities detects local changes to replicated objects and pushes them to the
 // server (which accepts and rebroadcasts them). Call when connected.
-net_client_sync_entities :: proc(nc: ^Net_Client, ents: ^core.Entities, local_p: ^player.Player) {
-	if nc.state != .Connected {
-		return
-	}
+net_client_sync_entities :: proc(nc: ^Net_Client, w: ^core.World, local_p: ^player.Player) {
+	if nc.state != .Connected { return }
+	net_client_track(nc, w.ents)
 	buf: [proto.MAX_PACKET]u8
-	for &rep in nc.rep {
-		st := capture_entity(nc, &rep, local_p)
-		if rep.last_sent_valid && sim.entity_state_eq(&st, &rep.last_sent) {
+	for i := 0; i < len(nc.rep); {
+		rep := &nc.rep[i]
+		if rep.pending && time.tick_since(rep.resend) > 100 * time.Millisecond && time.tick_since(rep.pending_deadline) < 0 {
+			n := proto.encode_entity_update(buf[:], rep.last_sent)
+			net.send_udp(nc.sock, buf[:n], nc.server)
+			rep.resend = time.tick_now()
+		}
+		gone := rep.obj == nil || rep.obj.dead
+		st := capture_entity(nc, rep, local_p)
+		if gone && (rep.obj == nil || rep.pending && !rep.last_sent.present) { // told everyone
+			rep.obj = nil
+			i += 1
 			continue
 		}
-		n := proto.encode_entity_update(buf[:], st)
-		net.send_udp(nc.sock, buf[:n], nc.server)
-		rep.last_sent = st
-		rep.last_sent_valid = true
-		rep.pending = true
-		rep.pending_deadline = time.tick_add(time.tick_now(), time.Duration(400_000_000))
+		if !(rep.last_sent_valid && sim.entity_state_eq(&st, &rep.last_sent)) {
+			n := proto.encode_entity_update(buf[:], st)
+			net.send_udp(nc.sock, buf[:n], nc.server)
+			rep.last_sent = st
+			rep.last_sent_valid = true
+			rep.pending = true
+			rep.resend = time.tick_now()
+			rep.pending_deadline = time.tick_add(time.tick_now(), time.Duration(400_000_000))
+		}
+		if gone { rep.obj = nil } // the object is freed at the end of this frame
+		i += 1
 	}
 }
 
@@ -448,6 +446,10 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 		rp.stance = s.net.stance
 		rp.mantle = s.net.mantle
 		rp.aiming = s.net.aiming
+		if s.net.active <= u8(player.Slot.Throwable) { player.player_select(rp, player.Slot(s.net.active)) }
+		rp.lean_wish = f32(s.net.lean)
+		lean_update(rp, dt)
+		controls_fit(rp)
 		rp.aim_pitch += (s.net.pitch - rp.aim_pitch) * k
 		if rp.action_seq != s.net.action_seq { // something new happened over there: play it once
 			if s.net.action > u8(player.Action.None) && s.net.action <= u8(max(player.Action)) {
@@ -455,6 +457,7 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 				player.player_action(rp, player.Action(s.net.action))
 				if rp.action == .Fire {
 					// remote shot: fire the weapon's fx subtree (positional sound + flash)
+					controls_remote_shot(rp)
 					core.object_fire_tree(rp.right_hand, &rp.anchor)
 				}
 			}

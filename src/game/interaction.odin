@@ -10,10 +10,13 @@ import rl "vendor:raylib"
 import core "../core"
 import engine "../engine"
 import player "player"
+import objects "objects"
+import inventory "inventory"
 
 Interact_State :: struct {
 	target:     ^core.Object,
 	verb:       string,
+	name:       string,
 	offset:     f32, // prompt height above the target origin (m)
 	has_target: bool,
 }
@@ -55,6 +58,7 @@ interaction_update :: proc(state: ^Interact_State, p: ^player.Player, ents: ^cor
 	state.has_target = best != nil
 	if best != nil {
 		state.verb = best_prompt.verb
+		state.name = core.object_display_name(best)
 		state.offset = best_prompt.offset
 		core.object_highlight(best, true)
 	} else {
@@ -63,7 +67,8 @@ interaction_update :: proc(state: ^Interact_State, p: ^player.Player, ents: ^cor
 
 	// fire the interaction
 	if state.has_target && inp.interact_pressed {
-		if core.object_interact(state.target, actor) {
+		taken := inventory.take(p, state.target) if objects.item_of(state.target) != nil else core.object_interact(state.target, actor)
+		if taken {
 			core.object_highlight(state.target, false)
 			state.target = nil
 			state.has_target = false
