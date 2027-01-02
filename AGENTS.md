@@ -505,11 +505,16 @@ tools/blender/bridge/
   `player_update`, rides the seat socket and plays its `sit_*` clip from `weapon_clips`;
   engine/ambient loops run through `engine.audio_loop` (Music streams). Dev hook:
   `CETO_VEHICLE=vehicle.boat[,drive]`. Vehicle state is local-only for now.
-- **Swimming / wading**: handled by the ocean layer — `sim.move_step` floats the body above
-  `sim.Water_Query` (`p.swim`), `controls` stows the weapon, `anim.odin` chooses `.Swim`
-  (surface crawl) / `.Tread` (upright float) procedurally, `game/wading.odin` adds splash and
-  ripple disturbances. The retargeted PUBG `swim_*` clips are in player.glb but unused (their
-  pose doesn't lie flat; see docs/OCEAN.md / ROADMAP).
+- **Swimming / wading**: `sim.move_step` floats the body above `sim.Water_Query` (`p.swim`)
+  as soon as the water is deeper than the player (`SWIM_DEPTH` 1.73 m); forward input swims
+  toward the camera, aiming the camera down/up dives/rises (Space/Ctrl too). Locomotion is one
+  state machine in `game/player`: `player_locomotion(p)` = `Foot | Swim | Swim_Edge | Vehicle`
+  and `player_caps(p)` is the capability table each system gates on (Swim/Swim_Edge/Vehicle
+  can do nothing but move/interact/exit — no fire, aim, reload, punch, stance, slots, peek).
+  `anim.odin` picks Mixamo clips by state: `swim` (crawl, phase by distance), `tread`
+  (upright float at rest), `swim_edge` (one-shot haul-out when F is pressed at a boat while
+  swimming — `vehicle_boarding` seats the player when it lands), `sit_*` (vehicle seats).
+  `game/wading.odin` adds splashes/ripples; weapon is stowed automatically while swimming.
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).

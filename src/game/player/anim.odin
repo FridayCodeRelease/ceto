@@ -18,7 +18,7 @@ Clip_Id :: enum {
 	Crouch_Idle, Prone_Idle, Prone_Crawl,
 	Jump, Run_Stop, Climb,
 	Punch, Impact, Fire,
-	Swim_Idle, Swim_Fwd, Swim_Back, Swim_Left, Swim_Right,
+	Swim, Swim_Tread, Swim_Edge,
 }
 
 // `dist`: metres travelled per cycle, measured from the planted foot. Phase advances by
@@ -46,11 +46,24 @@ CLIP_INFO := [Clip_Id]Clip_Info{
 	.Punch       = {"punch", 0.867, 0},
 	.Impact      = {"impact", 0.717, 0},
 	.Fire        = {"fire", 0.15, 0},
-	.Swim_Idle   = {"swim_idle", 3.92, 0},
-	.Swim_Fwd    = {"swim_fwd", 1.83, 1.7},
-	.Swim_Back   = {"swim_back", 2.00, 1.5},
-	.Swim_Left   = {"swim_left", 1.83, 1.5},
-	.Swim_Right  = {"swim_right", 1.83, 1.5},
+	// Mixamo swim cycles: `dist` is a tuned stride (the mocap covers ~2 m per slow cycle;
+	// we play it a little faster so a 2 m/s swimmer still looks like they are moving).
+	.Swim        = {"swim", 4.517, 4.4},
+	.Swim_Tread  = {"tread", 3.0, 0},
+	.Swim_Edge   = {"swim_edge", 5.0, 2.8},
+}
+
+// The clips are authored with the model origin at the ground; lift them so the body sits in
+// the surface (the player's anchor is SWIM_FLOAT below the waterline).
+SWIM_FLOAT_OFFSET  :: f32(0.70)
+TREAD_FLOAT_OFFSET :: f32(0.17)
+
+// Water depth under the swimmer (water surface - sea/river bed), 0 on a dry level.
+@(private)
+swim_depth :: proc(p: ^Player) -> f32 {
+	if p.water.height == nil { return 0 }
+	return p.water.height(p.water.ctx, p.render_pos.x, p.render_pos.z) -
+		core.terrain_height_at(p.terrain, p.render_pos.x, p.render_pos.z)
 }
 
 Motion :: enum {
@@ -62,6 +75,7 @@ Motion :: enum {
 	Prone,
 	Swim,  // flat in the water, going somewhere
 	Tread, // upright, staying afloat
+	Board, // hauling out of the water onto a boat
 	Seat,  // sat in a vehicle
 }
 
@@ -448,16 +462,20 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 	heading := a.heading
 	half_life := config.ANIM_HALF_LIFE
 	rematch := false // look for the best-fitting point in the stride
-	switch {
-	case p.vehicle_obj != nil:      motion = .Seat;  half_life = 0.09
-	case p.mantle.phase == .Climb: motion = .Climb; half_life = 0.07
-	case p.mantle.phase == .Reach: motion = .Reach; half_life = 0.035
-	case p.swim:
+	switch player_locomotion(p) {
+	case .Vehicle:   motion = .Seat;  half_life = 0.09
+	case .Swim_Edge: motion = .Board; half_life = 0.12
+	case .Swim: // locomotion changes: tread in place, swim when going somewhere
 		fast := hspd + (abs(p.velocity.y) if hspd > 0.35 else 0) // bobbing and sinking are not swimming
 		motion = .Swim if fast > (0.45 if a.motion == .Swim else 0.8) else .Tread
 		half_life = 0.16
-	case p.stance == .Prone:       motion = .Prone; half_life = 0.09
-	case !p.grounded:              motion = .Air;   half_life = 0.04
+	case .Foot:
+		switch {
+		case p.mantle.phase == .Climb: motion = .Climb; half_life = 0.07
+		case p.mantle.phase == .Reach: motion = .Reach; half_life = 0.035
+		case p.stance == .Prone:       motion = .Prone; half_life = 0.09
+		case !p.grounded:              motion = .Air;   half_life = 0.04
+		}
 	}
 	if a.motion == .Prone && motion == .Ground { half_life = 0.09 }
 	if motion == .Air { a.vy = p.velocity.y }
@@ -543,28 +561,24 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 		pose = climbing(p)
 		a.ik_scale = engine.smoothstep(0.72, 1, climb_u(p))
 	case .Swim:
-		// Until there is a real swimming clip: the crawl, lifted off the ground, stretched out and
-		// pointed where the body is going.
+		// forward stroke (mixamo crawl), played by distance
 		pace := rl.Vector3Length(p.velocity)
-		a.phase = engine.fmod_f(a.phase + (0.35 + 0.22 * pace) * dt, 1)
-		still := sample_time(p, .Prone_Idle, 0)
-		pose = sample(p, .Prone_Crawl, a.phase)
-		flat := engine.local_blend(&still, &pose, 0.9)
-		pose = flat
-		a.swim_pitch = approach(a.swim_pitch, clamp(engine.atan2_f(p.velocity.y, max(hspd, 0.3)), -1.2, 1.2) if abs(p.velocity.y) > 0.5 else 0.10, 6, dt)
+		a.phase = engine.fmod_f(a.phase + pace * dt / max(CLIP_INFO[.Swim].dist, 0.5), 1)
+		pose = sample(p, .Swim, a.phase)
+		pose.root.y += SWIM_FLOAT_OFFSET
+		// diving and surfacing tilt the body along the look direction
+		a.swim_pitch = approach(a.swim_pitch, clamp(engine.atan2_f(p.velocity.y, max(hspd, 0.3)), -1.2, 1.2) if abs(p.velocity.y) > 0.5 else 0.0, 6, dt)
 		tilt := engine.quat_axis({1, 0, 0}, -a.swim_pitch)
 		pose.rot[p.bone.hips] = engine.quat_unit(tilt * pose.rot[p.bone.hips])
-		pose.root.y += 1.02 + 0.03 * engine.sin_f(a.phase * 2 * engine.PI)
+	case .Board:
+		// swim up to the gunwale and haul out (one-shot; the vehicle seats us when it ends)
+		u := clamp(p.board_t / max(p.board_dur, 0.1), 0, 1)
+		pose = sample(p, .Swim_Edge, u)
+		a.ik_scale = 0
 	case .Tread:
-		a.phase = engine.fmod_f(a.phase + 0.55 * dt, 1)
-		still := sample_time(p, .Idle, 0)
-		kick := sample(p, .Walk, a.phase)
-		pose = engine.local_blend(&still, &kick, 0.75)
-		for h in HANDS { // arms out, sculling
-			side: f32 = 1 if h == .Left else -1
-			wave := 0.28 * engine.sin_f(a.phase * 2 * engine.PI + 0.6 * side)
-			pose.rot[p.bone.shoulder[h]] = engine.quat_unit(engine.quat_axis({0, 0, 1}, side * (0.50 + wave)) * pose.rot[p.bone.shoulder[h]])
-		}
+		a.phase = engine.fmod_f(a.phase + dt / CLIP_INFO[.Swim_Tread].dur, 1)
+		pose = sample(p, .Swim_Tread, a.phase)
+		pose.root.y += TREAD_FLOAT_OFFSET
 	case .Prone:
 		step := hspd * dt / CLIP_INFO[.Prone_Crawl].dist
 		a.phase = engine.fmod_f(a.phase + (-step if bv.y < -0.05 else step), 1)
@@ -582,7 +596,7 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 		}
 		a.ik_scale = 0
 	}
-	if motion == .Swim || motion == .Tread { a.ik_scale = 0 }
+	if motion == .Swim || motion == .Tread || motion == .Board { a.ik_scale = 0 }
 
 	// ---- turn the lower body ----
 	if changed && motion == .Ground {

@@ -82,8 +82,10 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	cam.vert = ct.settings.vertical
 	if p.sights && zoom > 1 { cam.sens *= 1 / (zoom * hold_zoom_or_one(ct)) }
 	engine.camera_orbit(cam, inp.mouse_delta)
+	mode := player.player_locomotion(p)
+	caps := player.player_caps(p)
 	// ---- riding a vehicle: the inputs drive it instead of the body ----
-	if p.vehicle_obj != nil {
+	if mode == .Vehicle {
 		if p.vehicle_driver {
 			vehicle.vehicle_drive_input(p.vehicle_obj, inp.move.y, inp.move.x)
 		} else {
@@ -95,13 +97,13 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 		return
 	}
 	player.player_select_stance(p, inp)
-	if !p.swim { slots_update(p, inp) }
+	if caps.slots { slots_update(p, inp) }
 	// both hands are busy swimming: put the weapon away, and take it out again on the beach
-	if p.swim && p.select != .None {
+	if mode == .Swim && p.select != .None {
 		was := p.select
 		player.player_select(p, .None)
 		ct.swim_slot = was
-	} else if !p.swim && ct.swim_slot != .None && p.grounded {
+	} else if mode != .Swim && ct.swim_slot != .None && p.grounded {
 		player.player_select(p, ct.swim_slot)
 		ct.swim_slot = .None
 	}
@@ -110,37 +112,44 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 		ct.fire_cool, ct.burst_left, ct.shots = 0, 0, 0
 		ct.reloading = false
 	}
-	busy := p.swim || p.action == .Reload || p.mantle.phase != .None || player.player_swapping(p)
+	busy := !caps.fire || p.action == .Reload || p.mantle.phase != .None || player.player_swapping(p)
 
 	// ---- aim ----
-	if inp.secondary_down {
-		if inp.secondary_pressed { ct.aim_held = 0 }
-		ct.aim_held += dt
-	} else if ct.aim_held > 0 {
-		if ct.aim_held < config.AIM_TAP_TIME && armed { ct.want_sights = !ct.want_sights }
+	if caps.aim {
+		if inp.secondary_down {
+			if inp.secondary_pressed { ct.aim_held = 0 }
+			ct.aim_held += dt
+		} else if ct.aim_held > 0 {
+			if ct.aim_held < config.AIM_TAP_TIME && armed { ct.want_sights = !ct.want_sights }
+			ct.aim_held = 0
+		}
+		holding_aim := inp.secondary_down && ct.aim_held > config.AIM_TAP_TIME
+		moving := inp.move != {}
+		if !armed || holding_aim || (inp.run && moving && !p.sights) || p.mantle.phase != .None { ct.want_sights = false }
+		p.sights = ct.want_sights && !busy
+		p.aiming = armed && !busy && (inp.secondary_down || p.sights)
+	} else {
 		ct.aim_held = 0
+		ct.want_sights = false
+		p.sights = false
+		p.aiming = false
 	}
-	holding_aim := inp.secondary_down && ct.aim_held > config.AIM_TAP_TIME
-	moving := inp.move != {}
-	if !armed || holding_aim || (inp.run && moving && !p.sights) || p.mantle.phase != .None { ct.want_sights = false }
-	p.sights = ct.want_sights && !busy
-	p.aiming = armed && !busy && (inp.secondary_down || p.sights)
 
 	// ---- peek ----
-	p.lean_wish = inp.peek if p.stance != .Prone && p.mantle.phase == .None && !p.swim && p.gait != .Sprint else 0
+	p.lean_wish = inp.peek if caps.peek && p.stance != .Prone && p.mantle.phase == .None && p.gait != .Sprint else 0
 	lean_update(p, dt)
 
 	// ---- gait ----
 	p.gait = .Run
-	if inp.walk { p.gait = .Walk } else if inp.run && !p.aiming && p.raise_t <= 0 && (!busy || p.swim) { p.gait = .Sprint }
+	if inp.walk { p.gait = .Walk } else if inp.run && !p.aiming && p.raise_t <= 0 && caps.sprint && (!busy || !caps.fire) { p.gait = .Sprint }
 
 	// ---- fire ----
 	ct.since_shot += dt
 	if ct.since_shot > config.RECOIL_RESET { ct.shots = 0; ct.side_bias = 0 }
 	ct.fire_cool -= dt
-	if armed && inp.fire_mode_pressed && core.object_param(p.right_hand, "fire_mode", "semi") == "auto" { gun.semi = !gun.semi }
-	if armed && inp.zero != 0 { gun.zero = clamp(gun.zero + f32(inp.zero) * config.ZERO_STEP, 100, config.ZERO_MAX) }
-	if armed && !busy {
+	if caps.fire && armed && inp.fire_mode_pressed && core.object_param(p.right_hand, "fire_mode", "semi") == "auto" { gun.semi = !gun.semi }
+	if caps.fire && armed && inp.zero != 0 { gun.zero = clamp(gun.zero + f32(inp.zero) * config.ZERO_STEP, 100, config.ZERO_MAX) }
+	if caps.fire && armed && !busy {
 		mode := core.object_param(p.right_hand, "fire_mode", "semi")
 		want := inp.primary_pressed
 		switch {
@@ -168,10 +177,10 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 		}
 	} else {
 		ct.burst_left = 0
-		if !armed && p.right_hand == nil && inp.primary_pressed && !busy { player.player_action(p, .Punch) }
+		if caps.fire && !armed && p.right_hand == nil && inp.primary_pressed && !busy { player.player_action(p, .Punch) }
 	}
-	if inp.reload_pressed && armed && !busy { start_reload(ct, p, gun) }
-	if inp.impact_pressed { player.player_action(p, .Impact) }
+	if caps.reload && inp.reload_pressed && armed && !busy { start_reload(ct, p, gun) }
+	if caps.impact && inp.impact_pressed { player.player_action(p, .Impact) }
 
 	// rounds go in when the reload finishes; being hit or swapping guns cancels it
 	if ct.reloading && p.action != .Reload {

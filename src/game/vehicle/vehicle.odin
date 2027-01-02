@@ -155,6 +155,7 @@ vehicle_prompt :: proc(o: ^core.Object, actor: ^core.Object) -> core.Interact_Pr
 	if actor == nil || actor.payload == nil { return {} }
 	pl := (^player.Player)(actor.payload)
 	range := core.object_param_f32(o, "interact_range", 3.2)
+	if pl.board_obj != nil { return {} } // already hauling out of the water onto it
 	if pl.vehicle_obj == o {
 		return core.Interact_Prompt{verb = "EXIT", range = range, offset = 1.2, ok = true}
 	}
@@ -172,8 +173,32 @@ vehicle_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 		vehicle_exit(o, pl)
 		return true
 	}
-	if pl.vehicle_obj != nil { return false }
+	if pl.vehicle_obj != nil || pl.board_obj != nil { return false }
+	// a swimmer has to haul out of the water first (Swimming To Edge clip), then sits down
+	if player.player_locomotion(pl) == .Swim {
+		pl.board_obj = o
+		pl.board_t = 0
+		pl.board_dur = BOARD_TIME
+		pl.velocity = {}
+		pl.mantle = {}
+		pl.action = .None
+		return true
+	}
 	return vehicle_enter(o, pl)
+}
+
+// How long the swim-up-and-climb-in animation takes (the clip is played over this).
+BOARD_TIME :: f32(2.4)
+
+// vehicle_boarding advances a swimmer's climb into a boat and seats them when it lands.
+vehicle_boarding :: proc(pl: ^player.Player, dt: f32) {
+	if pl == nil || pl.board_obj == nil { return }
+	pl.board_t += dt
+	if pl.board_t < pl.board_dur { return }
+	o := pl.board_obj
+	pl.board_obj = nil
+	pl.board_t = 0
+	if o.classname == VEHICLE { vehicle_enter(o, pl) }
 }
 
 // vehicle_enter seats a player on the first free seat (driver first).

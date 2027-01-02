@@ -242,7 +242,12 @@ main :: proc() {
 	shot_frame := 90
 	if fv := os.get_env_alloc("CETO_FRAME", context.allocator); len(fv) > 0 { shot_frame, _ = strconv.parse_int(fv) }
 	aim_dev := len(os.get_env_alloc("CETO_AIM", context.allocator)) > 0
-	auto_pick := len(os.get_env_alloc("CETO_AUTOPICK", context.allocator)) > 0
+	// CETO_AUTOPICK[=<frame>] fires Interact once (default frame 20)
+	auto_pick := -1
+	if pv := os.get_env_alloc("CETO_AUTOPICK", context.allocator); len(pv) > 0 {
+		auto_pick = 20
+		if n, ok := strconv.parse_int(string(pv)); ok { auto_pick = n }
+	}
 	grip_debug := len(os.get_env_alloc("CETO_GRIP_DEBUG", context.allocator)) > 0
 	// CETO_FIRE=<frame> fires the held weapon on that frame (headless flash/sound test)
 	fire_dev := -1
@@ -288,7 +293,7 @@ main :: proc() {
 			inp.move = rl.Vector2{0, 1}
 			inp.run = true
 		}
-		if auto_pick && frame == 20 {
+		if auto_pick >= 0 && frame == auto_pick {
 			inp.interact_pressed = true // synthetic interact for headless pickup test
 		}
 		if fire_dev >= 0 && frame == fire_dev {
@@ -344,11 +349,12 @@ main :: proc() {
 		body_buf: [sim.STATE_PLAYERS_MAX]sim.Body
 		bodies := game.net_client_bodies(&nc, body_buf[:])
 		for _ in 0 ..< steps {
-			if p.vehicle_obj == nil {
+			if p.vehicle_obj == nil && p.board_obj == nil {
 				player.player_update(&p, &cam, terrain, bodies, inp, config.FIXED_DT)
 			}
 			vehicle.vehicles_step(&ents, terrain, config.FIXED_DT)
 		}
+		vehicle.vehicle_boarding(&p, frame_dt)
 		vehicle.vehicles_sync_riders(&ents)
 		water.focus(cam.cam.position if eye_on else p.render_pos)
 		water.begin_frame(frame_dt)

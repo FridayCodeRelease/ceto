@@ -120,8 +120,9 @@ See AGENTS.md §18 ("How we work") for the reasoning.
 - Follow-ups: vehicle state replication (protocol), move drivable boats onto `sim.Hull`
   buoyancy + server step, collision with props/players beyond terrain height, per-vehicle
   engine samples, passenger seats for remote players, horn input.
-- Swims via the ocean layer (`p.swim`, procedural `.Swim`/`.Tread`); the retargeted PUBG
-  `swim_*` clips in player.glb are unused for now (pose doesn't lie flat when retargeted).
+- Swimming is a locomotion state (`Foot | Swim | Swim_Edge | Vehicle` + `player_caps` table):
+  Mixamo `swim` / `tread` clips for open water (dive/rise by camera aim), `swim_edge` plays
+  when F boards a boat from the water, then the seat clip takes over.
 
 ## Ocean
 

@@ -29,6 +29,45 @@ Hand :: enum {
 	Right,
 }
 
+// What the body is doing right now. One place decides it; gameplay asks for capabilities.
+Locomotion :: enum u8 {
+	Foot,
+	Swim,
+	Swim_Edge, // climbing out of the water onto something (boat)
+	Vehicle,
+}
+
+// What the body may do in a locomotion state. Systems gate on these, never on the state
+// itself: swimming has hands full (no weapon, no stance, no peeking), a driver has hands full.
+Capabilities :: struct {
+	stance:  bool, // crouch / prone
+	aim:     bool, // shoulder / sights
+	fire:    bool, // shoot and punch
+	reload:  bool,
+	slots:   bool, // switch / holster items
+	peek:    bool,
+	sprint:  bool,
+	impact:  bool, // flinch reaction
+}
+
+CAPS := [Locomotion]Capabilities{
+	.Foot      = {stance = true, aim = true, fire = true, reload = true, slots = true, peek = true, sprint = true, impact = true},
+	.Swim      = {}, // swim, dive/rise and climb out — nothing else
+	.Swim_Edge = {}, // hauling out onto a boat: hands busy
+	.Vehicle   = {}, // drive / exit — nothing else
+}
+
+player_locomotion :: proc(p: ^Player) -> Locomotion {
+	if p.vehicle_obj != nil { return .Vehicle }
+	if p.board_obj != nil { return .Swim_Edge }
+	if p.swim { return .Swim }
+	return .Foot
+}
+
+player_caps :: proc(p: ^Player) -> Capabilities {
+	return CAPS[player_locomotion(p)]
+}
+
 // One-shot upper-body actions. Replicated by value, so append only.
 Action :: enum u8 {
 	None,
@@ -87,6 +126,9 @@ Player :: struct {
 	vehicle_seat:   int,
 	vehicle_driver: bool,
 	ride_clip:      string, // seated clip name (weapon_clips)
+	board_obj:      ^core.Object, // vehicle we are hauling out of the water onto
+	board_t:        f32,
+	board_dur:      f32,
 
 	// ---- actions ----
 	action:      Action,
@@ -357,10 +399,14 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 
 // Capture toggles once per rendered frame (not once per catch-up sim step).
 player_select_stance :: proc(p: ^Player, inp: engine.Input) {
-	if p.swim { // Space up, crouch down, for as long as they are held
+	switch player_locomotion(p) {
+	case .Swim: // Space up, crouch down, for as long as they are held
 		p.stance_wish = .Crouch if inp.crouch_down else .Standing
 		if inp.jump_down { p.jump_buffer = config.PLAYER_JUMP_BUFFER; p.jump_sent = 0.05 }
 		return
+	case .Swim_Edge, .Vehicle:
+		return
+	case .Foot:
 	}
 	if inp.prone_pressed {
 		p.stance_wish = .Standing if p.stance_wish == .Prone else .Prone
@@ -393,7 +439,7 @@ player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 		weapon_advance(p, dt)
 		local := anim_evaluate(p, dt)      // what the body wants to do
 		engine.pose_from_local(&p.pose, &local)
-		if p.vehicle_obj == nil && !p.swim {
+		if player_locomotion(p) == .Foot {
 			legs_solve(p, dt)              // feet meet the ground and stay put
 			if weapon_held(p) != nil || p.weapon.weight > 0 {
 				weapon_solve(p)            // chest, head, gun, both hands

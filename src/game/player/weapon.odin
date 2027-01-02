@@ -78,7 +78,7 @@ weapon_advance :: proc(p: ^Player, dt: f32) {
 	w := &p.weapon
 	o := weapon_held(p)
 	if o != nil { w.prefab = o.prefab }
-	want: f32 = 1 if o != nil && p.mantle.phase == .None && !p.swim else 0
+	want: f32 = 1 if o != nil && p.mantle.phase == .None && player_locomotion(p) == .Foot else 0
 	if player_swapping(p) && p.active != p.select { want = 0 } // going away
 	step := dt / (config.WEAPON_SWAP_TIME * 0.5 if player_swapping(p) else config.GRIP_BLEND_TIME)
 	w.weight = clamp(w.weight + clamp(want - w.weight, -step, step), 0, 1)

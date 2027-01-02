@@ -30,14 +30,15 @@ MOVE_GROUND_SNAP   :: f32(0.35) // only sticks a player who was already walking 
 MOVE_MAX_SLOPE_DEG :: f32(40.0)
 
 // ---- water -----------------------------------------------------------------
-SWIM_DEPTH    :: f32(1.32) // water this far above the feet lifts you off them
-SWIM_STAND    :: f32(1.18) // and this much lets you stand again
+SWIM_DEPTH    :: f32(1.73) // deeper than the player is tall: the floor is out of reach -> tread
+SWIM_STAND    :: f32(1.55) // and this much lets you stand again (hysteresis)
 SWIM_FLOAT    :: f32(1.42) // feet hang this far below the surface: eyes and mouth out
 SWIM_SPEED    :: f32(2.0)
 SWIM_SPRINT   :: f32(3.1)
 SWIM_ACCEL    :: f32(7.0)
 SWIM_RISE     :: f32(1.9)  // Space / crouch: straight up and down
 SWIM_MAX_DOWN :: f32(0.35) // looking down at least this steeply (rad) while swimming forward dives
+SWIM_BAND     :: f32(0.22) // camera aim this close to level neither dives nor rises
 WADE_SLOW     :: f32(0.55) // speed left when the water is nearly at swimming depth
 
 BODY_RADIUS :: f32(0.34)
@@ -266,15 +267,18 @@ swim_step :: proc(m: ^Move_State, terrain: Terrain_Procs, bodies: []Body, inp: M
 	if wl > 1 { wx /= wl; wz /= wl }
 	ahead := wx * fx + wz * fz
 	speed := SWIM_SPRINT if inp.gait == .Sprint && ahead > 0.6 else SWIM_SPEED
-	// swimming forward goes where you look, down or up
+	// the camera looks along the swim direction; looking down dives, looking up rises
 	sink := water - SWIM_FLOAT - m.pos.y // + = deeper than floating
-	at_top := sink < 0.30
+	at_top := sink < 0.45
 	pitch := inp.pitch
 	if at_top && pitch > -SWIM_MAX_DOWN { pitch = 0 } // stay on the surface unless you mean it
+	if abs_f(pitch) < SWIM_BAND { pitch = 0 }          // a level look floats in place
 	flat := lerp_f(1, cos_f(pitch), clamp_f(ahead, 0, 1))
-	want := Vec3{wx * speed * flat, sin_f(pitch) * speed * clamp_f(ahead, -1, 1), wz * speed * flat}
-	if inp.jump { want.y = SWIM_RISE }
-	if inp.stance != .Standing { want.y = -SWIM_RISE }
+	vertical := sin_f(pitch)
+	if inp.jump { vertical = 1 } else if inp.stance != .Standing { vertical = -1 }
+	if at_top && vertical > 0 { vertical = 0 } // the surface is a lid, not a launch pad
+	vrate := SWIM_RISE if (inp.jump || inp.stance != .Standing) else speed
+	want := Vec3{wx * speed * flat, clamp_f(vertical, -1, 1) * vrate, wz * speed * flat}
 	k := clamp_f(SWIM_ACCEL * dt / max(speed, 0.5), 0, 1)
 	m.vel.x += (want.x - m.vel.x) * k
 	m.vel.z += (want.z - m.vel.z) * k

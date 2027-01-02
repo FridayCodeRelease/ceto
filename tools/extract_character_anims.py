@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""extract_character_anims.py — retarget the PUBG swimming clips and vehicle seat clips onto
-the ceto player rig and append them to player.glb.
+"""extract_character_anims.py — retarget the PUBG vehicle seat clips onto the ceto player
+rig and append them to player.glb (swimming comes from Mixamo clips via add_clip.py).
 
-    swim_idle swim_fwd swim_back swim_left swim_right
     sit_boat_driver sit_boat_passenger sit_car_driver sit_car_passenger
 
     UMODEL=/tmp/UEViewer/umodel PAKS=<paks> python3 tools/extract_character_anims.py [clip ...]
@@ -17,14 +16,8 @@ STAGE = Path("/tmp/char_anims")
 REF = Path("/tmp/weapon_anims/ref.psk")
 ADD = ROOT / "tools/blender/add_psa_clip.py"
 
-SWIM = "Animations/Battlegrounds/Anims/Swimming/"
 VEH = "Animations/Battlegrounds/Anims/Vehicle/"
 CLIPS = {
-    "swim_idle":  SWIM + "Swim_Idle",
-    "swim_fwd":   SWIM + "Swim_F",
-    "swim_back":  SWIM + "Swim_B",
-    "swim_left":  SWIM + "Swim_L",
-    "swim_right": SWIM + "Swim_R",
     "sit_boat_driver":     VEH + "Boat/Vehicle_Boat_Driver",
     "sit_boat_passenger":  VEH + "Boat/Vehicle_Boat_Passenger1_Unarmed_Idle",
     "sit_car_driver":      VEH + "Dacia/Vehicle_Dacia_Driver",

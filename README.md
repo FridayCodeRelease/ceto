@@ -27,7 +27,7 @@ Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Sh
 (tap again to leave), **Shift** in the sights = hold breath, **B** automatic / single, **Page Up / Page Down** sight distance,
 **Q / E** peek, **1 2 3 4 5** long gun, long gun, sidearm, melee, throwable (wheel cycles), **X** holster,
 **Alt** free look, **R** reload, **F** pick up / interact, **H** impact reaction, **G** drop, **M** map,
-**Tab** inventory (drag and drop; right click equips, fits or drops), **,** spawn tool (testbed and cove), **[ ]** weather (cove). In the water: look where you want to swim, **Space** up, **C** down,
+**Tab** inventory (drag and drop; right click equips, fits or drops), **,** spawn tool (testbed and cove), **[ ]** weather (cove). In the water: look where you want to swim, aim up/down to rise/dive (**Space** up, **C** down), **F** to climb into a boat,
 **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the

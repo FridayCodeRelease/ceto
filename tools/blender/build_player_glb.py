@@ -45,6 +45,9 @@ CLIPS = [
     ("fire", "firing rifle.fbx"),
     ("reload", "reloading.fbx"),
     ("climb_ledge", "Climbing_Ledge.fbx"),
+    ("swim", "Swimming.fbx"),
+    ("tread", "Treading Water.fbx"),
+    ("swim_edge", "Swimming To Edge.fbx"),
 ]
 
 # The armature object's scale on import; baked out below and applied to the bone-local
