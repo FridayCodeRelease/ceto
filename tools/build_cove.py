@@ -256,6 +256,7 @@ def manifest():
     put('item.ak47', 1.5, -2, yaw=1, name='gun_ak47')
     put('prop.piles', 20, 24, name='piles')
     put('prop.rowboat', -16, 38, yaw=.5, y=0); put('prop.rowboat', 30, 66, yaw=2.4, y=0)
+    put('vehicle.boat', -3.0, 29.5, yaw=.35, y=0, name='boat_beach')  # swim out from the beach and hop in
     for x, z in ((4, 46), (6.2, 47.5), (-34, 74)): put('prop.crate', x, z, yaw=x, y=0)
     for x, z in ((-3, 40), (-4.4, 41), (26, 52)): put('prop.barrel', x, z, yaw=x*2, y=0)
     for x, z in ((-40, 120), (45, 130), (0, 210), (190, 60)): put('prop.buoy', x, z, y=0)

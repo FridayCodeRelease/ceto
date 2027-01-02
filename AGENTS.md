@@ -502,7 +502,10 @@ tools/blender/bridge/
   `water.height` with wave-slope tilt and push a wake via `water.disturb` (the ocean's
   own `sim.Hull`/buoyancy path in `game/test_hull.odin` is the fuller hull physics still to
   fold in). F boards the nearest vehicle (driver seat first) / exits; a seated player skips
-  `player_update`, rides the seat socket and plays its `sit_*` clip from `weapon_clips`;
+  `player_update`, rides the seat socket and plays its seat clip from `weapon_clips`
+  (drivers use the Mixamo `drive` clip — seated facing forward, hands on the wheel — and
+  passengers the `sit_*` clips; seat sockets are the floor point under the seat so the clip
+  lines up with the wheel);
   engine/ambient loops run through `engine.audio_loop` (Music streams). Dev hook:
   `CETO_VEHICLE=vehicle.boat[,drive]`. Vehicle state is local-only for now.
 - **Swimming / wading**: `sim.move_step` floats the body above `sim.Water_Query` (`p.swim`)

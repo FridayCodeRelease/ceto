@@ -48,6 +48,7 @@ CLIPS = [
     ("swim", "Swimming.fbx"),
     ("tread", "Treading Water.fbx"),
     ("swim_edge", "Swimming To Edge.fbx"),
+    ("drive", "Driving.fbx"),
 ]
 
 # The armature object's scale on import; baked out below and applied to the bone-local

@@ -46,14 +46,22 @@ obj.data.update()
 stem = os.path.splitext(os.path.basename(OUT))[0]
 obj.name = 'mesh.' + stem; obj.data.name = 'mesh.' + stem
 
+# index every exported diffuse texture by lowercase name (they live in nested folders)
+index = {}
+if TEXDIR and os.path.isdir(TEXDIR):
+    for root, _dirs, files in os.walk(TEXDIR):
+        for f in files:
+            if f.lower().endswith("_d.png") and "examplecontent" not in root.lower():
+                index.setdefault(f.lower(), os.path.join(root, f))
+
 for i, mat in enumerate(obj.data.materials):
     if mat is None: continue
     mat.use_nodes = True
     nt = mat.node_tree; bsdf = nt.nodes.get('Principled BSDF')
     tex_path = MAP.get(i, "")
     if not tex_path and TEXDIR:
-        cand = os.path.join(TEXDIR, mat.name + "_D.png")
-        if os.path.exists(cand): tex_path = cand
+        cand = index.get((mat.name + "_D.png").lower(), "")
+        if cand: tex_path = cand
     if tex_path and os.path.exists(tex_path):
         tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(tex_path)
         if bsdf: nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])

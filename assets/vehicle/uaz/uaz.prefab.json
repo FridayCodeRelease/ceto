@@ -17,15 +17,15 @@
     "start": "assets/audio/vehicle/engine/start_01.wav",
     "horn": "assets/audio/vehicle/common/horn.wav",
     "seats": "4",
-    "seat_clips": "sit_car_driver,sit_car_passenger,sit_car_passenger,sit_car_passenger"
+    "seat_clips": "drive,sit_car_passenger,sit_car_passenger,sit_car_passenger"
   },
   "sockets": [
     {
       "name": "socket.seat.driver",
       "position": [
-        0.42,
-        0.86,
-        0.42
+        0.4,
+        0.6,
+        0.2
       ],
       "rotation": [
         0,
@@ -38,9 +38,9 @@
     {
       "name": "socket.seat.passenger1",
       "position": [
-        -0.42,
-        0.86,
-        0.42
+        -0.4,
+        0.6,
+        0.2
       ],
       "rotation": [
         0,
@@ -53,9 +53,9 @@
     {
       "name": "socket.seat.passenger2",
       "position": [
-        0.42,
-        0.86,
-        -0.72
+        0.4,
+        0.6,
+        -0.85
       ],
       "rotation": [
         0,
@@ -68,9 +68,9 @@
     {
       "name": "socket.seat.passenger3",
       "position": [
-        -0.42,
-        0.86,
-        -0.72
+        -0.4,
+        0.6,
+        -0.85
       ],
       "rotation": [
         0,

@@ -77,7 +77,8 @@ assets/                  authored assets, one folder per prefab (mirrors src/)
                          (driven by the weapon's fire tree; tracer impact drives decals)
   audio/weapon/<stem>/   weapon shot takes (fire_NN.wav, fire_suppressed_01.wav)
   audio/impact/          terrain bullet-impact takes (synthesised)
-  vehicle/               driveable PUBG vehicles: boat, dacia, uaz, buggy (prefab + glb)
+  vehicle/               driveable PUBG vehicles: boat, dacia, uaz, buggy (prefab + textured glb);
+                         the cove has a PG-117 moored by the beach
   audio/vehicle/         engine loops/start + water/skid/crash + horn
   spawn/player/          spawn.player marker prefab (capsule; invisible in-game)
   world/testbed/         testbed level: testbed.glb + .prefab.json + .height + .world.json

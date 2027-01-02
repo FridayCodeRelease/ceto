@@ -24,26 +24,26 @@ VEHICLES = {
         params=dict(max_speed=19, accel=5.0, turn_rate=1.15, reverse=0.4, drag=1.1, float_y=0.0,
                     engine="assets/audio/vehicle/engine/rpm_1000.wav", engine_idle="assets/audio/vehicle/engine/idle.wav",
                     ambient="assets/audio/vehicle/common/water_loop.wav", start="assets/audio/vehicle/engine/start_01.wav",
-                    seats="2", seat_clips="sit_boat_driver,sit_boat_passenger"),
-        seats=[("socket.seat.driver", (0.30, 0.38, 0.75)), ("socket.seat.passenger1", (-0.30, 0.38, -0.35))],
+                    seats="2", seat_clips="drive,sit_boat_passenger"),
+        seats=[("socket.seat.driver", (0.0, 0.24, 0.60)), ("socket.seat.passenger1", (-0.30, 0.22, -0.50))],
     ),
     "dacia": dict(
         pkg="Vehicles/Dacia/Dacia_Mesh", name="Dacia", drive="car",
         params=dict(max_speed=26, accel=6.5, turn_rate=1.45, reverse=0.35, drag=1.2,
                     engine="assets/audio/vehicle/engine/rpm_1500.wav", engine_idle="assets/audio/vehicle/engine/idle.wav",
                     start="assets/audio/vehicle/engine/start_01.wav", horn="assets/audio/vehicle/common/horn.wav",
-                    seats="4", seat_clips="sit_car_driver,sit_car_passenger,sit_car_passenger,sit_car_passenger"),
-        seats=[("socket.seat.driver", (0.38, 0.52, 0.05)), ("socket.seat.passenger1", (-0.38, 0.52, 0.05)),
-               ("socket.seat.passenger2", (0.38, 0.52, -0.78)), ("socket.seat.passenger3", (-0.38, 0.52, -0.78))],
+                    seats="4", seat_clips="drive,sit_car_passenger,sit_car_passenger,sit_car_passenger"),
+        seats=[("socket.seat.driver", (0.36, 0.30, -0.10)), ("socket.seat.passenger1", (-0.36, 0.30, -0.10)),
+               ("socket.seat.passenger2", (0.36, 0.30, -0.85)), ("socket.seat.passenger3", (-0.36, 0.30, -0.85))],
     ),
     "uaz": dict(
         pkg="Vehicles/Uaz/Uaz_B_Mesh", name="UAZ", drive="car",
         params=dict(max_speed=23, accel=5.5, turn_rate=1.25, reverse=0.35, drag=1.25,
                     engine="assets/audio/vehicle/engine/rpm_1000.wav", engine_idle="assets/audio/vehicle/engine/idle.wav",
                     start="assets/audio/vehicle/engine/start_01.wav", horn="assets/audio/vehicle/common/horn.wav",
-                    seats="4", seat_clips="sit_car_driver,sit_car_passenger,sit_car_passenger,sit_car_passenger"),
-        seats=[("socket.seat.driver", (0.42, 0.86, 0.42)), ("socket.seat.passenger1", (-0.42, 0.86, 0.42)),
-               ("socket.seat.passenger2", (0.42, 0.86, -0.72)), ("socket.seat.passenger3", (-0.42, 0.86, -0.72))],
+                    seats="4", seat_clips="drive,sit_car_passenger,sit_car_passenger,sit_car_passenger"),
+        seats=[("socket.seat.driver", (0.40, 0.60, 0.20)), ("socket.seat.passenger1", (-0.40, 0.60, 0.20)),
+               ("socket.seat.passenger2", (0.40, 0.60, -0.85)), ("socket.seat.passenger3", (-0.40, 0.60, -0.85))],
     ),
     "buggy": dict(
         pkg="Vehicles/Buggy/Buggy_Mesh", name="Buggy", drive="car",
@@ -51,10 +51,15 @@ VEHICLES = {
                     engine="assets/audio/vehicle/engine/rpm_1500.wav", engine_idle="assets/audio/vehicle/engine/idle.wav",
                     start="assets/audio/vehicle/engine/start_01.wav", horn="assets/audio/vehicle/common/horn.wav",
                     seats="2", seat_clips="sit_car_driver,sit_car_passenger"),
-        seats=[("socket.seat.driver", (0.32, 0.36, 0.02)), ("socket.seat.passenger1", (-0.32, 0.36, 0.02))],
+        seats=[("socket.seat.driver", (0.32, 0.40, -0.05)), ("socket.seat.passenger1", (-0.32, 0.40, -0.05))],
         # Buggy_Mesh uses dummy material slots; the BP plugs in Buggy_A_04's set in this order:
         mat_names=["ve_Buggy_A_04_Base_D.png", "ve_Buggy_A_04_Fabric_D.png",
                    "ve_Buggy_A_04_Frame_D.png", "ve_Buggy_A_04_Lights_D.png", "ve_Buggy_A_04_Wheel_D.png"],
+        extra_pkgs=["Vehicles/Buggy/Textures/Buggy_A_04/ve_Buggy_A_04_Base_D",
+                    "Vehicles/Buggy/Textures/Buggy_A_04/ve_Buggy_A_04_Fabric_D",
+                    "Vehicles/Buggy/Textures/Buggy_A_04/ve_Buggy_A_04_Frame_D",
+                    "Vehicles/Buggy/Textures/Buggy_A_04/ve_Buggy_A_04_Lights_D",
+                    "Vehicles/Buggy/Textures/Buggy_A_04/ve_Buggy_A_04_Wheel_D"],
     ),
 }
 
@@ -69,6 +74,9 @@ def main():
         outdir.mkdir(parents=True)
         subprocess.run([UMODEL, f"-path={PAKS}", "-game=ue4.14", "-export", "-gltf", "-png",
                         f"-out={outdir}", v["pkg"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for extra in v.get("extra_pkgs", []):
+            subprocess.run([UMODEL, f"-path={PAKS}", "-game=ue4.14", "-export", "-png",
+                            f"-out={outdir}", extra], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         gltfs = [g for g in outdir.rglob("*.gltf") if "Skeleton" not in g.name]
         if not gltfs:
             print("%-7s MISSING %s" % (stem, v["pkg"])); continue
@@ -84,7 +92,7 @@ def main():
                 if nm in pngs: parts.append("%d=%s" % (i, pngs[nm]))
             texmap = ";".join(parts)
         r = subprocess.run(["blender", "-b", "--python", str(BUILD), "--", str(gltf),
-                            str(d / (stem + ".glb")), "", texmap], capture_output=True, text=True)
+                            str(d / (stem + ".glb")), str(outdir), texmap], capture_output=True, text=True)
         if "VEHICLE" not in r.stdout:
             print("  FAILED", stem, r.stdout[-300:], r.stderr[-300:]); continue
         params = {"item_name": v["name"], "drive": v["drive"], "interact_range": "3.2", "prompt_height": "1.4"}

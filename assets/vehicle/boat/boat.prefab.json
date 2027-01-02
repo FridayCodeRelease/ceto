@@ -18,15 +18,15 @@
     "ambient": "assets/audio/vehicle/common/water_loop.wav",
     "start": "assets/audio/vehicle/engine/start_01.wav",
     "seats": "2",
-    "seat_clips": "sit_boat_driver,sit_boat_passenger"
+    "seat_clips": "drive,sit_boat_passenger"
   },
   "sockets": [
     {
       "name": "socket.seat.driver",
       "position": [
-        0.3,
-        0.38,
-        0.75
+        0.0,
+        0.24,
+        0.6
       ],
       "rotation": [
         0,
@@ -40,8 +40,8 @@
       "name": "socket.seat.passenger1",
       "position": [
         -0.3,
-        0.38,
-        -0.35
+        0.22,
+        -0.5
       ],
       "rotation": [
         0,

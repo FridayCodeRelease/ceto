@@ -3104,6 +3104,22 @@
         0.90862
       ],
       "scale": 3.88
+    },
+    {
+      "id": "boat_beach",
+      "prefab": "vehicle.boat",
+      "position": [
+        -3.0,
+        0.0,
+        29.5
+      ],
+      "rotation": [
+        0,
+        0.17411,
+        0,
+        0.98473
+      ],
+      "scale": 1.0
     }
   ]
 }
