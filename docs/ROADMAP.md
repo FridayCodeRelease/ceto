@@ -116,7 +116,8 @@ See AGENTS.md §18 ("How we work") for the reasoning.
   the common water loop.
 - Code: `game/vehicle` object (F to board/exit, seats, engine loops), `sim/vehicle_step`;
   on a sea level boats ride `water.height` with wave-slope tilt and wake (`water.disturb`);
-  seat clips drive seated poses (drivers: Mixamo `drive` clip, hands on wheel).
+  seat clips drive seated poses (drivers: Mixamo `drive` clip, hands on wheel). Collision:
+  slope limit (~37°), hull sweep vs solid props/vehicles/terrain, deep water stops cars.
 - Follow-ups: vehicle state replication (protocol), move drivable boats onto `sim.Hull`
   buoyancy + server step, collision with props/players beyond terrain height, per-vehicle
   engine samples, passenger seats for remote players, horn input.

@@ -86,16 +86,19 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	caps := player.player_caps(p)
 	// ---- riding a vehicle: the inputs drive it instead of the body ----
 	if mode == .Vehicle {
+		// scroll wheel pulls the chase camera back a little (1x .. 2x)
+		cam.dist_scale = clamp(cam.dist_scale - f32(inp.wheel) * 0.12, 1.0, 2.0)
 		if p.vehicle_driver {
-			vehicle.vehicle_drive_input(p.vehicle_obj, inp.move.y, inp.move.x)
+			vehicle.vehicle_drive_input(p.vehicle_obj, inp.move.y, inp.move.x, inp.run)
 		} else {
-			vehicle.vehicle_drive_input(p.vehicle_obj, 0, 0)
+			vehicle.vehicle_drive_input(p.vehicle_obj, 0, 0, false)
 		}
 		p.sights = false
 		p.aiming = false
 		if p.action != .None { p.action = .None }
 		return
 	}
+	cam.dist_scale = 1 // on foot: default chase distance
 	player.player_select_stance(p, inp)
 	if caps.slots { slots_update(p, inp) }
 	// both hands are busy swimming: put the weapon away, and take it out again on the beach

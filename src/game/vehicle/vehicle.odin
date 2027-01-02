@@ -32,6 +32,7 @@ Vehicle :: struct {
 	seat_idx:  int,
 	throttle:  f32,
 	steer_in:  f32,
+	boost:     bool,
 	// sounds (empty = none)
 	snd_idle, snd_engine, snd_ambient, snd_start, snd_horn: string,
 	engine_key, ambient_key, idle_key: uintptr,
@@ -155,7 +156,6 @@ vehicle_prompt :: proc(o: ^core.Object, actor: ^core.Object) -> core.Interact_Pr
 	if actor == nil || actor.payload == nil { return {} }
 	pl := (^player.Player)(actor.payload)
 	range := core.object_param_f32(o, "interact_range", 3.2)
-	if pl.board_obj != nil { return {} } // already hauling out of the water onto it
 	if pl.vehicle_obj == o {
 		return core.Interact_Prompt{verb = "EXIT", range = range, offset = 1.2, ok = true}
 	}
@@ -173,32 +173,8 @@ vehicle_interact :: proc(o: ^core.Object, actor: ^core.Object) -> bool {
 		vehicle_exit(o, pl)
 		return true
 	}
-	if pl.vehicle_obj != nil || pl.board_obj != nil { return false }
-	// a swimmer has to haul out of the water first (Swimming To Edge clip), then sits down
-	if player.player_locomotion(pl) == .Swim {
-		pl.board_obj = o
-		pl.board_t = 0
-		pl.board_dur = BOARD_TIME
-		pl.velocity = {}
-		pl.mantle = {}
-		pl.action = .None
-		return true
-	}
+	if pl.vehicle_obj != nil { return false }
 	return vehicle_enter(o, pl)
-}
-
-// How long the swim-up-and-climb-in animation takes (the clip is played over this).
-BOARD_TIME :: f32(2.4)
-
-// vehicle_boarding advances a swimmer's climb into a boat and seats them when it lands.
-vehicle_boarding :: proc(pl: ^player.Player, dt: f32) {
-	if pl == nil || pl.board_obj == nil { return }
-	pl.board_t += dt
-	if pl.board_t < pl.board_dur { return }
-	o := pl.board_obj
-	pl.board_obj = nil
-	pl.board_t = 0
-	if o.classname == VEHICLE { vehicle_enter(o, pl) }
 }
 
 // vehicle_enter seats a player on the first free seat (driver first).
@@ -259,11 +235,12 @@ vehicle_exit :: proc(o: ^core.Object, pl: ^player.Player) {
 }
 
 // vehicle_drive_input is the driver's intent for this frame (-1..1 throttle / steer).
-vehicle_drive_input :: proc(o: ^core.Object, throttle, steer: f32) {
+vehicle_drive_input :: proc(o: ^core.Object, throttle, steer: f32, boost := false) {
 	v := (^Vehicle)(o.payload)
 	if v != nil {
 		v.throttle = clamp(throttle, -1, 1)
 		v.steer_in = clamp(steer, -1, 1)
+		v.boost = boost
 	}
 }
 
@@ -293,16 +270,19 @@ vehicle_update :: proc(o: ^core.Object, dt: f32) {
 	o.transform = core.Transform{position = {st.pos.x, st.pos.y, st.pos.z}, rotation = rot, scale = 1}
 	if v.rider != nil {
 		vehicle_place_rider(o, v)
-		// engine & ambient loops
+		// engine: revs come from the throttle first, then speed; holding W sounds busy even
+		// while standing still, and Shift (boost) pushes it higher. Idle only when coasting.
 		speed_n := clamp(abs(st.speed) / max(v.tune.max_speed, 0.1), 0, 1)
+		thr := abs(v.throttle)
+		rev := clamp(thr * 0.60 + speed_n * 0.55 + (0.28 if v.boost && thr > 0.05 else 0), 0, 1.4)
 		if len(v.snd_engine) > 0 {
-			engine.audio_loop(v.engine_key, v.snd_engine, 0.18 + 0.42 * speed_n, 0.85 + 1.35 * speed_n)
+			engine.audio_loop(v.engine_key, v.snd_engine, 0.14 + 0.46 * min(rev, 1.2), 0.68 + 1.55 * rev)
 		}
 		if len(v.snd_idle) > 0 {
-			engine.audio_loop(v.idle_key, v.snd_idle, 0.38 * (1 - speed_n), 0.9 + 0.2 * speed_n)
+			engine.audio_loop(v.idle_key, v.snd_idle, 0.45 * clamp(1 - rev * 1.7, 0, 1), 0.95 + 0.12 * rev)
 		}
 		if len(v.snd_ambient) > 0 {
-			engine.audio_loop(v.ambient_key, v.snd_ambient, 0.16 + 0.35 * speed_n, 0.9 + 0.3 * speed_n)
+			engine.audio_loop(v.ambient_key, v.snd_ambient, 0.14 + 0.38 * speed_n + 0.08 * min(rev, 1), 0.9 + 0.35 * speed_n)
 		}
 	}
 	// wake: push the water aside at the bow and churn white behind (boats only)
@@ -330,8 +310,41 @@ vehicles_step :: proc(ents: ^core.Entities, terrain: core.Terrain_Query, dt: f32
 		if v.rider != nil && v.rider.vehicle_driver {
 			throttle, steer = v.throttle, v.steer_in
 		}
+		tune := v.tune
+		if v.boost && throttle > 0.05 {
+			tune.max_speed *= 1.35 // Shift: a little extra top end and push
+			tune.accel *= 1.35
+		}
 		if throttle != 0 || v.state.speed != 0 || v.state.steer != 0 || (v.tune.boat && water.on()) {
-			sim.vehicle_step(&v.state, v.tune, procs, throttle, steer, dt)
+			prev := v.state.pos
+			sim.vehicle_step(&v.state, tune, procs, throttle, steer, dt)
+			// ---- collision: the hull sweeps from where it was to where it wants to be ----
+			if v.state.pos.x != prev.x || v.state.pos.z != prev.z {
+				blocked := false
+				if !v.tune.boat && water.on() {
+					// cars do not swim: deep water stops them
+					bed := procs.height_at(procs.ctx, v.state.pos.x, v.state.pos.z)
+					if water.height(v.state.pos.x, v.state.pos.z) - bed > 0.85 { blocked = true }
+				}
+				if !blocked {
+					HULL_H := f32(0.7)
+					a := rl.Vector3{prev.x, prev.y + HULL_H, prev.z}
+					b := rl.Vector3{v.state.pos.x, v.state.pos.y + HULL_H, v.state.pos.z}
+					seg := rl.Vector3Distance(a, b)
+					h := core.hit_segment(a, b, nil, o)
+					if h.hit && h.distance < seg {
+						// stop short of whatever we ran into (terrain cliff, rock, prop, car)
+						t := clamp((h.distance - 0.35) / max(seg, 0.001), 0, 1)
+						v.state.pos.x = prev.x + (v.state.pos.x - prev.x) * t
+						v.state.pos.z = prev.z + (v.state.pos.z - prev.z) * t
+						blocked = true
+					}
+				}
+				if blocked {
+					v.state.speed = -v.state.speed * 0.12 // a small bump back
+					if abs(v.state.speed) < 0.3 { v.state.speed = 0 }
+				}
+			}
 		}
 		// boats ride the real sea surface: height + slope tilt from the waves
 		if v.tune.boat && water.on() {

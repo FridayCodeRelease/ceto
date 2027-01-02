@@ -15,6 +15,7 @@ ThirdPersonCamera :: struct {
 	height:    f32, // look-at offset above the player's feet
 	base:      rl.Vector3, // player's feet, height smoothed
 	aim:       f32, // 0 = normal, 1 = shoulder aim
+	dist_scale: f32, // extra distance multiplier (vehicle scroll-wheel zoom); 1 = default
 	sights:    f32, // 0..1 toward the weapon's sight line
 	fov:       f32, // vertical, down the sights
 	sway:      rl.Vector2, // sight wander added to the look (yaw, pitch)
@@ -47,6 +48,7 @@ camera_init :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, yaw: f32 = 0) {
 	c.fov = config.CAM_SIGHTS_FOV
 	c.pitch = config.CAM_START_PITCH
 	c.height = config.CAM_HEIGHT
+	c.dist_scale = 1
 	c.base = feet
 	c.cam = rl.Camera3D{
 		up         = {0, 1, 0},
@@ -84,7 +86,7 @@ camera_follow :: proc(c: ^ThirdPersonCamera, feet: rl.Vector3, height, frame_dt:
 
 	look := camera_look(c)
 	side := config.CAM_SIDE + (config.CAM_AIM_SIDE - config.CAM_SIDE) * c.aim
-	dist := config.CAM_DISTANCE + (config.CAM_AIM_DISTANCE - config.CAM_DISTANCE) * c.aim
+	dist := (config.CAM_DISTANCE + (config.CAM_AIM_DISTANCE - config.CAM_DISTANCE) * c.aim) * max(c.dist_scale, 0.2)
 	pivot := c.base + rl.Vector3{0, c.height, 0} + camera_right(c) * (side + config.LEAN_OFFSET * c.lean)
 	// walk back from the pivot and stop short of the ground
 	if ground.height != nil {

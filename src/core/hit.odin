@@ -25,7 +25,7 @@ hit_scene: Hit_Scene
 HIT_BODY_RADIUS :: f32(0.26)
 HIT_HEAD_RADIUS :: f32(0.15)
 
-hit_segment :: proc(a, b: rl.Vector3, ignore: rawptr = nil) -> (best: Shot_Hit) {
+hit_segment :: proc(a, b: rl.Vector3, ignore: rawptr = nil, ignore_obj: ^Object = nil) -> (best: Shot_Hit) {
 	d := b - a
 	length := rl.Vector3Length(d)
 	if length < 0.00001 { return }
@@ -36,7 +36,7 @@ hit_segment :: proc(a, b: rl.Vector3, ignore: rawptr = nil) -> (best: Shot_Hit) 
 
 	if hit_scene.ents != nil {
 		for o in hit_scene.ents.items {
-			if o == nil || !o.solid || o.prefab == nil || !o.prefab.loaded { continue }
+			if o == nil || o == ignore_obj || !o.solid || o.prefab == nil || !o.prefab.loaded { continue }
 			wt := object_world_transform(o)
 			// bounding sphere first
 			box := o.prefab.bounds

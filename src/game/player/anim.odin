@@ -18,7 +18,7 @@ Clip_Id :: enum {
 	Crouch_Idle, Prone_Idle, Prone_Crawl,
 	Jump, Run_Stop, Climb,
 	Punch, Impact, Fire,
-	Swim, Swim_Tread, Swim_Edge,
+	Swim, Swim_Tread,
 }
 
 // `dist`: metres travelled per cycle, measured from the planted foot. Phase advances by
@@ -50,11 +50,11 @@ CLIP_INFO := [Clip_Id]Clip_Info{
 	// we play it a little faster so a 2 m/s swimmer still looks like they are moving).
 	.Swim        = {"swim", 4.517, 4.4},
 	.Swim_Tread  = {"tread", 3.0, 0},
-	.Swim_Edge   = {"swim_edge", 5.0, 2.8},
 }
 
 // The clips are authored with the model origin at the ground; lift them so the body sits in
 // the surface (the player's anchor is SWIM_FLOAT below the waterline).
+SEAT_HIP_OFFSET    :: f32(0.58) // sit_* clips sit on the origin; lift them to hip height
 SWIM_FLOAT_OFFSET  :: f32(0.70)
 TREAD_FLOAT_OFFSET :: f32(0.17)
 
@@ -75,7 +75,6 @@ Motion :: enum {
 	Prone,
 	Swim,  // flat in the water, going somewhere
 	Tread, // upright, staying afloat
-	Board, // hauling out of the water onto a boat
 	Seat,  // sat in a vehicle
 }
 
@@ -463,8 +462,7 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 	half_life := config.ANIM_HALF_LIFE
 	rematch := false // look for the best-fitting point in the stride
 	switch player_locomotion(p) {
-	case .Vehicle:   motion = .Seat;  half_life = 0.09
-	case .Swim_Edge: motion = .Board; half_life = 0.12
+	case .Vehicle: motion = .Seat; half_life = 0.09
 	case .Swim: // locomotion changes: tread in place, swim when going somewhere
 		fast := hspd + (abs(p.velocity.y) if hspd > 0.35 else 0) // bobbing and sinking are not swimming
 		motion = .Swim if fast > (0.45 if a.motion == .Swim else 0.8) else .Tread
@@ -570,11 +568,6 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 		a.swim_pitch = approach(a.swim_pitch, clamp(engine.atan2_f(p.velocity.y, max(hspd, 0.3)), -1.2, 1.2) if abs(p.velocity.y) > 0.5 else 0.0, 6, dt)
 		tilt := engine.quat_axis({1, 0, 0}, -a.swim_pitch)
 		pose.rot[p.bone.hips] = engine.quat_unit(tilt * pose.rot[p.bone.hips])
-	case .Board:
-		// swim up to the gunwale and haul out (one-shot; the vehicle seats us when it ends)
-		u := clamp(p.board_t / max(p.board_dur, 0.1), 0, 1)
-		pose = sample(p, .Swim_Edge, u)
-		a.ik_scale = 0
 	case .Tread:
 		a.phase = engine.fmod_f(a.phase + dt / CLIP_INFO[.Swim_Tread].dur, 1)
 		pose = sample(p, .Swim_Tread, a.phase)
@@ -588,15 +581,16 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 		pose = engine.local_blend(&still, &crawl, engine.smoothstep(0.02, 0.3, a.speed))
 		a.ik_scale = 0
 	case .Seat:
-		// a seated clip (vehicle driver/passenger) held at its first frame
+		// a seated clip (driver: Mixamo `drive`, passengers: retargeted sit_*) held at frame 0
 		if c, ok := p.weapon_clips[p.ride_clip]; ok {
 			pose = engine.clip_sample(c, 0)
+			if p.ride_clip != "drive" { pose.root.y += SEAT_HIP_OFFSET }
 		} else {
 			pose = sample_time(p, .Idle, 0)
 		}
 		a.ik_scale = 0
 	}
-	if motion == .Swim || motion == .Tread || motion == .Board { a.ik_scale = 0 }
+	if motion == .Swim || motion == .Tread { a.ik_scale = 0 }
 
 	// ---- turn the lower body ----
 	if changed && motion == .Ground {

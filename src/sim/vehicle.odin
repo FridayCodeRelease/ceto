@@ -3,6 +3,9 @@
 // terrain height; boats float at `float_y` (until the water sim drives that plane).
 package sim
 
+// Steepest slope (rise / run) a car can climb (~37 degrees); steeper ground is a wall.
+VEHICLE_MAX_SLOPE :: f32(0.75)
+
 Vehicle_Tune :: struct {
 	max_speed: f32,
 	accel:     f32, // m/s^2
@@ -50,6 +53,7 @@ vehicle_step :: proc(st: ^Vehicle_State, tune: Vehicle_Tune, procs: Terrain_Proc
 
 	// integrate along the heading (+Z at yaw 0, like the player)
 	fwd_x, fwd_z := sin_f(st.yaw), cos_f(st.yaw)
+	prev_x, prev_z := st.pos.x, st.pos.z
 	st.pos.x += fwd_x * st.speed * dt
 	st.pos.z += fwd_z * st.speed * dt
 
@@ -59,6 +63,17 @@ vehicle_step :: proc(st: ^Vehicle_State, tune: Vehicle_Tune, procs: Terrain_Proc
 		st.roll = 0
 	} else if procs.height_at != nil {
 		h := procs.height_at(procs.ctx, st.pos.x, st.pos.z)
+		// slope limit: a car cannot climb a wall/cliff. Measure the climb over this step
+		// (independent of step size, so it cannot creep up a steep face).
+		step_len := sqrt_f((st.pos.x - prev_x)*(st.pos.x - prev_x) + (st.pos.z - prev_z)*(st.pos.z - prev_z))
+		if step_len > 1e-5 {
+			hp := procs.height_at(procs.ctx, prev_x, prev_z)
+			if (h - hp) / step_len > VEHICLE_MAX_SLOPE {
+				st.pos.x, st.pos.z = prev_x, prev_z
+				st.speed = 0
+				h = hp
+			}
+		}
 		st.pos.y = h
 		// body tilt from the ground under the front/rear and left/right
 		L := f32(1.4)

@@ -349,12 +349,11 @@ main :: proc() {
 		body_buf: [sim.STATE_PLAYERS_MAX]sim.Body
 		bodies := game.net_client_bodies(&nc, body_buf[:])
 		for _ in 0 ..< steps {
-			if p.vehicle_obj == nil && p.board_obj == nil {
+			if p.vehicle_obj == nil {
 				player.player_update(&p, &cam, terrain, bodies, inp, config.FIXED_DT)
 			}
 			vehicle.vehicles_step(&ents, terrain, config.FIXED_DT)
 		}
-		vehicle.vehicle_boarding(&p, frame_dt)
 		vehicle.vehicles_sync_riders(&ents)
 		water.focus(cam.cam.position if eye_on else p.render_pos)
 		water.begin_frame(frame_dt)

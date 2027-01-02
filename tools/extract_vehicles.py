@@ -25,7 +25,7 @@ VEHICLES = {
                     engine="assets/audio/vehicle/engine/rpm_1000.wav", engine_idle="assets/audio/vehicle/engine/idle.wav",
                     ambient="assets/audio/vehicle/common/water_loop.wav", start="assets/audio/vehicle/engine/start_01.wav",
                     seats="2", seat_clips="drive,sit_boat_passenger"),
-        seats=[("socket.seat.driver", (0.0, 0.24, 0.60)), ("socket.seat.passenger1", (-0.30, 0.22, -0.50))],
+        seats=[("socket.seat.driver", (0.205, -0.28, -0.45)), ("socket.seat.passenger1", (-0.40, -0.28, -0.57))],
     ),
     "dacia": dict(
         pkg="Vehicles/Dacia/Dacia_Mesh", name="Dacia", drive="car",

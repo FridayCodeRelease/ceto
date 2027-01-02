@@ -24,9 +24,9 @@
     {
       "name": "socket.seat.driver",
       "position": [
-        0.0,
-        0.24,
-        0.6
+        0.205,
+        -0.28,
+        -0.45
       ],
       "rotation": [
         0,
@@ -39,9 +39,9 @@
     {
       "name": "socket.seat.passenger1",
       "position": [
-        -0.3,
-        0.22,
-        -0.5
+        -0.4,
+        -0.28,
+        -0.57
       ],
       "rotation": [
         0,

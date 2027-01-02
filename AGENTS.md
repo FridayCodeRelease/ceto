@@ -498,10 +498,14 @@ tools/blender/bridge/
   (tracer, decal, impact sound). No new code paths in the weapon/gameplay — same fire tree.
 - **Vehicles**: `vehicle.base` objects (assets/vehicle/<stem>) are driven by
   `sim.vehicle_step` in the fixed loop (`vehicle.vehicles_step`): throttle/steer -> speed/yaw,
-  cars follow the terrain with slope tilt; on a level with a sea (`water.on()`) boats ride
-  `water.height` with wave-slope tilt and push a wake via `water.disturb` (the ocean's
-  own `sim.Hull`/buoyancy path in `game/test_hull.odin` is the fuller hull physics still to
-  fold in). F boards the nearest vehicle (driver seat first) / exits; a seated player skips
+  Shift boosts top speed/accel, cars follow the terrain with slope tilt and **collide** —
+  climb steps steeper than ~37° are walls (`VEHICLE_MAX_SLOPE`), a hull-height `hit_segment`
+  sweep stops them on solid props/vehicles/cliffs, and cars stop at deep water; on a level
+  with a sea (`water.on()`) boats ride `water.height` with wave-slope tilt and push a wake
+  via `water.disturb` (the ocean's own `sim.Hull`/buoyancy path in `game/test_hull.odin` is
+  the fuller hull physics still to fold in). Driver seat markers sit where the seat/wheel
+  really are (boat: left-hand seat at the wheel); the chase camera scroll-wheel zooms out
+  (1x–2x); the engine loops rev from throttle + speed + boost (idle fades off the throttle). F boards the nearest vehicle (driver seat first) / exits; a seated player skips
   `player_update`, rides the seat socket and plays its seat clip from `weapon_clips`
   (drivers use the Mixamo `drive` clip — seated facing forward, hands on the wheel — and
   passengers the `sit_*` clips; seat sockets are the floor point under the seat so the clip
@@ -511,13 +515,14 @@ tools/blender/bridge/
 - **Swimming / wading**: `sim.move_step` floats the body above `sim.Water_Query` (`p.swim`)
   as soon as the water is deeper than the player (`SWIM_DEPTH` 1.73 m); forward input swims
   toward the camera, aiming the camera down/up dives/rises (Space/Ctrl too). Locomotion is one
-  state machine in `game/player`: `player_locomotion(p)` = `Foot | Swim | Swim_Edge | Vehicle`
-  and `player_caps(p)` is the capability table each system gates on (Swim/Swim_Edge/Vehicle
-  can do nothing but move/interact/exit — no fire, aim, reload, punch, stance, slots, peek).
-  `anim.odin` picks Mixamo clips by state: `swim` (crawl, phase by distance), `tread`
-  (upright float at rest), `swim_edge` (one-shot haul-out when F is pressed at a boat while
-  swimming — `vehicle_boarding` seats the player when it lands), `sit_*` (vehicle seats).
+  state machine in `game/player`: `player_locomotion(p)` = `Foot | Swim | Vehicle` and
+  `player_caps(p)` is the capability table each system gates on (Swim/Vehicle can do nothing
+  but move/interact/exit — no fire, aim, reload, punch, stance, slots, peek). `anim.odin`
+  picks Mixamo clips by state: `swim` (crawl, phase by distance), `tread` (upright float at
+  rest), `drive` (driver of any vehicle — hands on the wheel), `sit_*` (passengers).
   `game/wading.odin` adds splashes/ripples; weapon is stowed automatically while swimming.
+  Pressing F at a vehicle while swimming seats you straight away (PUBG style, no climb-in
+  animation).
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).

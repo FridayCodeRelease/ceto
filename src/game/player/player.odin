@@ -33,7 +33,6 @@ Hand :: enum {
 Locomotion :: enum u8 {
 	Foot,
 	Swim,
-	Swim_Edge, // climbing out of the water onto something (boat)
 	Vehicle,
 }
 
@@ -51,15 +50,13 @@ Capabilities :: struct {
 }
 
 CAPS := [Locomotion]Capabilities{
-	.Foot      = {stance = true, aim = true, fire = true, reload = true, slots = true, peek = true, sprint = true, impact = true},
-	.Swim      = {}, // swim, dive/rise and climb out — nothing else
-	.Swim_Edge = {}, // hauling out onto a boat: hands busy
-	.Vehicle   = {}, // drive / exit — nothing else
+	.Foot    = {stance = true, aim = true, fire = true, reload = true, slots = true, peek = true, sprint = true, impact = true},
+	.Swim    = {}, // swim, dive/rise and climb out — nothing else
+	.Vehicle = {}, // drive / exit — nothing else
 }
 
 player_locomotion :: proc(p: ^Player) -> Locomotion {
 	if p.vehicle_obj != nil { return .Vehicle }
-	if p.board_obj != nil { return .Swim_Edge }
 	if p.swim { return .Swim }
 	return .Foot
 }
@@ -126,9 +123,6 @@ Player :: struct {
 	vehicle_seat:   int,
 	vehicle_driver: bool,
 	ride_clip:      string, // seated clip name (weapon_clips)
-	board_obj:      ^core.Object, // vehicle we are hauling out of the water onto
-	board_t:        f32,
-	board_dur:      f32,
 
 	// ---- actions ----
 	action:      Action,
@@ -404,7 +398,7 @@ player_select_stance :: proc(p: ^Player, inp: engine.Input) {
 		p.stance_wish = .Crouch if inp.crouch_down else .Standing
 		if inp.jump_down { p.jump_buffer = config.PLAYER_JUMP_BUFFER; p.jump_sent = 0.05 }
 		return
-	case .Swim_Edge, .Vehicle:
+	case .Vehicle:
 		return
 	case .Foot:
 	}

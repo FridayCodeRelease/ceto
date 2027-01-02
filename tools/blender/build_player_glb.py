@@ -47,7 +47,6 @@ CLIPS = [
     ("climb_ledge", "Climbing_Ledge.fbx"),
     ("swim", "Swimming.fbx"),
     ("tread", "Treading Water.fbx"),
-    ("swim_edge", "Swimming To Edge.fbx"),
     ("drive", "Driving.fbx"),
 ]
 
