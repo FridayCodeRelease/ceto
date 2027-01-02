@@ -267,7 +267,8 @@ def main():
         diffuse = pick_diffuse(outdir, gltf, entry["pkg"])
         d = ITEMS / stem
         d.mkdir(parents=True, exist_ok=True)
-        if not build(stem, gltf, d / (stem + ".glb"), diffuse, entry.get("rotate", False), "sight" in entry):
+        rotate = entry.get("rotate", "sight" in entry)
+        if not build(stem, gltf, d / (stem + ".glb"), diffuse, rotate, "sight" in entry):
             continue
         print("   tex:", diffuse.name if diffuse else "-")
         sockets = []
