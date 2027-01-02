@@ -1,0 +1,15 @@
+{
+  "name": "item.mag_big_300",
+  "classname": "item.pickup",
+  "mesh": "mag_big_300.glb",
+  "params": {
+    "item_name": ".300 Magnum Extended Magazine",
+    "replicated": "false",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "part",
+    "size": "0"
+  },
+  "sockets": []
+}

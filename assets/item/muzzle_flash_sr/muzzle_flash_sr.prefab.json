@@ -1,0 +1,21 @@
+{
+  "name": "item.muzzle_flash_sr",
+  "classname": "item.pickup",
+  "mesh": "muzzle_flash_sr.glb",
+  "params": {
+    "item_name": "Flash Hider (SR)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "muzzle",
+    "fits": "sr",
+    "category": "MUZZLE",
+    "size": "10",
+    "mul_up": "0.9",
+    "mul_side": "0.9",
+    "tag": "noflash"
+  },
+  "sockets": []
+}

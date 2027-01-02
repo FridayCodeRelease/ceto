@@ -1,0 +1,38 @@
+{
+  "name": "item.sight_8x",
+  "classname": "item.pickup",
+  "mesh": "sight_8x.glb",
+  "params": {
+    "item_name": "8x CQBSS Scope",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "sight",
+    "fits": "dmr,sr",
+    "category": "SIGHT",
+    "zoom": "8",
+    "reticle": "mildot",
+    "lens_r": "0.02",
+    "lens_z": "-0.1005",
+    "size": "10"
+  },
+  "sockets": [
+    {
+      "name": "socket.eye",
+      "position": [
+        0,
+        0.0485,
+        -0.1757
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

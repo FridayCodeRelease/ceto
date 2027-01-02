@@ -1,0 +1,38 @@
+{
+  "name": "item.sight_15x",
+  "classname": "item.pickup",
+  "mesh": "sight_15x.glb",
+  "params": {
+    "item_name": "15x PM II Scope",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "sight",
+    "fits": "dmr,sr",
+    "category": "SIGHT",
+    "zoom": "15",
+    "reticle": "mildot",
+    "lens_r": "0.0216",
+    "lens_z": "-0.1158",
+    "size": "10"
+  },
+  "sockets": [
+    {
+      "name": "socket.eye",
+      "position": [
+        0,
+        0.0411,
+        -0.1851
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

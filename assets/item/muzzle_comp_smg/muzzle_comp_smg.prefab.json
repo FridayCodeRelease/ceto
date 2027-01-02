@@ -1,0 +1,21 @@
+{
+  "name": "item.muzzle_comp_smg",
+  "classname": "item.pickup",
+  "mesh": "muzzle_comp_smg.glb",
+  "params": {
+    "item_name": "Compensator (SMG)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "muzzle",
+    "fits": "smg",
+    "category": "MUZZLE",
+    "size": "10",
+    "mul_up": "0.85",
+    "mul_side": "0.85",
+    "mul_hip": "0.9"
+  },
+  "sockets": []
+}

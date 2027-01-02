@@ -17,10 +17,16 @@
 
 > Note: the low-poly placeholder item models `build_items.py` generates (ammo, magazines,
 > sights, foregrips, muzzles, stocks, irons, helmets, vests, backpacks) are **not** part of
-> this repo — ceto uses its PUBG-derived assets (weapon meshes, suppressor, audio, fx) only.
-> The gun sidecars carry the table's balance/fit metadata and the fx children; attachment
-> item art still needs extracting from the TslGame paks. `make items` regenerates the
-> placeholders if you run it.
+> this repo — ceto uses its PUBG-derived assets only. The real attachment prefabs (sights,
+> muzzle devices, grips, stocks, magazines and the magazine parts shown on the guns) come
+> from the TslGame paks via `tools/extract_attachments.py` + `tools/blender/build_item.py`:
+> 8 sights (Red Dot, Holo, 2x, 3x, 4x ACOG, 6x, 8x CQBSS, 15x PM II), 9 muzzle devices +
+> choke, 5 foregrips, 3 stocks, 9 magazine attachments and 12 magazine part models. Sight
+> eye points/radii are derived from the real lens geometry. (3x/6x sights and Half/Light/Thumb
+> grips reuse the nearest PUBG optic/grip mesh — this pak build predates those items.)
+> Ammo and armour/backpack items have no art yet, so those spawn-tool columns stay empty.
+> Running `make items` rewrites the gun sidecars from the table but also regenerates the
+> placeholder item art; use `python3 tools/extract_attachments.py` for item assets.
 
 ## An item is in exactly one place
 

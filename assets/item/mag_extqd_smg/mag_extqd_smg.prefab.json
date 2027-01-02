@@ -1,0 +1,20 @@
+{
+  "name": "item.mag_extqd_smg",
+  "classname": "item.pickup",
+  "mesh": "mag_extqd_smg.glb",
+  "params": {
+    "item_name": "Ext. QuickDraw Mag (SMG)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "mag",
+    "fits": "smg",
+    "category": "MAGAZINE",
+    "size": "12",
+    "big": "1",
+    "mul_reload": "0.7"
+  },
+  "sockets": []
+}

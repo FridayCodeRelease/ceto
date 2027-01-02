@@ -1,0 +1,19 @@
+{
+  "name": "item.muzzle_choke",
+  "classname": "item.pickup",
+  "mesh": "muzzle_choke.glb",
+  "params": {
+    "item_name": "Choke (Shotgun)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "muzzle",
+    "fits": "shotgun",
+    "category": "MUZZLE",
+    "size": "10",
+    "mul_pellet": "0.72"
+  },
+  "sockets": []
+}

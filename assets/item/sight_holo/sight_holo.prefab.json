@@ -1,0 +1,38 @@
+{
+  "name": "item.sight_holo",
+  "classname": "item.pickup",
+  "mesh": "sight_holo.glb",
+  "params": {
+    "item_name": "Holographic Sight",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "sight",
+    "fits": "ar,dmr,sr,smg,lmg,shotgun",
+    "category": "SIGHT",
+    "zoom": "1",
+    "reticle": "holo",
+    "lens_r": "0.013",
+    "lens_z": "0.011",
+    "size": "10"
+  },
+  "sockets": [
+    {
+      "name": "socket.eye",
+      "position": [
+        0,
+        0.0536,
+        -0.1675
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

@@ -580,6 +580,20 @@
       "params": {
         "size": ".7"
       }
+    },
+    {
+      "socket": "socket.attach.mag",
+      "prefab": "item.mag_std_9",
+      "params": {
+        "part": "mag"
+      }
+    },
+    {
+      "socket": "socket.attach.mag",
+      "prefab": "item.mag_big_9",
+      "params": {
+        "part": "mag_big"
+      }
     }
   ]
 }

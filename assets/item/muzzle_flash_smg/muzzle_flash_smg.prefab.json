@@ -1,0 +1,21 @@
+{
+  "name": "item.muzzle_flash_smg",
+  "classname": "item.pickup",
+  "mesh": "muzzle_flash_smg.glb",
+  "params": {
+    "item_name": "Flash Hider (SMG)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "muzzle",
+    "fits": "smg",
+    "category": "MUZZLE",
+    "size": "10",
+    "mul_up": "0.9",
+    "mul_side": "0.9",
+    "tag": "noflash"
+  },
+  "sockets": []
+}

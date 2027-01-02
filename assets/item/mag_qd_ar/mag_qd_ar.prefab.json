@@ -1,0 +1,19 @@
+{
+  "name": "item.mag_qd_ar",
+  "classname": "item.pickup",
+  "mesh": "mag_qd_ar.glb",
+  "params": {
+    "item_name": "QuickDraw Mag (AR, DMR)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "mag",
+    "fits": "ar,dmr,shotgun",
+    "category": "MAGAZINE",
+    "size": "12",
+    "mul_reload": "0.7"
+  },
+  "sockets": []
+}

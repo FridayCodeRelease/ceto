@@ -1,0 +1,19 @@
+{
+  "name": "item.mag_ext_sr",
+  "classname": "item.pickup",
+  "mesh": "mag_ext_sr.glb",
+  "params": {
+    "item_name": "Extended Mag (SR)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "mag",
+    "fits": "sr",
+    "category": "MAGAZINE",
+    "size": "12",
+    "big": "1"
+  },
+  "sockets": []
+}

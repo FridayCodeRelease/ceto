@@ -628,6 +628,8 @@ tools/blender/bridge/
 
 Read [`docs/WEAPONS.md`](docs/WEAPONS.md) before touching guns, attachments or the inventory. Two rules matter most: balance
 lives in the table in `tools/build_items.py`, and items only ever move through `inventory.move`.
-Asset rule: we use the PUBG-derived assets (weapon meshes, suppressor, audio, fx). The
+Asset rule: we use the PUBG-derived assets (weapon meshes, attachment meshes, audio, fx). The
 generated low-poly placeholder item art from `build_items.py` is not committed; the gun
-sidecars still carry its balance/fit metadata and fx children.
+sidecars still carry its balance/fit metadata and fx children. Attachment item prefabs
+(sights, muzzles, grips, stocks, mags + mag parts) come from `tools/extract_attachments.py`
+(umodel -> `tools/blender/build_item.py`); see `docs/WEAPONS.md`.

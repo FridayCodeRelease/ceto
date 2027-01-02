@@ -1,0 +1,15 @@
+{
+  "name": "item.mag_std_12g",
+  "classname": "item.pickup",
+  "mesh": "mag_std_12g.glb",
+  "params": {
+    "item_name": "12 Gauge Magazine",
+    "replicated": "false",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "part",
+    "size": "0"
+  },
+  "sockets": []
+}

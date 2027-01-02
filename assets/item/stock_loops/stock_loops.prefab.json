@@ -1,0 +1,19 @@
+{
+  "name": "item.stock_loops",
+  "classname": "item.pickup",
+  "mesh": "stock_loops.glb",
+  "params": {
+    "item_name": "Bullet Loops",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "stock",
+    "fits": "sr,shotgun",
+    "category": "STOCK",
+    "size": "10",
+    "mul_reload": "0.7"
+  },
+  "sockets": []
+}

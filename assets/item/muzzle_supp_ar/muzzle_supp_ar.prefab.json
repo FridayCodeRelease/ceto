@@ -1,0 +1,19 @@
+{
+  "name": "item.muzzle_supp_ar",
+  "classname": "item.pickup",
+  "mesh": "muzzle_supp_ar.glb",
+  "params": {
+    "item_name": "Suppressor (AR, DMR)",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "muzzle",
+    "fits": "ar,dmr",
+    "category": "MUZZLE",
+    "size": "20",
+    "tag": "suppressed"
+  },
+  "sockets": []
+}

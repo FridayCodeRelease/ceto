@@ -1,0 +1,38 @@
+{
+  "name": "item.sight_6x",
+  "classname": "item.pickup",
+  "mesh": "sight_6x.glb",
+  "params": {
+    "item_name": "6x Scope",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "sight",
+    "fits": "ar,dmr,sr,lmg",
+    "category": "SIGHT",
+    "zoom": "6",
+    "reticle": "mildot",
+    "lens_r": "0.02",
+    "lens_z": "-0.1005",
+    "size": "10"
+  },
+  "sockets": [
+    {
+      "name": "socket.eye",
+      "position": [
+        0,
+        0.0485,
+        -0.1757
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

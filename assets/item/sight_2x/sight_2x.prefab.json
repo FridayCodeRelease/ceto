@@ -1,0 +1,38 @@
+{
+  "name": "item.sight_2x",
+  "classname": "item.pickup",
+  "mesh": "sight_2x.glb",
+  "params": {
+    "item_name": "2x Aimpoint Scope",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "sight",
+    "fits": "ar,dmr,sr,smg,lmg,shotgun",
+    "category": "SIGHT",
+    "zoom": "2",
+    "reticle": "dot",
+    "lens_r": "0.0343",
+    "lens_z": "-0.0529",
+    "size": "10"
+  },
+  "sockets": [
+    {
+      "name": "socket.eye",
+      "position": [
+        0,
+        0.0358,
+        -0.1229
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

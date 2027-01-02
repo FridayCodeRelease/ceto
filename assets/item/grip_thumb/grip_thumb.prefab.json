@@ -1,0 +1,21 @@
+{
+  "name": "item.grip_thumb",
+  "classname": "item.pickup",
+  "mesh": "grip_thumb.glb",
+  "params": {
+    "item_name": "Thumb Grip",
+    "replicated": "true",
+    "interact_verb": "PICK UP",
+    "interact_range": "2.5",
+    "prompt_height": "0.35",
+    "kind": "attachment",
+    "attach": "grip",
+    "fits": "ar,dmr,smg",
+    "category": "FOREGRIP",
+    "size": "10",
+    "mul_up": "0.92",
+    "mul_ads": "1.2",
+    "mul_sway": "0.8"
+  },
+  "sockets": []
+}
