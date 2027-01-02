@@ -115,8 +115,16 @@ See AGENTS.md §18 ("How we work") for the reasoning.
   plaintext Buggy engine bank + Vehicle_Common + a synthesised horn; boat water ambience uses
   the common water loop.
 - Code: `game/vehicle` object (F to board/exit, seats, engine loops), `sim/vehicle_step`;
-  player `swimming` flag plays retargeted PUBG swim clips (`swim_idle/fwd/back/left/right`);
+  on a sea level boats ride `water.height` with wave-slope tilt and wake (`water.disturb`);
   seat clips (`sit_*`) drive seated poses.
-- Follow-ups: vehicle state replication (protocol), water-plane/water sim hookup for boats
-  (currently `float_y`), collision with props/players beyond terrain height, per-vehicle
+- Follow-ups: vehicle state replication (protocol), move drivable boats onto `sim.Hull`
+  buoyancy + server step, collision with props/players beyond terrain height, per-vehicle
   engine samples, passenger seats for remote players, horn input.
+- Swims via the ocean layer (`p.swim`, procedural `.Swim`/`.Tread`); the retargeted PUBG
+  `swim_*` clips in player.glb are unused for now (pose doesn't lie flat when retargeted).
+
+## Ocean
+
+- Done: FFT sea shared with the server, shore, underwater, ripples, swimming, buoyancy (`docs/OCEAN.md`).
+- Next: boats (drive `sim.Hull` on the server and replicate it, standing on a moving deck), a real swimming clip, breath, water and
+  splash sounds, shadows on the water surface, water on deck.

@@ -1,0 +1,3109 @@
+{
+  "name": "world.cove",
+  "instances": [
+    {
+      "id": "terrain",
+      "prefab": "world.cove",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "spawn_player",
+      "prefab": "spawn.player",
+      "position": [
+        -4,
+        0.466,
+        2
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "gun_ak47",
+      "prefab": "item.ak47",
+      "position": [
+        1.5,
+        0.982,
+        -2
+      ],
+      "rotation": [
+        0,
+        0.47943,
+        0,
+        0.87758
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "piles",
+      "prefab": "prop.piles",
+      "position": [
+        20,
+        -1.261,
+        24
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rowboat_4",
+      "prefab": "prop.rowboat",
+      "position": [
+        -16,
+        0,
+        38
+      ],
+      "rotation": [
+        0,
+        0.2474,
+        0,
+        0.96891
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "rowboat_5",
+      "prefab": "prop.rowboat",
+      "position": [
+        30,
+        0,
+        66
+      ],
+      "rotation": [
+        0,
+        0.93204,
+        0,
+        0.36236
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "crate_6",
+      "prefab": "prop.crate",
+      "position": [
+        4,
+        0,
+        46
+      ],
+      "rotation": [
+        0,
+        0.9093,
+        0,
+        -0.41615
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "crate_7",
+      "prefab": "prop.crate",
+      "position": [
+        6.2,
+        0,
+        47.5
+      ],
+      "rotation": [
+        0,
+        0.04158,
+        0,
+        -0.99914
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "crate_8",
+      "prefab": "prop.crate",
+      "position": [
+        -34,
+        0,
+        74
+      ],
+      "rotation": [
+        0,
+        0.9614,
+        0,
+        -0.27516
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "barrel_9",
+      "prefab": "prop.barrel",
+      "position": [
+        -3,
+        0,
+        40
+      ],
+      "rotation": [
+        0,
+        -0.14112,
+        0,
+        -0.98999
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "barrel_10",
+      "prefab": "prop.barrel",
+      "position": [
+        -4.4,
+        0,
+        41
+      ],
+      "rotation": [
+        0,
+        0.9516,
+        0,
+        -0.30733
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "barrel_11",
+      "prefab": "prop.barrel",
+      "position": [
+        26,
+        0,
+        52
+      ],
+      "rotation": [
+        0,
+        0.76256,
+        0,
+        0.64692
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "buoy_12",
+      "prefab": "prop.buoy",
+      "position": [
+        -40,
+        0,
+        120
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "buoy_13",
+      "prefab": "prop.buoy",
+      "position": [
+        45,
+        0,
+        130
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "buoy_14",
+      "prefab": "prop.buoy",
+      "position": [
+        0,
+        0,
+        210
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "buoy_15",
+      "prefab": "prop.buoy",
+      "position": [
+        190,
+        0,
+        60
+      ],
+      "rotation": [
+        0,
+        0.0,
+        0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "kelp_2_16",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -169.67,
+        -13.109,
+        -126.75
+      ],
+      "rotation": [
+        0,
+        0.37956,
+        0,
+        0.92517
+      ],
+      "scale": 1.46
+    },
+    {
+      "id": "tree_09_round_green_17",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        43.88,
+        11.47,
+        -47.16
+      ],
+      "rotation": [
+        0,
+        0.99933,
+        0,
+        0.03662
+      ],
+      "scale": 0.7
+    },
+    {
+      "id": "kelp_1_18",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -80.89,
+        -6.001,
+        -130.33
+      ],
+      "rotation": [
+        0,
+        0.99943,
+        0,
+        0.03364
+      ],
+      "scale": 1.35
+    },
+    {
+      "id": "tree_12_oak_green_19",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -5.9,
+        15.347,
+        -52.82
+      ],
+      "rotation": [
+        0,
+        0.97927,
+        0,
+        -0.20258
+      ],
+      "scale": 0.57
+    },
+    {
+      "id": "rock_00104_20",
+      "prefab": "prop.rock_00104",
+      "position": [
+        108.79,
+        -2.956,
+        132.24
+      ],
+      "rotation": [
+        0,
+        0.7389,
+        0,
+        0.67382
+      ],
+      "scale": 0.92
+    },
+    {
+      "id": "rock_00102_21",
+      "prefab": "prop.rock_00102",
+      "position": [
+        142.54,
+        -3.854,
+        -25.22
+      ],
+      "rotation": [
+        0,
+        0.90076,
+        0,
+        -0.43433
+      ],
+      "scale": 1.25
+    },
+    {
+      "id": "rock_00101_22",
+      "prefab": "prop.rock_00101",
+      "position": [
+        144.52,
+        -9.154,
+        -101.83
+      ],
+      "rotation": [
+        0,
+        0.86101,
+        0,
+        0.5086
+      ],
+      "scale": 1.97
+    },
+    {
+      "id": "rock_00101_23",
+      "prefab": "prop.rock_00101",
+      "position": [
+        146.21,
+        -1.385,
+        71.05
+      ],
+      "rotation": [
+        0,
+        0.05061,
+        0,
+        0.99872
+      ],
+      "scale": 1.13
+    },
+    {
+      "id": "kelp_2_24",
+      "prefab": "prop.kelp_2",
+      "position": [
+        178.72,
+        -7.128,
+        -14.5
+      ],
+      "rotation": [
+        0,
+        0.10197,
+        0,
+        0.99479
+      ],
+      "scale": 1.38
+    },
+    {
+      "id": "tree_09_round_green_25",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        31.64,
+        12.088,
+        -68.86
+      ],
+      "rotation": [
+        0,
+        0.81465,
+        0,
+        0.57995
+      ],
+      "scale": 0.53
+    },
+    {
+      "id": "kelp_1_26",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -117.84,
+        -12.856,
+        -171.15
+      ],
+      "rotation": [
+        0,
+        0.37241,
+        0,
+        0.92807
+      ],
+      "scale": 1.29
+    },
+    {
+      "id": "kelp_1_27",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -109.56,
+        -9.911,
+        -157.71
+      ],
+      "rotation": [
+        0,
+        0.43885,
+        0,
+        -0.89856
+      ],
+      "scale": 0.72
+    },
+    {
+      "id": "rock_00104_28",
+      "prefab": "prop.rock_00104",
+      "position": [
+        109.85,
+        -7.001,
+        -111.54
+      ],
+      "rotation": [
+        0,
+        0.77005,
+        0,
+        0.63798
+      ],
+      "scale": 2.66
+    },
+    {
+      "id": "rock_00101_29",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -2.46,
+        -10.078,
+        127.05
+      ],
+      "rotation": [
+        0,
+        0.81082,
+        0,
+        0.5853
+      ],
+      "scale": 1.4
+    },
+    {
+      "id": "rock_00104_30",
+      "prefab": "prop.rock_00104",
+      "position": [
+        172.19,
+        -4.457,
+        158.76
+      ],
+      "rotation": [
+        0,
+        0.8093,
+        0,
+        0.5874
+      ],
+      "scale": 2.72
+    },
+    {
+      "id": "tree_09_round_green_31",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -34.55,
+        8.606,
+        -91.77
+      ],
+      "rotation": [
+        0,
+        0.56952,
+        0,
+        -0.82198
+      ],
+      "scale": 0.72
+    },
+    {
+      "id": "rock_00102_32",
+      "prefab": "prop.rock_00102",
+      "position": [
+        101.18,
+        -5.614,
+        153.9
+      ],
+      "rotation": [
+        0,
+        0.41766,
+        0,
+        0.90861
+      ],
+      "scale": 1.9
+    },
+    {
+      "id": "kelp_2_33",
+      "prefab": "prop.kelp_2",
+      "position": [
+        103.06,
+        -3.728,
+        142.09
+      ],
+      "rotation": [
+        0,
+        0.10602,
+        0,
+        0.99436
+      ],
+      "scale": 0.99
+    },
+    {
+      "id": "rock_00104_34",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -128.15,
+        -6.609,
+        -92.05
+      ],
+      "rotation": [
+        0,
+        0.50591,
+        0,
+        -0.86259
+      ],
+      "scale": 2.42
+    },
+    {
+      "id": "rock_00101_35",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -151.68,
+        -4.006,
+        39.95
+      ],
+      "rotation": [
+        0,
+        0.11566,
+        0,
+        0.99329
+      ],
+      "scale": 1.01
+    },
+    {
+      "id": "rock_00102_36",
+      "prefab": "prop.rock_00102",
+      "position": [
+        19.89,
+        -2.794,
+        49.31
+      ],
+      "rotation": [
+        0,
+        0.87049,
+        0,
+        0.49218
+      ],
+      "scale": 1.05
+    },
+    {
+      "id": "tree_12_oak_green_37",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -66.52,
+        5.555,
+        -37.7
+      ],
+      "rotation": [
+        0,
+        0.3928,
+        0,
+        -0.91962
+      ],
+      "scale": 0.53
+    },
+    {
+      "id": "rock_00104_38",
+      "prefab": "prop.rock_00104",
+      "position": [
+        146.61,
+        -1.308,
+        72.09
+      ],
+      "rotation": [
+        0,
+        0.88731,
+        0,
+        -0.46118
+      ],
+      "scale": 1.09
+    },
+    {
+      "id": "kelp_2_39",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -12.62,
+        -6.04,
+        -162.24
+      ],
+      "rotation": [
+        0,
+        0.83365,
+        0,
+        -0.55229
+      ],
+      "scale": 1.34
+    },
+    {
+      "id": "kelp_1_40",
+      "prefab": "prop.kelp_1",
+      "position": [
+        93.75,
+        -6.0,
+        -83.79
+      ],
+      "rotation": [
+        0,
+        0.40199,
+        0,
+        0.91565
+      ],
+      "scale": 1.01
+    },
+    {
+      "id": "tree_09_round_green_41",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -0.78,
+        12.509,
+        -77.1
+      ],
+      "rotation": [
+        0,
+        0.96976,
+        0,
+        -0.24406
+      ],
+      "scale": 0.68
+    },
+    {
+      "id": "rock_00104_42",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -93.67,
+        -1.557,
+        44.12
+      ],
+      "rotation": [
+        0,
+        0.76514,
+        0,
+        0.64387
+      ],
+      "scale": 2.86
+    },
+    {
+      "id": "kelp_2_43",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -145.42,
+        -7.03,
+        -63.03
+      ],
+      "rotation": [
+        0,
+        0.086,
+        0,
+        0.9963
+      ],
+      "scale": 0.82
+    },
+    {
+      "id": "rock_00102_44",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -72.44,
+        -1.821,
+        52.15
+      ],
+      "rotation": [
+        0,
+        0.91454,
+        0,
+        0.40448
+      ],
+      "scale": 1.11
+    },
+    {
+      "id": "rock_00104_45",
+      "prefab": "prop.rock_00104",
+      "position": [
+        21.46,
+        -6.343,
+        101.86
+      ],
+      "rotation": [
+        0,
+        0.992,
+        0,
+        -0.12625
+      ],
+      "scale": 0.87
+    },
+    {
+      "id": "kelp_2_46",
+      "prefab": "prop.kelp_2",
+      "position": [
+        19.82,
+        -7.456,
+        113.26
+      ],
+      "rotation": [
+        0,
+        0.9966,
+        0,
+        0.08241
+      ],
+      "scale": 1.41
+    },
+    {
+      "id": "rock_00104_47",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -141.01,
+        -13.38,
+        135.25
+      ],
+      "rotation": [
+        0,
+        0.26951,
+        0,
+        0.963
+      ],
+      "scale": 2.37
+    },
+    {
+      "id": "tree_09_round_green_48",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -16.24,
+        8.686,
+        -25.79
+      ],
+      "rotation": [
+        0,
+        0.4017,
+        0,
+        0.91577
+      ],
+      "scale": 0.69
+    },
+    {
+      "id": "kelp_2_49",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -0.21,
+        -6.0,
+        -131.71
+      ],
+      "rotation": [
+        0,
+        0.52718,
+        0,
+        -0.84975
+      ],
+      "scale": 0.84
+    },
+    {
+      "id": "rock_00101_50",
+      "prefab": "prop.rock_00101",
+      "position": [
+        12.98,
+        -6.3,
+        -136.75
+      ],
+      "rotation": [
+        0,
+        0.84101,
+        0,
+        -0.54103
+      ],
+      "scale": 2.16
+    },
+    {
+      "id": "kelp_1_51",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -76.33,
+        -5.656,
+        -88.05
+      ],
+      "rotation": [
+        0,
+        0.74655,
+        0,
+        -0.66533
+      ],
+      "scale": 1.05
+    },
+    {
+      "id": "kelp_2_52",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -34.02,
+        -4.768,
+        85.49
+      ],
+      "rotation": [
+        0,
+        0.45934,
+        0,
+        0.88826
+      ],
+      "scale": 0.99
+    },
+    {
+      "id": "rock_00101_53",
+      "prefab": "prop.rock_00101",
+      "position": [
+        2.78,
+        -5.979,
+        -154.29
+      ],
+      "rotation": [
+        0,
+        0.61184,
+        0,
+        0.79098
+      ],
+      "scale": 1.74
+    },
+    {
+      "id": "kelp_1_54",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -17.27,
+        -10.331,
+        134.95
+      ],
+      "rotation": [
+        0,
+        0.46131,
+        0,
+        -0.88724
+      ],
+      "scale": 1.44
+    },
+    {
+      "id": "rock_00102_55",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -33.62,
+        -5.467,
+        88.59
+      ],
+      "rotation": [
+        0,
+        0.4446,
+        0,
+        0.89573
+      ],
+      "scale": 2.25
+    },
+    {
+      "id": "kelp_2_56",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -148.89,
+        -6.078,
+        58.81
+      ],
+      "rotation": [
+        0,
+        0.97441,
+        0,
+        0.22478
+      ],
+      "scale": 0.79
+    },
+    {
+      "id": "rock_00104_57",
+      "prefab": "prop.rock_00104",
+      "position": [
+        33.83,
+        -2.405,
+        62.43
+      ],
+      "rotation": [
+        0,
+        0.52218,
+        0,
+        0.85283
+      ],
+      "scale": 1.49
+    },
+    {
+      "id": "rock_00101_58",
+      "prefab": "prop.rock_00101",
+      "position": [
+        79.44,
+        -0.694,
+        -63.01
+      ],
+      "rotation": [
+        0,
+        0.99793,
+        0,
+        0.06427
+      ],
+      "scale": 2.95
+    },
+    {
+      "id": "rock_00104_59",
+      "prefab": "prop.rock_00104",
+      "position": [
+        168.35,
+        -12.981,
+        -120.21
+      ],
+      "rotation": [
+        0,
+        0.46102,
+        0,
+        0.88739
+      ],
+      "scale": 3.23
+    },
+    {
+      "id": "tree_12_oak_green_60",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -4.1,
+        15.321,
+        -60.49
+      ],
+      "rotation": [
+        0,
+        0.97772,
+        0,
+        -0.20993
+      ],
+      "scale": 0.62
+    },
+    {
+      "id": "rock_00101_61",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -134.22,
+        -15.582,
+        -168.35
+      ],
+      "rotation": [
+        0,
+        0.98407,
+        0,
+        -0.17776
+      ],
+      "scale": 2.1
+    },
+    {
+      "id": "tree_12_oak_green_62",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        8.57,
+        13.355,
+        -36.97
+      ],
+      "rotation": [
+        0,
+        0.12442,
+        0,
+        0.99223
+      ],
+      "scale": 0.74
+    },
+    {
+      "id": "rock_00102_63",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -91.43,
+        -8.038,
+        -169.44
+      ],
+      "rotation": [
+        0,
+        0.83494,
+        0,
+        -0.55034
+      ],
+      "scale": 1.88
+    },
+    {
+      "id": "rock_00102_64",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -48.91,
+        -2.234,
+        57.07
+      ],
+      "rotation": [
+        0,
+        0.97876,
+        0,
+        -0.20501
+      ],
+      "scale": 2.13
+    },
+    {
+      "id": "tree_09_round_green_65",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        35.48,
+        7.236,
+        -98.55
+      ],
+      "rotation": [
+        0,
+        0.20043,
+        0,
+        0.97971
+      ],
+      "scale": 0.54
+    },
+    {
+      "id": "tree_12_oak_green_66",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -45.09,
+        10.813,
+        -58.63
+      ],
+      "rotation": [
+        0,
+        0.46072,
+        0,
+        -0.88755
+      ],
+      "scale": 0.61
+    },
+    {
+      "id": "rock_00102_67",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -113.7,
+        -1.448,
+        28.09
+      ],
+      "rotation": [
+        0,
+        0.91457,
+        0,
+        0.40442
+      ],
+      "scale": 1.56
+    },
+    {
+      "id": "kelp_1_68",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -40.54,
+        -5.454,
+        -161.71
+      ],
+      "rotation": [
+        0,
+        0.77908,
+        0,
+        -0.62693
+      ],
+      "scale": 1.47
+    },
+    {
+      "id": "rock_00102_69",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -52.29,
+        -2.178,
+        56.26
+      ],
+      "rotation": [
+        0,
+        0.60131,
+        0,
+        0.79901
+      ],
+      "scale": 3.1
+    },
+    {
+      "id": "kelp_2_70",
+      "prefab": "prop.kelp_2",
+      "position": [
+        88.53,
+        -7.417,
+        159.4
+      ],
+      "rotation": [
+        0,
+        0.37477,
+        0,
+        0.92712
+      ],
+      "scale": 0.71
+    },
+    {
+      "id": "rock_00104_71",
+      "prefab": "prop.rock_00104",
+      "position": [
+        4.8,
+        -6.705,
+        93.96
+      ],
+      "rotation": [
+        0,
+        0.89422,
+        0,
+        -0.44762
+      ],
+      "scale": 0.83
+    },
+    {
+      "id": "kelp_2_72",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -90.49,
+        -5.873,
+        80.02
+      ],
+      "rotation": [
+        0,
+        0.77307,
+        0,
+        0.63432
+      ],
+      "scale": 1.36
+    },
+    {
+      "id": "rock_00102_73",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -81.09,
+        -7.748,
+        -168.76
+      ],
+      "rotation": [
+        0,
+        0.06354,
+        0,
+        0.99798
+      ],
+      "scale": 2.89
+    },
+    {
+      "id": "kelp_1_74",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -103.33,
+        -5.975,
+        -69.81
+      ],
+      "rotation": [
+        0,
+        0.90775,
+        0,
+        0.41952
+      ],
+      "scale": 0.78
+    },
+    {
+      "id": "rock_00101_75",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -39.93,
+        -5.758,
+        -170.92
+      ],
+      "rotation": [
+        0,
+        0.40153,
+        0,
+        -0.91585
+      ],
+      "scale": 1.46
+    },
+    {
+      "id": "tree_12_oak_green_76",
+      "prefab": "prop.tree_12_oak_green",
+      "position": [
+        -73.5,
+        5.713,
+        -44.52
+      ],
+      "rotation": [
+        0,
+        0.69265,
+        0,
+        -0.72128
+      ],
+      "scale": 0.68
+    },
+    {
+      "id": "kelp_2_77",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -115.56,
+        -7.136,
+        -114.94
+      ],
+      "rotation": [
+        0,
+        0.85269,
+        0,
+        -0.52243
+      ],
+      "scale": 1.42
+    },
+    {
+      "id": "kelp_2_78",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -132.02,
+        -13.086,
+        140.57
+      ],
+      "rotation": [
+        0,
+        0.88938,
+        0,
+        -0.45717
+      ],
+      "scale": 1.01
+    },
+    {
+      "id": "rock_00102_79",
+      "prefab": "prop.rock_00102",
+      "position": [
+        125.03,
+        -3.355,
+        -40.51
+      ],
+      "rotation": [
+        0,
+        0.3533,
+        0,
+        -0.93551
+      ],
+      "scale": 1.77
+    },
+    {
+      "id": "rock_00101_80",
+      "prefab": "prop.rock_00101",
+      "position": [
+        108.09,
+        -8.551,
+        -146.61
+      ],
+      "rotation": [
+        0,
+        0.65568,
+        0,
+        -0.75504
+      ],
+      "scale": 3.07
+    },
+    {
+      "id": "kelp_2_81",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -125.45,
+        -10.478,
+        120.09
+      ],
+      "rotation": [
+        0,
+        0.25364,
+        0,
+        -0.9673
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "tree_09_round_green_82",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        8.99,
+        14.827,
+        -63.56
+      ],
+      "rotation": [
+        0,
+        0.96806,
+        0,
+        -0.25072
+      ],
+      "scale": 0.65
+    },
+    {
+      "id": "rock_00102_83",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -45.99,
+        -11.733,
+        140.68
+      ],
+      "rotation": [
+        0,
+        0.98949,
+        0,
+        0.14459
+      ],
+      "scale": 1.4
+    },
+    {
+      "id": "kelp_1_84",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -66.96,
+        -8.443,
+        132.6
+      ],
+      "rotation": [
+        0,
+        0.47259,
+        0,
+        0.88128
+      ],
+      "scale": 1.45
+    },
+    {
+      "id": "rock_00104_85",
+      "prefab": "prop.rock_00104",
+      "position": [
+        75.19,
+        -3.593,
+        80.08
+      ],
+      "rotation": [
+        0,
+        0.94518,
+        0,
+        -0.32654
+      ],
+      "scale": 1.32
+    },
+    {
+      "id": "rock_00104_86",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -172.31,
+        -8.128,
+        63.54
+      ],
+      "rotation": [
+        0,
+        0.71184,
+        0,
+        0.70234
+      ],
+      "scale": 2.91
+    },
+    {
+      "id": "kelp_2_87",
+      "prefab": "prop.kelp_2",
+      "position": [
+        175.08,
+        -3.316,
+        143.31
+      ],
+      "rotation": [
+        0,
+        0.45929,
+        0,
+        0.88829
+      ],
+      "scale": 0.83
+    },
+    {
+      "id": "rock_00101_88",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -97.81,
+        -4.752,
+        -49.87
+      ],
+      "rotation": [
+        0,
+        0.0554,
+        0,
+        0.99846
+      ],
+      "scale": 3.22
+    },
+    {
+      "id": "rock_00101_89",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -50.01,
+        -1.341,
+        45.37
+      ],
+      "rotation": [
+        0,
+        0.791,
+        0,
+        -0.61182
+      ],
+      "scale": 2.88
+    },
+    {
+      "id": "rock_00104_90",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -144.9,
+        -6.959,
+        -77.23
+      ],
+      "rotation": [
+        0,
+        0.82678,
+        0,
+        0.56253
+      ],
+      "scale": 2.25
+    },
+    {
+      "id": "tree_09_round_green_91",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -60.2,
+        8.034,
+        -62.33
+      ],
+      "rotation": [
+        0,
+        0.60339,
+        0,
+        -0.79745
+      ],
+      "scale": 0.5
+    },
+    {
+      "id": "kelp_1_92",
+      "prefab": "prop.kelp_1",
+      "position": [
+        164.77,
+        -9.973,
+        -101.52
+      ],
+      "rotation": [
+        0,
+        0.9999,
+        0,
+        0.0142
+      ],
+      "scale": 1.24
+    },
+    {
+      "id": "rock_00101_93",
+      "prefab": "prop.rock_00101",
+      "position": [
+        107.01,
+        -6.303,
+        -90.68
+      ],
+      "rotation": [
+        0,
+        0.13635,
+        0,
+        0.99066
+      ],
+      "scale": 1.48
+    },
+    {
+      "id": "kelp_2_94",
+      "prefab": "prop.kelp_2",
+      "position": [
+        173.15,
+        -3.37,
+        145.84
+      ],
+      "rotation": [
+        0,
+        0.42138,
+        0,
+        -0.90689
+      ],
+      "scale": 0.97
+    },
+    {
+      "id": "rock_00104_95",
+      "prefab": "prop.rock_00104",
+      "position": [
+        172.98,
+        -7.367,
+        -18.53
+      ],
+      "rotation": [
+        0,
+        0.99981,
+        0,
+        -0.01943
+      ],
+      "scale": 2.3
+    },
+    {
+      "id": "rock_00104_96",
+      "prefab": "prop.rock_00104",
+      "position": [
+        69.42,
+        -2.004,
+        61.54
+      ],
+      "rotation": [
+        0,
+        0.36787,
+        0,
+        -0.92988
+      ],
+      "scale": 2.51
+    },
+    {
+      "id": "kelp_2_97",
+      "prefab": "prop.kelp_2",
+      "position": [
+        171.08,
+        -5.356,
+        4.14
+      ],
+      "rotation": [
+        0,
+        0.40851,
+        0,
+        0.91276
+      ],
+      "scale": 1.42
+    },
+    {
+      "id": "rock_00101_98",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -22.88,
+        -10.843,
+        135.6
+      ],
+      "rotation": [
+        0,
+        0.56614,
+        0,
+        -0.82431
+      ],
+      "scale": 2.62
+    },
+    {
+      "id": "rock_00102_99",
+      "prefab": "prop.rock_00102",
+      "position": [
+        43.17,
+        -15.14,
+        169.43
+      ],
+      "rotation": [
+        0,
+        0.30123,
+        0,
+        0.95355
+      ],
+      "scale": 2.19
+    },
+    {
+      "id": "rock_00102_100",
+      "prefab": "prop.rock_00102",
+      "position": [
+        163.69,
+        -1.936,
+        67.13
+      ],
+      "rotation": [
+        0,
+        0.97458,
+        0,
+        0.22402
+      ],
+      "scale": 2.0
+    },
+    {
+      "id": "rock_00101_101",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -11.42,
+        -3.064,
+        42.96
+      ],
+      "rotation": [
+        0,
+        0.47979,
+        0,
+        -0.87738
+      ],
+      "scale": 1.48
+    },
+    {
+      "id": "kelp_1_102",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -141.45,
+        -6.057,
+        -54.37
+      ],
+      "rotation": [
+        0,
+        0.74,
+        0,
+        0.67261
+      ],
+      "scale": 1.44
+    },
+    {
+      "id": "rock_00101_103",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -54.69,
+        -7.013,
+        123.51
+      ],
+      "rotation": [
+        0,
+        0.45835,
+        0,
+        -0.88877
+      ],
+      "scale": 1.34
+    },
+    {
+      "id": "kelp_2_104",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -115.0,
+        -5.994,
+        87.21
+      ],
+      "rotation": [
+        0,
+        0.77369,
+        0,
+        -0.63356
+      ],
+      "scale": 1.43
+    },
+    {
+      "id": "rock_00104_105",
+      "prefab": "prop.rock_00104",
+      "position": [
+        175.34,
+        -6.786,
+        19.0
+      ],
+      "rotation": [
+        0,
+        0.55921,
+        0,
+        -0.82903
+      ],
+      "scale": 1.77
+    },
+    {
+      "id": "kelp_2_106",
+      "prefab": "prop.kelp_2",
+      "position": [
+        89.79,
+        -7.69,
+        164.59
+      ],
+      "rotation": [
+        0,
+        0.31291,
+        0,
+        -0.94978
+      ],
+      "scale": 1.21
+    },
+    {
+      "id": "kelp_2_107",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -150.68,
+        -14.455,
+        -157.71
+      ],
+      "rotation": [
+        0,
+        0.75861,
+        0,
+        -0.65155
+      ],
+      "scale": 0.86
+    },
+    {
+      "id": "kelp_1_108",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -177.5,
+        -4.724,
+        22.15
+      ],
+      "rotation": [
+        0,
+        0.21984,
+        0,
+        0.97554
+      ],
+      "scale": 0.91
+    },
+    {
+      "id": "tree_09_round_green_109",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -69.61,
+        7.261,
+        -55.56
+      ],
+      "rotation": [
+        0,
+        0.85269,
+        0,
+        -0.52242
+      ],
+      "scale": 0.55
+    },
+    {
+      "id": "kelp_1_110",
+      "prefab": "prop.kelp_1",
+      "position": [
+        160.68,
+        -13.792,
+        -138.6
+      ],
+      "rotation": [
+        0,
+        0.54395,
+        0,
+        0.83912
+      ],
+      "scale": 0.88
+    },
+    {
+      "id": "kelp_1_111",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -121.4,
+        -10.478,
+        -152.64
+      ],
+      "rotation": [
+        0,
+        0.58804,
+        0,
+        0.80883
+      ],
+      "scale": 0.88
+    },
+    {
+      "id": "kelp_2_112",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -7.36,
+        -3.439,
+        53.18
+      ],
+      "rotation": [
+        0,
+        0.4834,
+        0,
+        0.8754
+      ],
+      "scale": 0.78
+    },
+    {
+      "id": "kelp_1_113",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -85.29,
+        -5.798,
+        -118.51
+      ],
+      "rotation": [
+        0,
+        0.99186,
+        0,
+        0.12734
+      ],
+      "scale": 1.4
+    },
+    {
+      "id": "kelp_2_114",
+      "prefab": "prop.kelp_2",
+      "position": [
+        77.92,
+        -5.998,
+        -106.84
+      ],
+      "rotation": [
+        0,
+        0.20146,
+        0,
+        0.9795
+      ],
+      "scale": 1.05
+    },
+    {
+      "id": "kelp_1_115",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -149.8,
+        -8.019,
+        -88.36
+      ],
+      "rotation": [
+        0,
+        0.88395,
+        0,
+        -0.46757
+      ],
+      "scale": 1.15
+    },
+    {
+      "id": "kelp_1_116",
+      "prefab": "prop.kelp_1",
+      "position": [
+        6.01,
+        -14.232,
+        144.6
+      ],
+      "rotation": [
+        0,
+        0.55339,
+        0,
+        0.83292
+      ],
+      "scale": 1.15
+    },
+    {
+      "id": "kelp_1_117",
+      "prefab": "prop.kelp_1",
+      "position": [
+        171.87,
+        -5.633,
+        31.42
+      ],
+      "rotation": [
+        0,
+        0.76109,
+        0,
+        -0.64864
+      ],
+      "scale": 1.26
+    },
+    {
+      "id": "tree_09_round_green_118",
+      "prefab": "prop.tree_09_round_green",
+      "position": [
+        -69.92,
+        6.842,
+        -50.77
+      ],
+      "rotation": [
+        0,
+        0.025,
+        0,
+        0.99969
+      ],
+      "scale": 0.76
+    },
+    {
+      "id": "kelp_1_119",
+      "prefab": "prop.kelp_1",
+      "position": [
+        78.14,
+        -4.727,
+        90.79
+      ],
+      "rotation": [
+        0,
+        0.7605,
+        0,
+        0.64934
+      ],
+      "scale": 1.03
+    },
+    {
+      "id": "kelp_1_120",
+      "prefab": "prop.kelp_1",
+      "position": [
+        156.17,
+        -8.371,
+        -86.23
+      ],
+      "rotation": [
+        0,
+        0.37106,
+        0,
+        0.92861
+      ],
+      "scale": 1.13
+    },
+    {
+      "id": "kelp_2_121",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -54.18,
+        -3.495,
+        76.0
+      ],
+      "rotation": [
+        0,
+        0.99186,
+        0,
+        0.12731
+      ],
+      "scale": 1.03
+    },
+    {
+      "id": "kelp_1_122",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -139.42,
+        -5.966,
+        -78.38
+      ],
+      "rotation": [
+        0,
+        0.22373,
+        0,
+        -0.97465
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "kelp_2_123",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -101.48,
+        -6.13,
+        -81.43
+      ],
+      "rotation": [
+        0,
+        0.86915,
+        0,
+        -0.49456
+      ],
+      "scale": 0.94
+    },
+    {
+      "id": "kelp_2_124",
+      "prefab": "prop.kelp_2",
+      "position": [
+        163.91,
+        -6.122,
+        -48.57
+      ],
+      "rotation": [
+        0,
+        0.85196,
+        0,
+        -0.52361
+      ],
+      "scale": 0.87
+    },
+    {
+      "id": "kelp_2_125",
+      "prefab": "prop.kelp_2",
+      "position": [
+        131.75,
+        -5.333,
+        -61.66
+      ],
+      "rotation": [
+        0,
+        0.32425,
+        0,
+        0.94597
+      ],
+      "scale": 0.74
+    },
+    {
+      "id": "kelp_2_126",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -82.3,
+        -7.758,
+        123.09
+      ],
+      "rotation": [
+        0,
+        0.56391,
+        0,
+        -0.82584
+      ],
+      "scale": 0.73
+    },
+    {
+      "id": "kelp_1_127",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -85.44,
+        -5.842,
+        -122.59
+      ],
+      "rotation": [
+        0,
+        0.97419,
+        0,
+        0.22573
+      ],
+      "scale": 0.98
+    },
+    {
+      "id": "kelp_2_128",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -37.89,
+        -8.577,
+        126.56
+      ],
+      "rotation": [
+        0,
+        0.97001,
+        0,
+        -0.24308
+      ],
+      "scale": 1.01
+    },
+    {
+      "id": "kelp_2_129",
+      "prefab": "prop.kelp_2",
+      "position": [
+        88.56,
+        -6.503,
+        149.11
+      ],
+      "rotation": [
+        0,
+        0.96503,
+        0,
+        -0.26214
+      ],
+      "scale": 1.05
+    },
+    {
+      "id": "kelp_2_130",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -85.1,
+        -13.439,
+        148.32
+      ],
+      "rotation": [
+        0,
+        0.67651,
+        0,
+        -0.73643
+      ],
+      "scale": 0.88
+    },
+    {
+      "id": "kelp_2_131",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -22.79,
+        -10.866,
+        138.09
+      ],
+      "rotation": [
+        0,
+        0.67279,
+        0,
+        0.73983
+      ],
+      "scale": 1.35
+    },
+    {
+      "id": "kelp_1_132",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -44.83,
+        -5.836,
+        -152.56
+      ],
+      "rotation": [
+        0,
+        0.81966,
+        0,
+        -0.57285
+      ],
+      "scale": 0.72
+    },
+    {
+      "id": "kelp_2_133",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -71.49,
+        -5.965,
+        96.76
+      ],
+      "rotation": [
+        0,
+        0.56554,
+        0,
+        0.82472
+      ],
+      "scale": 1.13
+    },
+    {
+      "id": "kelp_1_134",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -39.05,
+        -6.0,
+        -137.27
+      ],
+      "rotation": [
+        0,
+        0.13551,
+        0,
+        0.99078
+      ],
+      "scale": 0.84
+    },
+    {
+      "id": "kelp_1_135",
+      "prefab": "prop.kelp_1",
+      "position": [
+        115.92,
+        -9.018,
+        -145.75
+      ],
+      "rotation": [
+        0,
+        0.91946,
+        0,
+        0.39318
+      ],
+      "scale": 0.76
+    },
+    {
+      "id": "kelp_2_136",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -29.24,
+        -5.963,
+        -151.63
+      ],
+      "rotation": [
+        0,
+        0.30768,
+        0,
+        0.95149
+      ],
+      "scale": 1.01
+    },
+    {
+      "id": "kelp_1_137",
+      "prefab": "prop.kelp_1",
+      "position": [
+        94.72,
+        -6.0,
+        -78.51
+      ],
+      "rotation": [
+        0,
+        0.79328,
+        0,
+        -0.60886
+      ],
+      "scale": 0.89
+    },
+    {
+      "id": "kelp_2_138",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -153.01,
+        -3.384,
+        -18.41
+      ],
+      "rotation": [
+        0,
+        0.61931,
+        0,
+        -0.78514
+      ],
+      "scale": 0.74
+    },
+    {
+      "id": "kelp_2_139",
+      "prefab": "prop.kelp_2",
+      "position": [
+        28.2,
+        -6.007,
+        -161.61
+      ],
+      "rotation": [
+        0,
+        0.48113,
+        0,
+        -0.87665
+      ],
+      "scale": 0.92
+    },
+    {
+      "id": "kelp_2_140",
+      "prefab": "prop.kelp_2",
+      "position": [
+        147.63,
+        -3.373,
+        36.51
+      ],
+      "rotation": [
+        0,
+        0.64149,
+        0,
+        0.76713
+      ],
+      "scale": 1.23
+    },
+    {
+      "id": "kelp_2_141",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -135.0,
+        -5.465,
+        -73.09
+      ],
+      "rotation": [
+        0,
+        0.185,
+        0,
+        0.98274
+      ],
+      "scale": 1.18
+    },
+    {
+      "id": "kelp_2_142",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -150.59,
+        -8.765,
+        -97.42
+      ],
+      "rotation": [
+        0,
+        0.97685,
+        0,
+        0.21391
+      ],
+      "scale": 0.73
+    },
+    {
+      "id": "kelp_1_143",
+      "prefab": "prop.kelp_1",
+      "position": [
+        161.04,
+        -9.352,
+        -97.19
+      ],
+      "rotation": [
+        0,
+        0.96662,
+        0,
+        -0.25623
+      ],
+      "scale": 0.88
+    },
+    {
+      "id": "rock_00101_144",
+      "prefab": "prop.rock_00101",
+      "position": [
+        67.86,
+        0.342,
+        -83.31
+      ],
+      "rotation": [
+        0,
+        0.68896,
+        0,
+        0.7248
+      ],
+      "scale": 2.58
+    },
+    {
+      "id": "kelp_1_145",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -67.95,
+        -5.964,
+        -144.6
+      ],
+      "rotation": [
+        0,
+        0.97609,
+        0,
+        -0.21737
+      ],
+      "scale": 0.79
+    },
+    {
+      "id": "kelp_2_146",
+      "prefab": "prop.kelp_2",
+      "position": [
+        6.08,
+        -3.244,
+        67.81
+      ],
+      "rotation": [
+        0,
+        0.46104,
+        0,
+        0.88738
+      ],
+      "scale": 0.98
+    },
+    {
+      "id": "kelp_2_147",
+      "prefab": "prop.kelp_2",
+      "position": [
+        107.55,
+        -3.583,
+        -45.45
+      ],
+      "rotation": [
+        0,
+        0.99915,
+        0,
+        -0.04124
+      ],
+      "scale": 1.12
+    },
+    {
+      "id": "kelp_2_148",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -27.59,
+        -6.822,
+        -175.79
+      ],
+      "rotation": [
+        0,
+        0.93919,
+        0,
+        0.34341
+      ],
+      "scale": 0.79
+    },
+    {
+      "id": "rock_00102_149",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -69.69,
+        -1.098,
+        -83.11
+      ],
+      "rotation": [
+        0,
+        0.99997,
+        0,
+        0.00834
+      ],
+      "scale": 2.34
+    },
+    {
+      "id": "kelp_2_150",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -38.42,
+        -14.43,
+        159.11
+      ],
+      "rotation": [
+        0,
+        0.68925,
+        0,
+        0.72452
+      ],
+      "scale": 1.12
+    },
+    {
+      "id": "kelp_1_151",
+      "prefab": "prop.kelp_1",
+      "position": [
+        63.81,
+        -7.882,
+        143.66
+      ],
+      "rotation": [
+        0,
+        0.7654,
+        0,
+        -0.64355
+      ],
+      "scale": 1.24
+    },
+    {
+      "id": "kelp_2_152",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -25.9,
+        -4.494,
+        -126.22
+      ],
+      "rotation": [
+        0,
+        0.9454,
+        0,
+        -0.32593
+      ],
+      "scale": 1.47
+    },
+    {
+      "id": "kelp_2_153",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -64.44,
+        -9.026,
+        135.63
+      ],
+      "rotation": [
+        0,
+        0.6097,
+        0,
+        0.79264
+      ],
+      "scale": 1.46
+    },
+    {
+      "id": "kelp_1_154",
+      "prefab": "prop.kelp_1",
+      "position": [
+        94.04,
+        -5.184,
+        144.82
+      ],
+      "rotation": [
+        0,
+        0.4955,
+        0,
+        -0.86861
+      ],
+      "scale": 0.92
+    },
+    {
+      "id": "kelp_1_155",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -61.67,
+        -6.659,
+        -163.9
+      ],
+      "rotation": [
+        0,
+        0.46227,
+        0,
+        0.88674
+      ],
+      "scale": 1.14
+    },
+    {
+      "id": "kelp_1_156",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -171.38,
+        -4.208,
+        16.49
+      ],
+      "rotation": [
+        0,
+        0.78042,
+        0,
+        -0.62526
+      ],
+      "scale": 0.8
+    },
+    {
+      "id": "kelp_1_157",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -105.48,
+        -6.189,
+        -83.2
+      ],
+      "rotation": [
+        0,
+        0.98431,
+        0,
+        -0.17643
+      ],
+      "scale": 1.35
+    },
+    {
+      "id": "kelp_1_158",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -56.66,
+        -4.868,
+        -115.25
+      ],
+      "rotation": [
+        0,
+        0.94167,
+        0,
+        0.33653
+      ],
+      "scale": 1.22
+    },
+    {
+      "id": "kelp_2_159",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -155.42,
+        -6.227,
+        -50.08
+      ],
+      "rotation": [
+        0,
+        0.29671,
+        0,
+        0.95497
+      ],
+      "scale": 0.98
+    },
+    {
+      "id": "rock_00102_160",
+      "prefab": "prop.rock_00102",
+      "position": [
+        83.97,
+        -1.645,
+        -57.19
+      ],
+      "rotation": [
+        0,
+        0.36116,
+        0,
+        0.93251
+      ],
+      "scale": 2.75
+    },
+    {
+      "id": "kelp_2_161",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -97.78,
+        -5.094,
+        71.52
+      ],
+      "rotation": [
+        0,
+        0.47474,
+        0,
+        -0.88013
+      ],
+      "scale": 1.35
+    },
+    {
+      "id": "kelp_1_162",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -168.88,
+        -5.212,
+        -4.28
+      ],
+      "rotation": [
+        0,
+        0.98911,
+        0,
+        -0.1472
+      ],
+      "scale": 0.77
+    },
+    {
+      "id": "kelp_1_163",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -114.47,
+        -5.756,
+        -69.22
+      ],
+      "rotation": [
+        0,
+        0.80417,
+        0,
+        -0.5944
+      ],
+      "scale": 1.04
+    },
+    {
+      "id": "kelp_1_164",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -85.3,
+        -14.704,
+        155.03
+      ],
+      "rotation": [
+        0,
+        0.87535,
+        0,
+        0.48348
+      ],
+      "scale": 1.14
+    },
+    {
+      "id": "kelp_2_165",
+      "prefab": "prop.kelp_2",
+      "position": [
+        154.51,
+        -9.45,
+        -102.04
+      ],
+      "rotation": [
+        0,
+        0.40244,
+        0,
+        -0.91545
+      ],
+      "scale": 1.41
+    },
+    {
+      "id": "rock_00102_166",
+      "prefab": "prop.rock_00102",
+      "position": [
+        29.62,
+        1.968,
+        -108.96
+      ],
+      "rotation": [
+        0,
+        0.90131,
+        0,
+        -0.43318
+      ],
+      "scale": 3.06
+    },
+    {
+      "id": "kelp_2_167",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -147.94,
+        -9.219,
+        96.95
+      ],
+      "rotation": [
+        0,
+        0.75419,
+        0,
+        0.65666
+      ],
+      "scale": 0.77
+    },
+    {
+      "id": "kelp_2_168",
+      "prefab": "prop.kelp_2",
+      "position": [
+        -136.36,
+        -5.766,
+        -63.36
+      ],
+      "rotation": [
+        0,
+        0.83636,
+        0,
+        0.54818
+      ],
+      "scale": 0.86
+    },
+    {
+      "id": "rock_00102_169",
+      "prefab": "prop.rock_00102",
+      "position": [
+        96.92,
+        -3.247,
+        -45.44
+      ],
+      "rotation": [
+        0,
+        0.49675,
+        0,
+        -0.86789
+      ],
+      "scale": 2.33
+    },
+    {
+      "id": "kelp_1_170",
+      "prefab": "prop.kelp_1",
+      "position": [
+        64.29,
+        -6.094,
+        -146.57
+      ],
+      "rotation": [
+        0,
+        0.87395,
+        0,
+        0.48602
+      ],
+      "scale": 1.29
+    },
+    {
+      "id": "kelp_2_171",
+      "prefab": "prop.kelp_2",
+      "position": [
+        124.27,
+        -9.906,
+        -135.94
+      ],
+      "rotation": [
+        0,
+        0.04601,
+        0,
+        0.99894
+      ],
+      "scale": 1.31
+    },
+    {
+      "id": "kelp_1_172",
+      "prefab": "prop.kelp_1",
+      "position": [
+        -23.2,
+        -8.273,
+        120.11
+      ],
+      "rotation": [
+        0,
+        0.17461,
+        0,
+        0.98464
+      ],
+      "scale": 1.17
+    },
+    {
+      "id": "kelp_1_173",
+      "prefab": "prop.kelp_1",
+      "position": [
+        9.91,
+        -8.014,
+        116.96
+      ],
+      "rotation": [
+        0,
+        0.64449,
+        0,
+        0.76461
+      ],
+      "scale": 1.07
+    },
+    {
+      "id": "rock_00101_174",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -84.75,
+        -1.5,
+        -53.84
+      ],
+      "rotation": [
+        0,
+        0.65122,
+        0,
+        0.75889
+      ],
+      "scale": 2.43
+    },
+    {
+      "id": "rock_00102_175",
+      "prefab": "prop.rock_00102",
+      "position": [
+        76.4,
+        2.364,
+        -57.29
+      ],
+      "rotation": [
+        0,
+        0.75207,
+        0,
+        -0.65908
+      ],
+      "scale": 2.93
+    },
+    {
+      "id": "rock_00104_176",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -53.59,
+        -1.982,
+        -108.78
+      ],
+      "rotation": [
+        0,
+        0.68872,
+        0,
+        -0.72503
+      ],
+      "scale": 4.59
+    },
+    {
+      "id": "rock_00102_177",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -63.97,
+        0.654,
+        -87.26
+      ],
+      "rotation": [
+        0,
+        0.22729,
+        0,
+        0.97383
+      ],
+      "scale": 2.21
+    },
+    {
+      "id": "rock_00101_178",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -65.32,
+        -0.936,
+        -89.31
+      ],
+      "rotation": [
+        0,
+        0.79836,
+        0,
+        0.60218
+      ],
+      "scale": 4.36
+    },
+    {
+      "id": "rock_00104_179",
+      "prefab": "prop.rock_00104",
+      "position": [
+        75.19,
+        -0.887,
+        -74.84
+      ],
+      "rotation": [
+        0,
+        0.92596,
+        0,
+        -0.37763
+      ],
+      "scale": 2.47
+    },
+    {
+      "id": "rock_00104_180",
+      "prefab": "prop.rock_00104",
+      "position": [
+        74.85,
+        -1.052,
+        -76.26
+      ],
+      "rotation": [
+        0,
+        0.00621,
+        0,
+        0.99998
+      ],
+      "scale": 2.79
+    },
+    {
+      "id": "rock_00102_181",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -12.56,
+        1.432,
+        -118.25
+      ],
+      "rotation": [
+        0,
+        0.95632,
+        0,
+        0.29231
+      ],
+      "scale": 4.38
+    },
+    {
+      "id": "rock_00101_182",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -57.5,
+        1.517,
+        -94.52
+      ],
+      "rotation": [
+        0,
+        0.66821,
+        0,
+        0.74398
+      ],
+      "scale": 2.47
+    },
+    {
+      "id": "rock_00101_183",
+      "prefab": "prop.rock_00101",
+      "position": [
+        33.28,
+        -0.161,
+        -110.82
+      ],
+      "rotation": [
+        0,
+        0.89648,
+        0,
+        0.44308
+      ],
+      "scale": 2.9
+    },
+    {
+      "id": "rock_00102_184",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -42.2,
+        -0.563,
+        -113.54
+      ],
+      "rotation": [
+        0,
+        0.94905,
+        0,
+        0.31513
+      ],
+      "scale": 4.41
+    },
+    {
+      "id": "rock_00102_185",
+      "prefab": "prop.rock_00102",
+      "position": [
+        66.06,
+        -0.766,
+        -88.53
+      ],
+      "rotation": [
+        0,
+        0.17712,
+        0,
+        -0.98419
+      ],
+      "scale": 3.4
+    },
+    {
+      "id": "rock_00102_186",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -8.11,
+        -2.263,
+        -124.89
+      ],
+      "rotation": [
+        0,
+        0.36069,
+        0,
+        0.93269
+      ],
+      "scale": 1.92
+    },
+    {
+      "id": "rock_00101_187",
+      "prefab": "prop.rock_00101",
+      "position": [
+        26.24,
+        -1.273,
+        -115.94
+      ],
+      "rotation": [
+        0,
+        0.75933,
+        0,
+        0.6507
+      ],
+      "scale": 4.35
+    },
+    {
+      "id": "rock_00102_188",
+      "prefab": "prop.rock_00102",
+      "position": [
+        -96.26,
+        -3.12,
+        -47.07
+      ],
+      "rotation": [
+        0,
+        0.2209,
+        0,
+        -0.9753
+      ],
+      "scale": 3.91
+    },
+    {
+      "id": "rock_00102_189",
+      "prefab": "prop.rock_00102",
+      "position": [
+        76.28,
+        0.714,
+        -64.53
+      ],
+      "rotation": [
+        0,
+        0.92973,
+        0,
+        -0.36825
+      ],
+      "scale": 2.27
+    },
+    {
+      "id": "rock_00104_190",
+      "prefab": "prop.rock_00104",
+      "position": [
+        -88.58,
+        -2.752,
+        -52.56
+      ],
+      "rotation": [
+        0,
+        0.30855,
+        0,
+        -0.95121
+      ],
+      "scale": 3.49
+    },
+    {
+      "id": "rock_00101_191",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -13.8,
+        -2.93,
+        -125.34
+      ],
+      "rotation": [
+        0,
+        0.62166,
+        0,
+        -0.78329
+      ],
+      "scale": 1.8
+    },
+    {
+      "id": "rock_00101_192",
+      "prefab": "prop.rock_00101",
+      "position": [
+        8.41,
+        -0.806,
+        -121.19
+      ],
+      "rotation": [
+        0,
+        0.40693,
+        0,
+        0.91346
+      ],
+      "scale": 3.7
+    },
+    {
+      "id": "rock_00101_193",
+      "prefab": "prop.rock_00101",
+      "position": [
+        -81.5,
+        -2.321,
+        -61.49
+      ],
+      "rotation": [
+        0,
+        0.41763,
+        0,
+        0.90862
+      ],
+      "scale": 3.88
+    }
+  ]
+}

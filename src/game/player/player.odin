@@ -87,7 +87,6 @@ Player :: struct {
 	vehicle_seat:   int,
 	vehicle_driver: bool,
 	ride_clip:      string, // seated clip name (weapon_clips)
-	swimming:       bool,   // in deep water (set by the water simulation)
 
 	// ---- actions ----
 	action:      Action,
@@ -140,6 +139,8 @@ Player :: struct {
 	shot:        Shot,
 	lean:        f32, // peeking, -1 left .. +1 right
 	lean_wish:   f32,
+	swim:        bool,
+	water:       sim.Water_Query, // set for the local player in a level with a sea
 	view_yaw:    f32, // look direction minus body yaw, so the gun points exactly where you look
 }
 
@@ -205,6 +206,7 @@ player_spawn :: proc(p: ^Player, terrain: core.Terrain_Query, x, z, yaw: f32) {
 	p.stance = .Standing
 	p.stance_wish = .Standing
 	p.mantle = {}
+	p.swim = false
 	p.action = .None
 	p.render_pos = p.position
 	p.last_pos = p.position
@@ -246,7 +248,7 @@ player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.
 	p.jump_buffer = max(0, p.jump_buffer - dt)
 	p.jump_sent = max(0, p.jump_sent - dt)
 
-	procs := sim.Terrain_Procs{ctx = &p.terrain, height_at = adapter_height, normal_y = adapter_normal_y}
+	procs := sim.Terrain_Procs{ctx = &p.terrain, height_at = adapter_height, normal_y = adapter_normal_y, water = p.water}
 	m := sim.Move_State{
 		pos      = {p.position.x, p.position.y, p.position.z},
 		vel      = {p.velocity.x, p.velocity.y, p.velocity.z},
@@ -255,6 +257,7 @@ player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.
 		stance   = p.stance,
 		land_t   = p.land_t,
 		mantle   = p.mantle,
+		swim     = p.swim,
 	}
 	was_grounded := m.grounded
 	sim.move_step(&m, procs, bodies, sim.Move_Input{
@@ -266,8 +269,9 @@ player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.
 		jump   = p.jump_buffer > 0,
 		aiming = p.aiming,
 		armed  = player_armed(p),
+		pitch  = p.aim_pitch,
 	}, dt)
-	if was_grounded && !m.grounded && p.jump_buffer > 0 {
+	if was_grounded && !m.grounded && !m.swim && p.jump_buffer > 0 {
 		p.jump_buffer = 0
 		p.jump_sent = 0.05
 	}
@@ -278,6 +282,7 @@ player_update :: proc(p: ^Player, cam: ^engine.ThirdPersonCamera, terrain: core.
 	p.stance = m.stance
 	p.land_t = m.land_t
 	p.mantle = m.mantle
+	p.swim = m.swim
 }
 
 // player_interpolate places the drawn body between the last two fixed steps.
@@ -352,6 +357,11 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 
 // Capture toggles once per rendered frame (not once per catch-up sim step).
 player_select_stance :: proc(p: ^Player, inp: engine.Input) {
+	if p.swim { // Space up, crouch down, for as long as they are held
+		p.stance_wish = .Crouch if inp.crouch_down else .Standing
+		if inp.jump_down { p.jump_buffer = config.PLAYER_JUMP_BUFFER; p.jump_sent = 0.05 }
+		return
+	}
 	if inp.prone_pressed {
 		p.stance_wish = .Standing if p.stance_wish == .Prone else .Prone
 	} else if inp.crouch_pressed {
@@ -383,7 +393,7 @@ player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 		weapon_advance(p, dt)
 		local := anim_evaluate(p, dt)      // what the body wants to do
 		engine.pose_from_local(&p.pose, &local)
-		if p.vehicle_obj == nil && !p.swimming {
+		if p.vehicle_obj == nil && !p.swim {
 			legs_solve(p, dt)              // feet meet the ground and stay put
 			if weapon_held(p) != nil || p.weapon.weight > 0 {
 				weapon_solve(p)            // chest, head, gun, both hands

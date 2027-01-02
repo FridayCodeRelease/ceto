@@ -15,6 +15,7 @@ import "core:strings"
 
 import config "../../config"
 import core "../../core"
+import water "../../water"
 import engine "../../engine"
 import player "../player"
 
@@ -152,6 +153,15 @@ fx_tracer_update :: proc(o: ^core.Object, dt: f32) {
 			b.state = .Landed
 			core.object_impact_tree(o.parent, h)
 			continue
+		}
+		if next.y < 12 && water.on() { // no wave is taller
+			if y := water.height(next.x, next.z); next.y < y {
+				k := clamp((b.pos.y - y) / max(b.pos.y - next.y, 0.01), 0, 1)
+				b.pos += (next - b.pos) * k
+				b.state = .Landed
+				if k > 0 { water.splash(b.pos.x, b.pos.z, 0.14) }
+				continue
+			}
 		}
 		b.pos, b.vel = next, vel
 		if rl.Vector3Distance(b.from, b.pos) > max_range || b.age > 4 { b.state = .Free }

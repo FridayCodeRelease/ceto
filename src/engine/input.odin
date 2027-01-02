@@ -37,6 +37,8 @@ Action :: enum {
 	Peek_Right,
 	Zero_Up,       // sight distance (default: Page Up / Page Down)
 	Zero_Down,
+	Calmer,        // test levels: weather down / up ([ and ])
+	Rougher,
 	Spawn_Tool,    // training spawn menu (default: ,)
 	Back,          // close the open UI, or open the menu if none is up (default: Esc)
 }
@@ -91,6 +93,8 @@ input_default_bindings :: proc() -> Bindings {
 	b.slots[.Peek_Right]    = {.Key,   c.int(rl.KeyboardKey.E)}
 	b.slots[.Zero_Up]       = {.Key,   c.int(rl.KeyboardKey.PAGE_UP)}
 	b.slots[.Zero_Down]     = {.Key,   c.int(rl.KeyboardKey.PAGE_DOWN)}
+	b.slots[.Calmer]        = {.Key,   c.int(rl.KeyboardKey.LEFT_BRACKET)}
+	b.slots[.Rougher]       = {.Key,   c.int(rl.KeyboardKey.RIGHT_BRACKET)}
 	b.slots[.Spawn_Tool]    = {.Key,   c.int(rl.KeyboardKey.COMMA)}
 	b.slots[.Back]          = {.Key,   c.int(rl.KeyboardKey.ESCAPE)}
 	return b
@@ -170,6 +174,9 @@ Input :: struct {
 	free_look:         bool,
 	jump_pressed:      bool,
 	crouch_pressed:    bool,
+	calmer, rougher:   bool,
+	jump_down:         bool,
+	crouch_down:       bool,
 	prone_pressed:     bool,
 	interact_pressed:  bool,
 	interact_down:     bool,
@@ -216,6 +223,8 @@ input_sample :: proc(captured: bool) -> Input {
 	inp.free_look = action_down(.Free_Look)
 	inp.jump_pressed = action_pressed(.Jump)
 	inp.crouch_pressed = action_pressed(.Crouch)
+	inp.jump_down = action_down(.Jump)
+	inp.crouch_down = action_down(.Crouch)
 	inp.prone_pressed = action_pressed(.Prone)
 	inp.interact_pressed = action_pressed(.Interact)
 	inp.interact_down = action_down(.Interact)
@@ -238,6 +247,7 @@ input_sample :: proc(captured: bool) -> Input {
 	if action_down(.Peek_Right) { inp.peek += 1 }
 	if action_pressed(.Zero_Up) { inp.zero += 1 }
 	if action_pressed(.Zero_Down) { inp.zero -= 1 }
+	inp.calmer, inp.rougher = action_pressed(.Calmer), action_pressed(.Rougher)
 	inp.spawn_pressed = action_pressed(.Spawn_Tool)
 
 	if captured {

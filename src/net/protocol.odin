@@ -11,7 +11,7 @@ import sim "../sim"
 
 MAGIC0 :: u8('C')
 MAGIC1 :: u8('T')
-PROTOCOL_VERSION :: u8(5)
+PROTOCOL_VERSION :: u8(6)
 DEFAULT_PORT :: 27015
 
 MAX_PLAYERS  :: sim.STATE_PLAYERS_MAX
@@ -60,6 +60,7 @@ Player_Net :: struct {
 	grounded: bool,
 	aiming:   bool,
 	stance:   sim.Stance,
+	swim:     bool,
 	pitch:    f32,
 	active:   u8,
 	lean:     i8,
@@ -69,7 +70,8 @@ Player_Net :: struct {
 }
 
 Snapshot_Msg :: struct {
-	tick:         u32,
+	tick:         u32, // also the clock of the sea
+	sea:          u8,  // weather, 0..255; the waves follow from these two numbers
 	count:        int,
 	players:      [MAX_PLAYERS]Player_Net,
 	entity_count: int,
@@ -320,7 +322,7 @@ put_player :: proc(b: []u8, off: ^int, p: Player_Net) {
 	for v in p.vel { put_f32(b, off, v) }
 	put_angle(b, off, p.yaw)
 	put_angle(b, off, p.pitch)
-	put_u8(b, off, (1 if p.grounded else 0) | (2 if p.aiming else 0) | u8(p.stance) << 2 | u8(p.mantle.phase) << 4)
+	put_u8(b, off, (1 if p.grounded else 0) | (2 if p.aiming else 0) | u8(p.stance) << 2 | u8(p.mantle.phase) << 4 | (64 if p.swim else 0))
 	put_u8(b, off, p.action)
 	put_u8(b, off, p.action_seq)
 	put_u8(b, off, p.active & 31 | (32 if p.lean < 0 else 0) | (64 if p.lean > 0 else 0))
@@ -345,6 +347,7 @@ get_player :: proc(b: []u8, off: ^int) -> (p: Player_Net, ok: bool) {
 	flags := get_u8(b, off)
 	p.grounded = flags & 1 != 0
 	p.aiming = flags & 2 != 0
+	p.swim = flags & 64 != 0
 	stance, phase := (flags >> 2) & 3, (flags >> 4) & 3
 	if stance > u8(sim.Stance.Prone) || phase > u8(sim.Mantle_Phase.Climb) { return p, false }
 	p.stance = sim.Stance(stance)
@@ -370,6 +373,7 @@ get_player :: proc(b: []u8, off: ^int) -> (p: Player_Net, ok: bool) {
 encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 	off := write_header(b, .Snapshot)
 	put_u32(b, &off, m.tick)
+	put_u8(b, &off, m.sea)
 	count := m.count
 	if count > MAX_PLAYERS { count = MAX_PLAYERS }
 	put_u8(b, &off, u8(count))
@@ -392,10 +396,11 @@ encode_snapshot :: proc(b: []u8, m: Snapshot_Msg) -> int {
 
 decode_snapshot :: proc(data: []u8) -> (m: Snapshot_Msg, ok: bool) {
 	t, off, hok := read_header(data)
-	if !hok || t != .Snapshot || len(data) < off + 5 {
+	if !hok || t != .Snapshot || len(data) < off + 6 {
 		return m, false
 	}
 	m.tick = get_u32(data, &off)
+	m.sea = get_u8(data, &off)
 	count := int(get_u8(data, &off))
 	if count > MAX_PLAYERS || len(data) < off + count * PLAYER_MIN_BYTES + 1 {
 		return m, false

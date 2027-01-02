@@ -16,6 +16,7 @@ import inventory "inventory"
 import vehicle "vehicle"
 
 Controls :: struct {
+	swim_slot: player.Slot, // in hand when the water got too deep
 	settings:   Settings,
 	aim_held:   f32, // how long the aim button has been down
 	want_sights: bool, // survives a reload or a weapon swap
@@ -94,13 +95,22 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 		return
 	}
 	player.player_select_stance(p, inp)
-	slots_update(p, inp)
+	if !p.swim { slots_update(p, inp) }
+	// both hands are busy swimming: put the weapon away, and take it out again on the beach
+	if p.swim && p.select != .None {
+		was := p.select
+		player.player_select(p, .None)
+		ct.swim_slot = was
+	} else if !p.swim && ct.swim_slot != .None && p.grounded {
+		player.player_select(p, ct.swim_slot)
+		ct.swim_slot = .None
+	}
 	if p.right_hand != ct.gun { // a different weapon: nothing carries over
 		ct.gun = p.right_hand
 		ct.fire_cool, ct.burst_left, ct.shots = 0, 0, 0
 		ct.reloading = false
 	}
-	busy := p.action == .Reload || p.mantle.phase != .None || player.player_swapping(p)
+	busy := p.swim || p.action == .Reload || p.mantle.phase != .None || player.player_swapping(p)
 
 	// ---- aim ----
 	if inp.secondary_down {
@@ -117,12 +127,12 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	p.aiming = armed && !busy && (inp.secondary_down || p.sights)
 
 	// ---- peek ----
-	p.lean_wish = inp.peek if p.stance != .Prone && p.mantle.phase == .None && p.gait != .Sprint else 0
+	p.lean_wish = inp.peek if p.stance != .Prone && p.mantle.phase == .None && !p.swim && p.gait != .Sprint else 0
 	lean_update(p, dt)
 
 	// ---- gait ----
 	p.gait = .Run
-	if inp.walk { p.gait = .Walk } else if inp.run && !p.aiming && p.raise_t <= 0 && !busy { p.gait = .Sprint }
+	if inp.walk { p.gait = .Walk } else if inp.run && !p.aiming && p.raise_t <= 0 && (!busy || p.swim) { p.gait = .Sprint }
 
 	// ---- fire ----
 	ct.since_shot += dt

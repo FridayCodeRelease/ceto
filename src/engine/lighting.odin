@@ -65,6 +65,7 @@ lighting_init :: proc() -> bool {
 	lit_state.loc_studio       = rl.GetShaderLocation(s, "studio")
 	zero: f32 = 0
 	rl.SetShaderValue(s, lit_state.loc_emissive, &zero, .FLOAT)
+	lighting_set_sea(-1e6, config.FOG_COLOR, config.FOG_DENSITY)
 
 	sun := rl.Vector3Normalize(rl.Vector3{config.SUN_DIR[0], config.SUN_DIR[1], config.SUN_DIR[2]})
 	rl.SetShaderValue(s, lit_state.loc_sun_dir, &sun, .VEC3)
@@ -77,12 +78,6 @@ lighting_init :: proc() -> bool {
 
 	gnd := rl.Vector3{config.AMBIENT_GROUND[0], config.AMBIENT_GROUND[1], config.AMBIENT_GROUND[2]}
 	rl.SetShaderValue(s, lit_state.loc_amb_ground, &gnd, .VEC3)
-
-	fog := rl.Vector3{config.FOG_COLOR[0], config.FOG_COLOR[1], config.FOG_COLOR[2]}
-	rl.SetShaderValue(s, lit_state.loc_fog_color, &fog, .VEC3)
-
-	density := config.FOG_DENSITY
-	rl.SetShaderValue(s, lit_state.loc_fog_density, &density, .FLOAT)
 
 	// shadow map sampler -> fixed texture unit; texel size for PCF
 	unit := SHADOW_SLOT
@@ -212,4 +207,16 @@ lighting_studio :: proc(on: bool, toward_camera: rl.Vector3) {
 	rl.SetShaderValue(lit_state.shader, lit_state.loc_sun_dir, &sun, .VEC3)
 	flat: f32 = 1 if on else 0
 	rl.SetShaderValue(lit_state.shader, lit_state.loc_studio, &flat, .FLOAT)
+}
+
+// lighting_set_sea: how high the waterline wets things, and the haze a level wants.
+lighting_set_sea :: proc(wet_line: f32, fog: [3]f32, density: f32, ambient: f32 = 1) {
+	sky := config.AMBIENT_SKY * ambient
+	ground := config.AMBIENT_GROUND * (1 + (ambient - 1) * 2) // light comes back up off sand and sea
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_amb_sky, &sky, .VEC3)
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_amb_ground, &ground, .VEC3)
+	wet, color, d := wet_line, fog, density
+	rl.SetShaderValue(lit_state.shader, rl.GetShaderLocation(lit_state.shader, "wetLine"), &wet, .FLOAT)
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_fog_color, &color, .VEC3)
+	rl.SetShaderValue(lit_state.shader, lit_state.loc_fog_density, &d, .FLOAT)
 }

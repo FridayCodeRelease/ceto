@@ -12,6 +12,7 @@ import core "../../core"
 import engine "../../engine"
 import player "../player"
 import sim "../../sim"
+import water "../../water"
 
 VEHICLE :: "vehicle.base"
 MAX_SEATS :: 4
@@ -279,6 +280,15 @@ vehicle_update :: proc(o: ^core.Object, dt: f32) {
 			engine.audio_loop(v.ambient_key, v.snd_ambient, 0.16 + 0.35 * speed_n, 0.9 + 0.3 * speed_n)
 		}
 	}
+	// wake: push the water aside at the bow and churn white behind (boats only)
+	if v.tune.boat && water.on() && abs(st.speed) > 0.6 {
+		fx, fz := engine.sin_f(st.yaw), engine.cos_f(st.yaw)
+		at := rl.Vector3{st.pos.x, st.pos.y, st.pos.z}
+		dir := rl.Vector3{fx, 0, fz}
+		k := min(abs(st.speed) / 6, 1.5)
+		water.disturb(at + dir * 2.0, 0.9, 1.9, st.yaw, -0.012 * k, 0.02 * k)
+		water.disturb(at - dir * 3.5, 0.5, 0.7, st.yaw, 0.006 * k, 0.16 * k)
+	}
 }
 
 // ---- fixed step ----------------------------------------------------------------
@@ -295,8 +305,23 @@ vehicles_step :: proc(ents: ^core.Entities, terrain: core.Terrain_Query, dt: f32
 		if v.rider != nil && v.rider.vehicle_driver {
 			throttle, steer = v.throttle, v.steer_in
 		}
-		if throttle != 0 || v.state.speed != 0 || v.state.steer != 0 {
+		if throttle != 0 || v.state.speed != 0 || v.state.steer != 0 || (v.tune.boat && water.on()) {
 			sim.vehicle_step(&v.state, v.tune, procs, throttle, steer, dt)
+		}
+		// boats ride the real sea surface: height + slope tilt from the waves
+		if v.tune.boat && water.on() {
+			st := &v.state
+			fx, fz := engine.sin_f(st.yaw), engine.cos_f(st.yaw)
+			rx, rz := fz, -fx
+			h0 := water.height(st.pos.x, st.pos.z)
+			hf := water.height(st.pos.x + fx * 2.2, st.pos.z + fz * 2.2)
+			hb := water.height(st.pos.x - fx * 2.2, st.pos.z - fz * 2.2)
+			hl := water.height(st.pos.x + rx * 0.9, st.pos.z + rz * 0.9)
+			hr := water.height(st.pos.x - rx * 0.9, st.pos.z - rz * 0.9)
+			k := clamp(6 * dt, 0, 1)
+			st.pos.y += (h0 - st.pos.y) * k
+			st.pitch += (engine.atan2_f(hb - hf, 4.4) - st.pitch) * k
+			st.roll += (engine.atan2_f(hl - hr, 1.8) - st.roll) * k
 		}
 	}
 }

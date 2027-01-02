@@ -1,0 +1,10 @@
+{
+  "name": "prop.crate",
+  "classname": "prop.floater",
+  "mesh": "crate.glb",
+  "params": {
+    "half_l": "0.5",
+    "half_w": "0.5",
+    "sink": "-0.12"
+  }
+}

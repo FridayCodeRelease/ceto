@@ -1,0 +1,13 @@
+{
+  "name": "world.cove",
+  "classname": "terrain.heightfield",
+  "mesh": "cove.glb",
+  "params": {
+    "heightmap": "cove.height",
+    "map": "map.png",
+    "outside_height": "-46.0",
+    "ocean": "true",
+    "sea": "0.45",
+    "wind_deg": "150"
+  }
+}

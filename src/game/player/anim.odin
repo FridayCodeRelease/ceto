@@ -60,8 +60,9 @@ Motion :: enum {
 	Reach,
 	Climb,
 	Prone,
-	Swim,
-	Seat,
+	Swim,  // flat in the water, going somewhere
+	Tread, // upright, staying afloat
+	Seat,  // sat in a vehicle
 }
 
 Heading :: enum { Forward, Back, Left, Right }
@@ -75,6 +76,7 @@ Anim :: struct {
 	last_hspd:   f32,
 	last_vel:    rl.Vector3,
 	moving:      bool,
+	swim_pitch:  f32,
 	hip_yaw:     f32,  // lower body turned toward the direction of travel
 	crouch:      f32,  // 0..1
 	idle_t:      f32,
@@ -448,9 +450,12 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 	rematch := false // look for the best-fitting point in the stride
 	switch {
 	case p.vehicle_obj != nil:      motion = .Seat;  half_life = 0.09
-	case p.swimming:                motion = .Swim;  half_life = 0.10
 	case p.mantle.phase == .Climb: motion = .Climb; half_life = 0.07
 	case p.mantle.phase == .Reach: motion = .Reach; half_life = 0.035
+	case p.swim:
+		fast := hspd + (abs(p.velocity.y) if hspd > 0.35 else 0) // bobbing and sinking are not swimming
+		motion = .Swim if fast > (0.45 if a.motion == .Swim else 0.8) else .Tread
+		half_life = 0.16
 	case p.stance == .Prone:       motion = .Prone; half_life = 0.09
 	case !p.grounded:              motion = .Air;   half_life = 0.04
 	}
@@ -537,6 +542,29 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 	case .Climb:
 		pose = climbing(p)
 		a.ik_scale = engine.smoothstep(0.72, 1, climb_u(p))
+	case .Swim:
+		// Until there is a real swimming clip: the crawl, lifted off the ground, stretched out and
+		// pointed where the body is going.
+		pace := rl.Vector3Length(p.velocity)
+		a.phase = engine.fmod_f(a.phase + (0.35 + 0.22 * pace) * dt, 1)
+		still := sample_time(p, .Prone_Idle, 0)
+		pose = sample(p, .Prone_Crawl, a.phase)
+		flat := engine.local_blend(&still, &pose, 0.9)
+		pose = flat
+		a.swim_pitch = approach(a.swim_pitch, clamp(engine.atan2_f(p.velocity.y, max(hspd, 0.3)), -1.2, 1.2) if abs(p.velocity.y) > 0.5 else 0.10, 6, dt)
+		tilt := engine.quat_axis({1, 0, 0}, -a.swim_pitch)
+		pose.rot[p.bone.hips] = engine.quat_unit(tilt * pose.rot[p.bone.hips])
+		pose.root.y += 1.02 + 0.03 * engine.sin_f(a.phase * 2 * engine.PI)
+	case .Tread:
+		a.phase = engine.fmod_f(a.phase + 0.55 * dt, 1)
+		still := sample_time(p, .Idle, 0)
+		kick := sample(p, .Walk, a.phase)
+		pose = engine.local_blend(&still, &kick, 0.75)
+		for h in HANDS { // arms out, sculling
+			side: f32 = 1 if h == .Left else -1
+			wave := 0.28 * engine.sin_f(a.phase * 2 * engine.PI + 0.6 * side)
+			pose.rot[p.bone.shoulder[h]] = engine.quat_unit(engine.quat_axis({0, 0, 1}, side * (0.50 + wave)) * pose.rot[p.bone.shoulder[h]])
+		}
 	case .Prone:
 		step := hspd * dt / CLIP_INFO[.Prone_Crawl].dist
 		a.phase = engine.fmod_f(a.phase + (-step if bv.y < -0.05 else step), 1)
@@ -553,28 +581,8 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 			pose = sample_time(p, .Idle, 0)
 		}
 		a.ik_scale = 0
-	case .Swim:
-		// pick the stroke from the body-space velocity (x = left, y = forward)
-		id := Clip_Id.Swim_Idle
-		if hspd > 0.35 {
-			if abs(bv.x) > abs(bv.y) {
-				id = .Swim_Left if bv.x > 0 else .Swim_Right
-			} else {
-				id = .Swim_Fwd if bv.y > 0 else .Swim_Back
-			}
-		}
-		if id == .Swim_Idle {
-			a.idle_t = engine.fmod_f(a.idle_t + dt, CLIP_INFO[.Swim_Idle].dur)
-			pose = sample_time(p, .Swim_Idle, a.idle_t)
-		} else {
-			step := hspd * dt / max(CLIP_INFO[id].dist, 0.2)
-			a.phase = engine.fmod_f(a.phase + step, 1)
-			pose = sample(p, id, a.phase)
-		}
-		// keep the swimmer around the water surface regardless of the clip's hips height
-		pose.root.y = 0.35
-		a.ik_scale = 0
 	}
+	if motion == .Swim || motion == .Tread { a.ik_scale = 0 }
 
 	// ---- turn the lower body ----
 	if changed && motion == .Ground {

@@ -27,19 +27,20 @@ Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Sh
 (tap again to leave), **Shift** in the sights = hold breath, **B** automatic / single, **Page Up / Page Down** sight distance,
 **Q / E** peek, **1 2 3 4 5** long gun, long gun, sidearm, melee, throwable (wheel cycles), **X** holster,
 **Alt** free look, **R** reload, **F** pick up / interact, **H** impact reaction, **G** drop, **M** map,
-**Tab** inventory (drag and drop; right click equips, fits or drops), **,** spawn tool (testbed only),
+**Tab** inventory (drag and drop; right click equips, fits or drops), **,** spawn tool (testbed and cove), **[ ]** weather (cove). In the water: look where you want to swim, **Space** up, **C** down,
 **mouse** look, `` ` `` release/capture cursor, **Esc** close UI / menu.
 
 Pick a level with the `CETO_LEVEL` env var (default `overworld`; `testbed` for the
-mechanics testbed). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
+mechanics testbed, `cove` for the ocean). Dev hooks: `CETO_SHOT=file.png` (screenshot then quit), `CETO_AUTORUN=1`
 (synthetic forward/run), `CETO_AUTOPICK=1` (auto-interact — headless pickup), `CETO_SERVER=ip:port`
 (auto-join a server on launch), `CETO_UI=map|inventory|spawn|menu` (open a UI panel for headless
 screenshots), `CETO_EQUIP=item.awm,item.sight_8x` (carry these; attachments are fitted), `CETO_SIGHTS=1`
 (start looking down the sights), `CETO_FIRE=<frame>` (fire on that frame),
 `CETO_HOLD_FIRE=<frame>` (hold the trigger for chain fire), `CETO_RELOAD=<frame>`, `CETO_AIM=1` (shoulder the gun),
-`CETO_STEP=1` (every frame counts as 1/60 s), `CETO_FRAME=<n>` (which frame `CETO_SHOT` saves), `CETO_YAW=<rad>` and
-`CETO_PITCH=<rad>` (start the camera pitched up/down), `CETO_VEHICLE=vehicle.boat,drive`
-(spawn a vehicle ahead and sit in it) and `CETO_SWIM=1` (force the swim animation state).
+`CETO_STEP=1` (every frame counts as 1/60 s), `CETO_FRAME=<n>` (which frame `CETO_SHOT` saves),
+`CETO_YAW=<rad>`, `CETO_AT=x,y,z` (start there), `CETO_EYE=x,y,z,yaw,pitch` (fixed camera, degrees, no HUD),
+`CETO_SEA=0..1`, `CETO_HULL=1` (test boat), `CETO_PITCH=<rad>` (start the camera pitched up/down),
+`CETO_VEHICLE=vehicle.boat,drive` (spawn a vehicle ahead and sit in it).
 
 ## Read these first
 
@@ -53,6 +54,7 @@ screenshots), `CETO_EQUIP=item.awm,item.sight_8x` (carry these; attachments are 
 - [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) — how you author the level in
   Blender: the palette (Asset Browser), the world `.blend`, and the export loop.
 - [`docs/WEAPONS.md`](docs/WEAPONS.md) — items, inventory rules, attachments, gun balance, sights, bullets.
+- [`docs/OCEAN.md`](docs/OCEAN.md) — the sea: waves, shaders, multiplayer clock, and what boats need.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what's next (gameplay, multiplayer scale) and what's
   deferred to the very last (auth, anti-cheat).
 

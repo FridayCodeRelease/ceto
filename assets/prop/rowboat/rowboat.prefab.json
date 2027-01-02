@@ -1,0 +1,11 @@
+{
+  "name": "prop.rowboat",
+  "classname": "prop.floater",
+  "mesh": "rowboat.glb",
+  "params": {
+    "half_l": "2.0",
+    "half_w": "0.75",
+    "sink": "-0.02",
+    "lid": "rowboat_lid.glb"
+  }
+}

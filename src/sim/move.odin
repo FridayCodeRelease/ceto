@@ -29,6 +29,17 @@ MOVE_JUMP_REST     :: f32(0.12) // ground time before the next jump
 MOVE_GROUND_SNAP   :: f32(0.35) // only sticks a player who was already walking on the ground
 MOVE_MAX_SLOPE_DEG :: f32(40.0)
 
+// ---- water -----------------------------------------------------------------
+SWIM_DEPTH    :: f32(1.32) // water this far above the feet lifts you off them
+SWIM_STAND    :: f32(1.18) // and this much lets you stand again
+SWIM_FLOAT    :: f32(1.42) // feet hang this far below the surface: eyes and mouth out
+SWIM_SPEED    :: f32(2.0)
+SWIM_SPRINT   :: f32(3.1)
+SWIM_ACCEL    :: f32(7.0)
+SWIM_RISE     :: f32(1.9)  // Space / crouch: straight up and down
+SWIM_MAX_DOWN :: f32(0.35) // looking down at least this steeply (rad) while swimming forward dives
+WADE_SLOW     :: f32(0.55) // speed left when the water is nearly at swimming depth
+
 BODY_RADIUS :: f32(0.34)
 BODY_HEIGHT :: f32(1.75)
 
@@ -46,6 +57,7 @@ Terrain_Procs :: struct {
 	ctx:       rawptr,
 	height_at: proc(ctx: rawptr, x, z: f32) -> f32,
 	normal_y:  proc(ctx: rawptr, x, z: f32) -> f32,
+	water:     Water_Query, // zero value = a dry level
 }
 
 // Replicated gameplay stance, independent of the renderer and animation clips.
@@ -83,6 +95,7 @@ Move_State :: struct {
 	stance:   Stance,
 	land_t:   f32, // time since touchdown
 	mantle:   Mantle,
+	swim:     bool,
 }
 
 // One step of intent. Absolute (not edges) except `jump`, so repeating a packet is harmless.
@@ -94,6 +107,7 @@ Move_Input :: struct {
 	jump:   bool,
 	aiming: bool,
 	armed:  bool,
+	pitch:  f32, // look direction, + = up; swimming follows it
 }
 
 // Another player's body: a vertical cylinder.
@@ -138,6 +152,10 @@ move_step :: proc(m: ^Move_State, terrain: Terrain_Procs, bodies: []Body, inp: M
 		return
 	}
 	m.yaw = inp.yaw
+	water := terrain.water.height(terrain.water.ctx, m.pos.x, m.pos.z) if terrain.water.height != nil else -1e9
+	if m.swim || water - m.pos.y > SWIM_DEPTH {
+		if swim_step(m, terrain, bodies, inp, water, dt) { return }
+	}
 	was_grounded := m.grounded
 	if m.grounded {
 		m.land_t += dt
@@ -165,6 +183,8 @@ move_step :: proc(m: ^Move_State, terrain: Terrain_Procs, bodies: []Body, inp: M
 
 	// ---- accelerate toward the wished velocity at a constant rate ----
 	speed := move_target_speed(m, inp)
+	// wading: from the knees up every step costs more
+	speed *= lerp_f(1, WADE_SLOW, clamp_f((water - m.pos.y - 0.25) / (SWIM_DEPTH - 0.25), 0, 1))
 	dvx := wx * speed - m.vel.x
 	dvz := wz * speed - m.vel.z
 	rate := MOVE_AIR_ACCEL
@@ -222,6 +242,64 @@ move_step :: proc(m: ^Move_State, terrain: Terrain_Procs, bodies: []Body, inp: M
 		if !was_grounded && fall < 0 { m.land_t = 0 }
 	}
 	m.grounded = on_ground
+}
+
+// swim_step moves a swimmer; false when there is ground to stand on again.
+@(private)
+swim_step :: proc(m: ^Move_State, terrain: Terrain_Procs, bodies: []Body, inp: Move_Input, water, dt: f32) -> bool {
+	bed := terrain.height_at(terrain.ctx, m.pos.x, m.pos.z)
+	if water - bed < SWIM_STAND && m.pos.y < bed + 0.25 {
+		m.swim = false
+		m.pos.y = max(m.pos.y, bed)
+		return false
+	}
+	if !m.swim {
+		m.swim = true
+		m.stance = .Standing
+		m.vel.y *= 0.45 // the water takes most of a fall
+	}
+	m.grounded = false
+
+	fx, fz := sin_f(m.yaw), cos_f(m.yaw)
+	wx, wz := inp.wish_x, inp.wish_z
+	wl := sqrt_f(wx * wx + wz * wz)
+	if wl > 1 { wx /= wl; wz /= wl }
+	ahead := wx * fx + wz * fz
+	speed := SWIM_SPRINT if inp.gait == .Sprint && ahead > 0.6 else SWIM_SPEED
+	// swimming forward goes where you look, down or up
+	sink := water - SWIM_FLOAT - m.pos.y // + = deeper than floating
+	at_top := sink < 0.30
+	pitch := inp.pitch
+	if at_top && pitch > -SWIM_MAX_DOWN { pitch = 0 } // stay on the surface unless you mean it
+	flat := lerp_f(1, cos_f(pitch), clamp_f(ahead, 0, 1))
+	want := Vec3{wx * speed * flat, sin_f(pitch) * speed * clamp_f(ahead, -1, 1), wz * speed * flat}
+	if inp.jump { want.y = SWIM_RISE }
+	if inp.stance != .Standing { want.y = -SWIM_RISE }
+	k := clamp_f(SWIM_ACCEL * dt / max(speed, 0.5), 0, 1)
+	m.vel.x += (want.x - m.vel.x) * k
+	m.vel.z += (want.z - m.vel.z) * k
+	if at_top && want.y >= -0.01 {
+		// carried by the waves: a damped spring to the floating height
+		m.vel.y += (sink * 30 - m.vel.y * 7) * dt
+	} else {
+		if wl < 0.1 && want.y == 0 { want.y = 0.16 } // lungs full of air
+		m.vel.y += (want.y - m.vel.y) * k
+	}
+	m.vel.y = clamp_f(m.vel.y, -6, 6)
+
+	nx, nz := m.pos.x + m.vel.x * dt, m.pos.z + m.vel.z * dt
+	if terrain.height_at(terrain.ctx, nx, nz) <= m.pos.y + 0.6 || can_enter(m, terrain, nx, nz) { m.pos.x, m.pos.z = nx, nz } else { m.vel.x, m.vel.z = 0, 0 }
+	collide_bodies(m, terrain, bodies, wx, wz)
+	m.pos.y += m.vel.y * dt
+	// never above the surface by swimming alone, never through the bottom
+	if m.pos.y > water - SWIM_FLOAT + 0.35 { m.pos.y = water - SWIM_FLOAT + 0.35; m.vel.y = min(m.vel.y, 0) }
+	floor := terrain.height_at(terrain.ctx, m.pos.x, m.pos.z)
+	if m.pos.y < floor { m.pos.y = floor; m.vel.y = max(m.vel.y, 0) }
+	// a low ledge out of the water can be climbed like any other
+	if inp.jump && at_top {
+		if lip, yaw, ok := find_ledge(m.pos, m.yaw, terrain, 0.8); ok { m.swim = false; mantle_begin(m, lip, yaw) }
+	}
+	return true
 }
 
 @(private)

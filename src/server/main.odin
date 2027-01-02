@@ -50,6 +50,10 @@ Server :: struct {
 	entities:     [sim.STATE_ENTITIES_MAX]sim.Entity_Net,
 	entity_count: int,
 	fresh:        [sim.STATE_ENTITIES_MAX]u8, // sends left at top priority after a change
+	wet:          bool, // the level has a sea
+	ocean:        sim.Ocean,
+	shore:        sim.Shore,
+	sea:          f32,
 	cursor:       int, // round-robin position for everything else
 }
 
@@ -188,6 +192,19 @@ load_world :: proc(s: ^Server, level: string) -> bool {
 	}
 	s.terrain = tf
 	s.procs = sim.terrain_field_procs(&s.terrain)
+	if v, has := pf.params["ocean"]; has && v == "true" {
+		num :: proc(pf: ^Prefab_File, key: string, fallback: f32) -> f32 {
+			if f, fok := strconv.parse_f64(pf.params[key] or_else ""); fok { return f32(f) }
+			return fallback
+		}
+		s.wet = true
+		s.sea = num(&pf, "sea", 0.45)
+		if e := os.get_env_alloc("CETO_SEA", context.temp_allocator); len(e) > 0 { if f, fok := strconv.parse_f64(e); fok { s.sea = clamp(f32(f), 0, 1) } }
+		sim.shore_build(&s.shore, s.procs.height_at, s.procs.ctx, s.terrain.size)
+		sim.ocean_init(&s.ocean, num(&pf, "wind_deg", 0) * sim.DEG2RAD, sim.OCEAN_PHYSICS)
+		s.ocean.shore = &s.shore
+		s.procs.water = sim.ocean_query(&s.ocean)
+	}
 	s.spawn = sim.Vec3{spawn[0], spawn[1], spawn[2]}
 	return true
 }
@@ -280,6 +297,7 @@ handle_packet :: proc(s: ^Server, data: []u8, from: net.Endpoint) {
 			gait   = im.gait,
 			aiming = im.aiming,
 			armed  = im.armed,
+			pitch  = im.pitch,
 		}
 		c.pitch = im.pitch
 		c.active_slot = im.active
@@ -365,7 +383,7 @@ fill_entities :: proc(s: ^Server, snap: ^proto.Snapshot_Msg) {
 		}
 	}
 	// stay inside what certainly fits next to the players
-	room := (proto.MAX_PACKET - 12 - snap.count * (proto.PLAYER_MIN_BYTES + proto.PLAYER_MANTLE_BYTES)) / proto.ENTITY_MAX_BYTES
+	room := (proto.MAX_PACKET - 13 - snap.count * (proto.PLAYER_MIN_BYTES + proto.PLAYER_MANTLE_BYTES)) / proto.ENTITY_MAX_BYTES
 	room = min(room, proto.MAX_ENTITIES)
 	for _ in 0 ..< s.entity_count {
 		if n >= room { break }
@@ -380,6 +398,11 @@ fill_entities :: proc(s: ^Server, snap: ^proto.Snapshot_Msg) {
 
 step_tick :: proc(s: ^Server) {
 	s.tick += 1
+	if s.wet { // the same sea every client draws, from the same clock
+		any := false
+		for c in s.clients { if c.active { any = true; break } }
+		if any { sim.ocean_step(&s.ocean, (s.tick % sim.OCEAN_LOOP_TICKS) * sim.OCEAN_SUB, f32(u8(s.sea * 255 + 0.5)) / 255, false) }
+	}
 	for i in 0 ..< proto.MAX_PLAYERS {
 		c := &s.clients[i]
 		if !c.active {
@@ -415,6 +438,7 @@ step_tick :: proc(s: ^Server) {
 	// broadcast a full snapshot to every active client
 	snap: proto.Snapshot_Msg
 	snap.tick = s.tick
+	snap.sea = u8(s.sea * 255 + 0.5)
 	n := 0
 	for i in 0 ..< proto.MAX_PLAYERS {
 		c := &s.clients[i]
@@ -428,6 +452,7 @@ step_tick :: proc(s: ^Server) {
 			yaw      = c.move.yaw,
 			grounded = c.move.grounded,
 			stance   = c.move.stance,
+			swim     = c.move.swim,
 			aiming   = c.input.aiming,
 			pitch    = c.pitch,
 			active   = c.active_slot,

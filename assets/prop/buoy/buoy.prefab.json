@@ -1,0 +1,10 @@
+{
+  "name": "prop.buoy",
+  "classname": "prop.floater",
+  "mesh": "buoy.glb",
+  "params": {
+    "half_l": "0.9",
+    "half_w": "0.9",
+    "sink": "-0.05"
+  }
+}

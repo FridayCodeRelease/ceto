@@ -66,6 +66,9 @@ Net_Client :: struct {
 	snaps:      [proto.MAX_PLAYERS + 1]Player_Snap,
 	remotes:    [dynamic]Remote_Player,
 	rep:        [dynamic]Rep_Entity,
+	tick:       u32, // the server's clock when the last snapshot left
+	sea:        u8,
+	news:       bool, // a snapshot arrived this frame
 }
 
 net_client_init :: proc(nc: ^Net_Client) {
@@ -197,6 +200,7 @@ net_client_poll :: proc(nc: ^Net_Client, dt: f32, w: ^core.World, local_p: ^play
 			sn, sok := proto.decode_snapshot(buf[:n])
 			if sok {
 				nc.last_snap = time.tick_now()
+				nc.tick, nc.sea, nc.news = sn.tick, sn.sea, true
 				net_client_apply_snapshot(nc, &sn, w, local_p)
 			}
 		}
@@ -298,6 +302,7 @@ net_client_ensure_remote :: proc(nc: ^Net_Client, id: u8, local_p: ^player.Playe
 	rp.yaw = s.net.yaw
 	rp.grounded = s.net.grounded
 	rp.stance = s.net.stance
+	rp.swim = s.net.swim
 	rp.action_seq = s.net.action_seq
 	append(&nc.remotes, Remote_Player{id = id, p = rp})
 	fmt.printfln("net: player %d appeared", id)
@@ -444,6 +449,7 @@ net_client_update_remotes :: proc(nc: ^Net_Client, dt: f32) {
 		rp.yaw = engine.angle_lerp(rp.yaw, s.net.yaw, k)
 		rp.grounded = s.net.grounded
 		rp.stance = s.net.stance
+	rp.swim = s.net.swim
 		rp.mantle = s.net.mantle
 		rp.aiming = s.net.aiming
 		if s.net.active <= u8(player.Slot.Throwable) { player.player_select(rp, player.Slot(s.net.active)) }
@@ -493,6 +499,7 @@ net_client_reconcile_local :: proc(nc: ^Net_Client, p: ^player.Player) {
 	dz := p.position.z - s.pos.z
 	if dx * dx + dy * dy + dz * dz > 2.25 { // > 1.5 m
 		player.player_apply_net(p, s.pos, s.vel, s.net.yaw, s.net.grounded, s.net.stance, s.net.mantle)
+		p.swim = s.net.swim
 		return
 	}
 	// Standing still on both ends: ease out what little disagreement is left, so a punch

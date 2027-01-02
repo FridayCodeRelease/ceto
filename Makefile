@@ -5,7 +5,7 @@ SRC           := src
 RAYLIB_SHARED ?= true
 BLENDER       ?= blender
 
-.PHONY: items guntest nettest all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
+.PHONY: run-cove cove seatest seanet items guntest nettest all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
 
 all: build
 
@@ -18,6 +18,22 @@ run: build
 # Run the testbed level (flat plane + ramps/stairs/platform + flag).
 run-testbed: build
 	CETO_LEVEL=testbed ./$(OUT)
+
+# The ocean level. [ and ] change the weather.
+run-cove: build
+	CETO_LEVEL=cove ./$(OUT)
+
+# Rebuild that level, its props and the water textures (needs numpy and pillow).
+cove:
+	python3 tools/build_cove.py
+
+# Waves, clock and floating bodies, without a window.
+seatest:
+	$(ODIN) run src/seatest -out:ceto-seatest -o:speed
+
+# Two clients in the same sea; needs ./ceto-server cove running.
+seanet: animbed
+	./ceto-animbed --sea 127.0.0.1:27015
 
 # Score scripted movement sequences with the real player code; fails on a regression.
 # Needs a display (the window stays hidden); headless: xvfb-run -a make animtest
@@ -87,4 +103,4 @@ docker-ip:
 	docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ceto-server
 
 clean:
-	rm -f $(OUT) ceto-server ceto-animbed shot*.png
+	rm -f $(OUT) ceto-server ceto-animbed ceto-seatest shot*.png

@@ -109,6 +109,9 @@ src/
   game/fx/fx.odin                    fx.sound + fx.muzzle_flash objects (children fired via fire tree)
   game/vehicle/vehicle.odin          vehicle.base object: seats, boarding, driving, engine loops
   sim/vehicle.odin                   renderer-free vehicle kinematics step (shared with server later)
+  sim/ocean.odin, sim/buoyancy.odin  renderer-free FFT sea + hull physics (shared with server)
+  water/water.odin, water/ripples.odin   ocean render, foam, ripples, wake queries
+  game/wading.odin, game/test_hull.odin  player/water splashes, CETO_HULL example boat
   game/ui_reticle.odin               red dot / holo reticles and the picture inside magnified scopes
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
@@ -493,15 +496,20 @@ tools/blender/bridge/
   recycled, `max` param); `fx.sound` with `trigger="impact"` plays the terrain impact take at
   the hit point. `fx.decal`/`fx.sound` are just more children from `add_weapon_fx.py`
   (tracer, decal, impact sound). No new code paths in the weapon/gameplay — same fire tree.
-- **Vehicles & swimming**: `vehicle.base` objects (assets/vehicle/<stem>) are driven by
+- **Vehicles**: `vehicle.base` objects (assets/vehicle/<stem>) are driven by
   `sim.vehicle_step` in the fixed loop (`vehicle.vehicles_step`): throttle/steer -> speed/yaw,
-  cars follow the terrain with slope tilt, boats float at `float_y` until the water sim
-  supplies the surface. F boards the nearest vehicle (driver seat first) / exits; a seated
-  player skips `player_update`, rides the seat socket and plays its `sit_*` clip from
-  `weapon_clips`; engine/ambient loops run through `engine.audio_loop` (Music streams).
-  Dev hooks: `CETO_VEHICLE=vehicle.boat[,drive]` spawns one in front of spawn (drive seats
-  us), `CETO_SWIM=1` sets the `p.swimming` flag whose animation path plays the retargeted
-  PUBG `swim_*` clips (water sim sets the flag). Vehicle state is local-only for now.
+  cars follow the terrain with slope tilt; on a level with a sea (`water.on()`) boats ride
+  `water.height` with wave-slope tilt and push a wake via `water.disturb` (the ocean's
+  own `sim.Hull`/buoyancy path in `game/test_hull.odin` is the fuller hull physics still to
+  fold in). F boards the nearest vehicle (driver seat first) / exits; a seated player skips
+  `player_update`, rides the seat socket and plays its `sit_*` clip from `weapon_clips`;
+  engine/ambient loops run through `engine.audio_loop` (Music streams). Dev hook:
+  `CETO_VEHICLE=vehicle.boat[,drive]`. Vehicle state is local-only for now.
+- **Swimming / wading**: handled by the ocean layer — `sim.move_step` floats the body above
+  `sim.Water_Query` (`p.swim`), `controls` stows the weapon, `anim.odin` chooses `.Swim`
+  (surface crawl) / `.Tread` (upright float) procedurally, `game/wading.odin` adds splash and
+  ripple disturbances. The retargeted PUBG `swim_*` clips are in player.glb but unused (their
+  pose doesn't lie flat; see docs/OCEAN.md / ROADMAP).
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).
@@ -652,3 +660,10 @@ generated low-poly placeholder item art from `build_items.py` is not committed; 
 sidecars still carry its balance/fit metadata and fx children. Attachment item prefabs
 (sights, muzzles, grips, stocks, mags + mag parts) come from `tools/extract_attachments.py`
 (umodel -> `tools/blender/build_item.py`); see `docs/WEAPONS.md`.
+
+
+## Water
+
+Read [`docs/OCEAN.md`](docs/OCEAN.md) first. `assets/shaders/ocean/common.glsl` mirrors `src/sim/ocean.odin`: change both.
+Vehicles ride the sea in `game/vehicle` (boat height/tilt/wake); `sim.Hull`/`sim.buoyancy`
+is the server-shareable buoyancy path (`game/test_hull.odin`, `CETO_HULL=1`).

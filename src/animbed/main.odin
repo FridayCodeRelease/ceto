@@ -109,17 +109,20 @@ World :: struct {
 	gun, flag: ^core.Object,
 }
 
+bed_level := "testbed"
+
 world_init :: proc(w: ^World) {
 	core.registry_init(&w.reg)
 	island.island_register(&w.reg)
 	fx.fx_register(&w.reg)
 	objects.prop_register(&w.reg)
+	objects.floater_register(&w.reg)
 	objects.spawn_player_register(&w.reg)
 	objects.pickup_register(&w.reg)
 	vehicle.vehicle_register(&w.reg)
 	core.prefab_library_init(&w.lib)
 	core.entities_init(&w.ents)
-	core.world_spawn_file(&w.reg, &w.lib, &w.ents, core.world_manifest_path("testbed"))
+	core.world_spawn_file(&w.reg, &w.lib, &w.ents, core.world_manifest_path(bed_level))
 	defer { core.hit_scene.terrain = w.terrain; core.hit_scene.ents = &w.ents }
 	for o in w.ents.items {
 		if o.classname == "terrain.island" || o.classname == "terrain.heightfield" {
@@ -334,12 +337,13 @@ run :: proc(w: ^World, s: Scenario, strip_dir: string, watch: bool) -> (m: Metri
 }
 
 main :: proc() {
-	filter, strip_dir, net_addr: string
+	filter, strip_dir, net_addr, sea_addr: string
 	watch, guns := false, false
 	for i := 1; i < len(os.args); i += 1 {
 		switch os.args[i] {
 		case "--watch": watch = true
 		case "--guns": guns = true
+		case "--sea": sea_addr = "127.0.0.1:27015" if i + 1 >= len(os.args) else os.args[i + 1]; i += 1
 		case "--net": net_addr = "127.0.0.1:27015" if i + 1 >= len(os.args) else os.args[i + 1]; i += 1
 		case "--trace": trace = true
 		case "--game": game_view = true; TILE_W, TILE_H = 640, 360
@@ -355,6 +359,7 @@ main :: proc() {
 	if watch { rl.SetTargetFPS(60) }
 	rlgl.DisableBackfaceCulling()
 	engine.lighting_init()
+	if sea_addr != "" { bed_level = "cove"; code := sea_checks(sea_addr); rl.CloseWindow(); os.exit(code) }
 	if net_addr != "" { code := net_checks(net_addr); rl.CloseWindow(); os.exit(code) }
 	w: World
 	world_init(&w)

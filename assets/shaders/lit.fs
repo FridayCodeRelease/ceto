@@ -19,6 +19,7 @@ uniform vec3 ambGround;
 uniform vec3 fogColor;
 uniform float fogDensity;
 uniform float studio;         // 1 = item picture: no shadow map, no fog
+uniform float wetLine;        // everything below this height is wet: darker
 uniform float emissive;       // interaction highlight glow (0 = off)
 
 uniform mat4 lightVP;          // sun view-projection (same matrix used for the shadow pass)
@@ -72,6 +73,8 @@ void main()
 {
     vec4 texel = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
     vec3 albedo = texel.rgb;
+
+    if (studio < 0.5) albedo *= mix(0.66, 1.0, smoothstep(wetLine - 0.10, wetLine + 0.30, fragPosition.y));
 
     vec3 N = normalize(fragNormal);
     float ndl = max(dot(N, sunDir), 0.0);
