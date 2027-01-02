@@ -101,7 +101,88 @@ audio_play_at :: proc(path: string, pos: rl.Vector3, volume: f32 = 1.0, pitch: f
 	audio_play(path, volume * att * att, pitch)
 }
 
+// ---- looping sounds (vehicle engines, ambient) -------------------------------------
+// Loops are streaming Music sources keyed by an owner handle. Callers re-arm them every
+// frame with audio_loop(key, ...); a loop untouched for a short while stops itself.
+@(private)
+Loop_Entry :: struct {
+	music:   rl.Music,
+	loaded:  bool,
+	playing: bool,
+	volume:  f32,
+	pitch:   f32,
+	touched: u64,
+}
+
+@(private)
+loops: map[uintptr]Loop_Entry
+@(private)
+loop_frame: u64
+
+// audio_loop starts/updates a looping sound owned by `key`.
+audio_loop :: proc(key: uintptr, path: string, volume: f32, pitch: f32) {
+	if !audio_state.ok || len(path) == 0 { return }
+	if loops == nil { loops = make(map[uintptr]Loop_Entry) }
+	e, ok := loops[key]
+	if !ok {
+		m := rl.LoadMusicStream(fmt.ctprintf("%s", path))
+		e = Loop_Entry{music = m, loaded = rl.IsMusicReady(m), pitch = 1}
+		if !e.loaded {
+			loops[key] = e
+			return
+		}
+	}
+	e.touched = loop_frame
+	rl.SetMusicVolume(e.music, clamp(volume, 0, 1.5))
+	rl.SetMusicPitch(e.music, clamp(pitch, 0.3, 3))
+	if !e.playing {
+		rl.PlayMusicStream(e.music)
+		e.playing = true
+	}
+	loops[key] = e
+}
+
+// audio_loop_stop stops and frees a loop immediately.
+audio_loop_stop :: proc(key: uintptr) {
+	if loops == nil { return }
+	if e, ok := loops[key]; ok {
+		if e.loaded {
+			rl.StopMusicStream(e.music)
+			rl.UnloadMusicStream(e.music)
+		}
+		delete_key(&loops, key)
+	}
+}
+
+// audio_update pumps the music streams; call once per frame. Stale loops (owners that
+// stopped calling audio_loop) are released.
+audio_update :: proc() {
+	if loops == nil { return }
+	loop_frame += 1
+	keys := make([dynamic]uintptr, context.temp_allocator)
+	for key, _ in loops { append(&keys, key) }
+	for key in keys {
+		e, ok := loops[key]
+		if !ok { continue }
+		if loop_frame - e.touched > 15 {
+			audio_loop_stop(key)
+			continue
+		}
+		if e.loaded && e.playing { rl.UpdateMusicStream(e.music) }
+	}
+}
+
 audio_shutdown :: proc() {
+	if loops != nil {
+		for _, e in loops {
+			if e.loaded {
+				rl.StopMusicStream(e.music)
+				rl.UnloadMusicStream(e.music)
+			}
+		}
+		delete(loops)
+		loops = nil
+	}
 	if audio_state.sounds != nil {
 		for _, e in audio_state.sounds {
 			if e.ok {

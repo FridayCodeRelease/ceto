@@ -80,6 +80,10 @@ tools/blender/                       Blender scripts (headless + addon)
   ../build_muzzle_flash.py           procedural muzzle-flash sprite -> assets/fx/
   ../build_decal.py                  procedural bullet-hole decal sprite -> assets/fx/decal/
   ../build_impact_sound.py           synthesised terrain impact takes -> assets/audio/impact/
+  build_vehicle.py                   UE vehicle mesh -> prefab glb (multi-material + textures)
+  ../extract_vehicles.py             Boat_PG117/Dacia/UAZ/Buggy -> assets/vehicle/<stem>/
+  ../extract_vehicle_audio.py        Vehicle_Buggy/Common banks -> assets/audio/vehicle/
+  ../extract_character_anims.py      PUBG swim + vehicle seat clips -> player.glb
   build_weapon.py                    generalized UE weapon glTF -> two-handed prefab (sockets/sight)
   ../extract_weapons.py              umodel the TslGame rifle/shotgun set -> assets/item/<stem>/ (all 18)
   build_testbed.py                   testbed terrain + world manifest (ramps/stairs/platform/flag)
@@ -103,6 +107,8 @@ src/
   game/objects/pickup.odin           reusable pickup object: item.pickup (verb/range/hand/hold)
   game/ui.odin                       UI_State: owns panels + map view, toggles map/inventory
   game/fx/fx.odin                    fx.sound + fx.muzzle_flash objects (children fired via fire tree)
+  game/vehicle/vehicle.odin          vehicle.base object: seats, boarding, driving, engine loops
+  sim/vehicle.odin                   renderer-free vehicle kinematics step (shared with server later)
   game/ui_reticle.odin               red dot / holo reticles and the picture inside magnified scopes
   game/ui_map.odin                   Map_View + minimap (HUD) + full map (M) panels
   game/ui_inventory.odin             inventory screen (Tab): left/right hand slots
@@ -487,6 +493,15 @@ tools/blender/bridge/
   recycled, `max` param); `fx.sound` with `trigger="impact"` plays the terrain impact take at
   the hit point. `fx.decal`/`fx.sound` are just more children from `add_weapon_fx.py`
   (tracer, decal, impact sound). No new code paths in the weapon/gameplay — same fire tree.
+- **Vehicles & swimming**: `vehicle.base` objects (assets/vehicle/<stem>) are driven by
+  `sim.vehicle_step` in the fixed loop (`vehicle.vehicles_step`): throttle/steer -> speed/yaw,
+  cars follow the terrain with slope tilt, boats float at `float_y` until the water sim
+  supplies the surface. F boards the nearest vehicle (driver seat first) / exits; a seated
+  player skips `player_update`, rides the seat socket and plays its `sit_*` clip from
+  `weapon_clips`; engine/ambient loops run through `engine.audio_loop` (Music streams).
+  Dev hooks: `CETO_VEHICLE=vehicle.boat[,drive]` spawns one in front of spawn (drive seats
+  us), `CETO_SWIM=1` sets the `p.swimming` flag whose animation path plays the retargeted
+  PUBG `swim_*` clips (water sim sets the flag). Vehicle state is local-only for now.
 - **Slope limit**: `player_update` rejects uphill moves onto ground whose normal is steeper
   than `config.PLAYER_MAX_SLOPE_DEG` (ramps above it block).
 - **Levels**: `CETO_LEVEL` env selects the world manifest (default `overworld`).

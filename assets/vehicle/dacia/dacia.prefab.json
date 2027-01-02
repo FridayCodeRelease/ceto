@@ -1,0 +1,84 @@
+{
+  "name": "vehicle.dacia",
+  "classname": "vehicle.base",
+  "mesh": "dacia.glb",
+  "params": {
+    "item_name": "Dacia",
+    "drive": "car",
+    "interact_range": "3.2",
+    "prompt_height": "1.4",
+    "max_speed": "26",
+    "accel": "6.5",
+    "turn_rate": "1.45",
+    "reverse": "0.35",
+    "drag": "1.2",
+    "engine": "assets/audio/vehicle/engine/rpm_1500.wav",
+    "engine_idle": "assets/audio/vehicle/engine/idle.wav",
+    "start": "assets/audio/vehicle/engine/start_01.wav",
+    "horn": "assets/audio/vehicle/common/horn.wav",
+    "seats": "4",
+    "seat_clips": "sit_car_driver,sit_car_passenger,sit_car_passenger,sit_car_passenger"
+  },
+  "sockets": [
+    {
+      "name": "socket.seat.driver",
+      "position": [
+        0.38,
+        0.52,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger1",
+      "position": [
+        -0.38,
+        0.52,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger2",
+      "position": [
+        0.38,
+        0.52,
+        -0.78
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger3",
+      "position": [
+        -0.38,
+        0.52,
+        -0.78
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

@@ -18,6 +18,7 @@ Clip_Id :: enum {
 	Crouch_Idle, Prone_Idle, Prone_Crawl,
 	Jump, Run_Stop, Climb,
 	Punch, Impact, Fire,
+	Swim_Idle, Swim_Fwd, Swim_Back, Swim_Left, Swim_Right,
 }
 
 // `dist`: metres travelled per cycle, measured from the planted foot. Phase advances by
@@ -45,6 +46,11 @@ CLIP_INFO := [Clip_Id]Clip_Info{
 	.Punch       = {"punch", 0.867, 0},
 	.Impact      = {"impact", 0.717, 0},
 	.Fire        = {"fire", 0.15, 0},
+	.Swim_Idle   = {"swim_idle", 3.92, 0},
+	.Swim_Fwd    = {"swim_fwd", 1.83, 1.7},
+	.Swim_Back   = {"swim_back", 2.00, 1.5},
+	.Swim_Left   = {"swim_left", 1.83, 1.5},
+	.Swim_Right  = {"swim_right", 1.83, 1.5},
 }
 
 Motion :: enum {
@@ -54,6 +60,8 @@ Motion :: enum {
 	Reach,
 	Climb,
 	Prone,
+	Swim,
+	Seat,
 }
 
 Heading :: enum { Forward, Back, Left, Right }
@@ -439,6 +447,8 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 	half_life := config.ANIM_HALF_LIFE
 	rematch := false // look for the best-fitting point in the stride
 	switch {
+	case p.vehicle_obj != nil:      motion = .Seat;  half_life = 0.09
+	case p.swimming:                motion = .Swim;  half_life = 0.10
 	case p.mantle.phase == .Climb: motion = .Climb; half_life = 0.07
 	case p.mantle.phase == .Reach: motion = .Reach; half_life = 0.035
 	case p.stance == .Prone:       motion = .Prone; half_life = 0.09
@@ -534,6 +544,35 @@ anim_evaluate :: proc(p: ^Player, dt: f32) -> engine.Local_Pose {
 		still := sample_time(p, .Prone_Idle, a.idle_t)
 		crawl := sample(p, .Prone_Crawl, a.phase)
 		pose = engine.local_blend(&still, &crawl, engine.smoothstep(0.02, 0.3, a.speed))
+		a.ik_scale = 0
+	case .Seat:
+		// a seated clip (vehicle driver/passenger) held at its first frame
+		if c, ok := p.weapon_clips[p.ride_clip]; ok {
+			pose = engine.clip_sample(c, 0)
+		} else {
+			pose = sample_time(p, .Idle, 0)
+		}
+		a.ik_scale = 0
+	case .Swim:
+		// pick the stroke from the body-space velocity (x = left, y = forward)
+		id := Clip_Id.Swim_Idle
+		if hspd > 0.35 {
+			if abs(bv.x) > abs(bv.y) {
+				id = .Swim_Left if bv.x > 0 else .Swim_Right
+			} else {
+				id = .Swim_Fwd if bv.y > 0 else .Swim_Back
+			}
+		}
+		if id == .Swim_Idle {
+			a.idle_t = engine.fmod_f(a.idle_t + dt, CLIP_INFO[.Swim_Idle].dur)
+			pose = sample_time(p, .Swim_Idle, a.idle_t)
+		} else {
+			step := hspd * dt / max(CLIP_INFO[id].dist, 0.2)
+			a.phase = engine.fmod_f(a.phase + step, 1)
+			pose = sample(p, id, a.phase)
+		}
+		// keep the swimmer around the water surface regardless of the clip's hips height
+		pose.root.y = 0.35
 		a.ik_scale = 0
 	}
 

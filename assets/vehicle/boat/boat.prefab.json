@@ -1,0 +1,55 @@
+{
+  "name": "vehicle.boat",
+  "classname": "vehicle.base",
+  "mesh": "boat.glb",
+  "params": {
+    "item_name": "PG-117 Boat",
+    "drive": "boat",
+    "interact_range": "3.2",
+    "prompt_height": "1.4",
+    "max_speed": "19",
+    "accel": "5.0",
+    "turn_rate": "1.15",
+    "reverse": "0.4",
+    "drag": "1.1",
+    "float_y": "0.0",
+    "engine": "assets/audio/vehicle/engine/rpm_1000.wav",
+    "engine_idle": "assets/audio/vehicle/engine/idle.wav",
+    "ambient": "assets/audio/vehicle/common/water_loop.wav",
+    "start": "assets/audio/vehicle/engine/start_01.wav",
+    "seats": "2",
+    "seat_clips": "sit_boat_driver,sit_boat_passenger"
+  },
+  "sockets": [
+    {
+      "name": "socket.seat.driver",
+      "position": [
+        0.3,
+        0.38,
+        0.75
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger1",
+      "position": [
+        -0.3,
+        0.38,
+        -0.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

@@ -82,6 +82,13 @@ Player :: struct {
 	jump_buffer: f32,  // a press just before landing still jumps
 	jump_sent:   f32,  // the request is repeated for a few packets in case one is lost
 
+	// ---- vehicle / water state ----
+	vehicle_obj:    ^core.Object, // vehicle we are sitting in (nil = on foot)
+	vehicle_seat:   int,
+	vehicle_driver: bool,
+	ride_clip:      string, // seated clip name (weapon_clips)
+	swimming:       bool,   // in deep water (set by the water simulation)
+
 	// ---- actions ----
 	action:      Action,
 	action_t:    f32,
@@ -179,9 +186,10 @@ player_load :: proc(p: ^Player) -> bool {
 	p.weapon_clips = make(map[string]engine.Clip)
 	for i in 0 ..< int(cnt) {
 		name := string(cstring(raw_data(anims[i].name[:])))
-		if !has_prefix(name, "reload_") && !has_prefix(name, "recoil_") {
-			continue
-		}
+		// every clip that is not a core locomotion/action clip goes in the extra map
+		core_clip := false
+		for id in Clip_Id { if CLIP_INFO[id].name == name { core_clip = true; break } }
+		if core_clip { continue }
 		p.weapon_clips[strings.clone(name)] = engine.clip_load(&p.pose, anims[i])
 	}
 	return true
@@ -375,14 +383,16 @@ player_evaluate_pose :: proc(p: ^Player, dt: f32) {
 		weapon_advance(p, dt)
 		local := anim_evaluate(p, dt)      // what the body wants to do
 		engine.pose_from_local(&p.pose, &local)
-		legs_solve(p, dt)                  // feet meet the ground and stay put
-		if weapon_held(p) != nil || p.weapon.weight > 0 {
-			weapon_solve(p)                // chest, head, gun, both hands
-		} else {
-			look_solve(p, 1)
+		if p.vehicle_obj == nil && !p.swimming {
+			legs_solve(p, dt)              // feet meet the ground and stay put
+			if weapon_held(p) != nil || p.weapon.weight > 0 {
+				weapon_solve(p)            // chest, head, gun, both hands
+			} else {
+				look_solve(p, 1)
+			}
+			lip_solve(p, dt)               // hands on a ledge
+			grip_apply(p, dt)              // one-handed items and fingers
 		}
-		lip_solve(p, dt)                   // hands on a ledge
-		grip_apply(p, dt)                  // one-handed items and fingers
 		engine.pose_submit(&p.pose, p.model)
 	}
 	player_sync_anchors(p)

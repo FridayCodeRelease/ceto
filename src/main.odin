@@ -20,6 +20,7 @@ import "game"
 import "game/fx"
 import "game/player"
 import "game/objects"
+import "game/vehicle"
 import "game/inventory"
 import "world/island"
 import sim "sim"
@@ -58,6 +59,7 @@ main :: proc() {
 	objects.prop_register(&reg)
 	objects.spawn_player_register(&reg)
 	objects.pickup_register(&reg)
+	vehicle.vehicle_register(&reg)
 
 	// ---- prefab library: name -> loaded prefab -----------------------------
 	lib: core.Prefab_Library
@@ -138,6 +140,22 @@ main :: proc() {
 	game.controls_init(&controls)
 	if len(os.get_env_alloc("CETO_SIGHTS", context.allocator)) > 0 {
 		controls.want_sights = true
+	}
+
+	if len(os.get_env_alloc("CETO_SWIM", context.allocator)) > 0 { p.swimming = true }
+	// CETO_VEHICLE=vehicle.boat[,drive]  spawn a vehicle in front of the spawn; `drive` seats us
+	if vv := os.get_env_alloc("CETO_VEHICLE", context.allocator); len(vv) > 0 {
+		req := string(vv)
+		name := req
+		drive := false
+		if i := strings.index_byte(req, ','); i >= 0 {
+			name = req[:i]
+			drive = strings.contains(req[i + 1:], "drive")
+		}
+		at := p.position + rl.Vector3{engine.sin_f(p.yaw) * 4.0, 0, engine.cos_f(p.yaw) * 4.0}
+		if o := core.world_spawn(&world, name, core.Transform{position = at, rotation = core.quat_from_yaw(p.yaw), scale = 1}); o != nil && drive {
+			vehicle.vehicle_enter(o, &p)
+		}
 	}
 
 	cam: engine.ThirdPersonCamera
@@ -292,9 +310,14 @@ main :: proc() {
 		body_buf: [sim.STATE_PLAYERS_MAX]sim.Body
 		bodies := game.net_client_bodies(&nc, body_buf[:])
 		for _ in 0 ..< steps {
-			player.player_update(&p, &cam, terrain, bodies, inp, config.FIXED_DT)
+			if p.vehicle_obj == nil {
+				player.player_update(&p, &cam, terrain, bodies, inp, config.FIXED_DT)
+			}
+			vehicle.vehicles_step(&ents, terrain, config.FIXED_DT)
 		}
+		vehicle.vehicles_sync_riders(&ents)
 		core.entities_update(&ents, frame_dt)
+		engine.audio_update()
 		game.interaction_update(&interact, &p, &ents, inp)
 		if inp.drop_pressed { inventory.drop(&p, p.right_hand) }
 		// ---- multiplayer: push local mutations first, then apply authority ----

@@ -13,6 +13,7 @@ import config "../config"
 import player "player"
 import objects "objects"
 import inventory "inventory"
+import vehicle "vehicle"
 
 Controls :: struct {
 	settings:   Settings,
@@ -80,6 +81,18 @@ controls_update :: proc(ct: ^Controls, p: ^player.Player, cam: ^engine.ThirdPers
 	cam.vert = ct.settings.vertical
 	if p.sights && zoom > 1 { cam.sens *= 1 / (zoom * hold_zoom_or_one(ct)) }
 	engine.camera_orbit(cam, inp.mouse_delta)
+	// ---- riding a vehicle: the inputs drive it instead of the body ----
+	if p.vehicle_obj != nil {
+		if p.vehicle_driver {
+			vehicle.vehicle_drive_input(p.vehicle_obj, inp.move.y, inp.move.x)
+		} else {
+			vehicle.vehicle_drive_input(p.vehicle_obj, 0, 0)
+		}
+		p.sights = false
+		p.aiming = false
+		if p.action != .None { p.action = .None }
+		return
+	}
 	player.player_select_stance(p, inp)
 	slots_update(p, inp)
 	if p.right_hand != ct.gun { // a different weapon: nothing carries over

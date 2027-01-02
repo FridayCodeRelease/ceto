@@ -36,6 +36,7 @@ import core "../core"
 import player "../game/player"
 import objects "../game/objects"
 import fx "../game/fx"
+import vehicle "../game/vehicle"
 import island "../world/island"
 
 DT :: f32(1.0 / 60.0)
@@ -115,6 +116,7 @@ world_init :: proc(w: ^World) {
 	objects.prop_register(&w.reg)
 	objects.spawn_player_register(&w.reg)
 	objects.pickup_register(&w.reg)
+	vehicle.vehicle_register(&w.reg)
 	core.prefab_library_init(&w.lib)
 	core.entities_init(&w.ents)
 	core.world_spawn_file(&w.reg, &w.lib, &w.ents, core.world_manifest_path("testbed"))

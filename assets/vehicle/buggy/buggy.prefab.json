@@ -1,0 +1,54 @@
+{
+  "name": "vehicle.buggy",
+  "classname": "vehicle.base",
+  "mesh": "buggy.glb",
+  "params": {
+    "item_name": "Buggy",
+    "drive": "car",
+    "interact_range": "3.2",
+    "prompt_height": "1.4",
+    "max_speed": "24",
+    "accel": "6.0",
+    "turn_rate": "1.5",
+    "reverse": "0.35",
+    "drag": "1.15",
+    "engine": "assets/audio/vehicle/engine/rpm_1500.wav",
+    "engine_idle": "assets/audio/vehicle/engine/idle.wav",
+    "start": "assets/audio/vehicle/engine/start_01.wav",
+    "horn": "assets/audio/vehicle/common/horn.wav",
+    "seats": "2",
+    "seat_clips": "sit_car_driver,sit_car_passenger"
+  },
+  "sockets": [
+    {
+      "name": "socket.seat.driver",
+      "position": [
+        0.32,
+        0.36,
+        0.02
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger1",
+      "position": [
+        -0.32,
+        0.36,
+        0.02
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}

@@ -107,3 +107,16 @@ See AGENTS.md §18 ("How we work") for the reasoning.
 - Follow-ups: collide shots with players/props/static meshes (currently terrain only), impact
   sparks, multiple surface decal types (dirt/wood/metal by surface), decal normal blending,
   tracer penetration, and moving decals into a world-owned pool instead of per-weapon ring.
+
+## Vehicles / swimming (current state)
+- Assets: PG-117 boat, Dacia, UAZ, Buggy extracted (multi-material glb + prefab with seats &
+  tuning) in `assets/vehicle/`; engine/ambient loops in `assets/audio/vehicle/`. Boat-specific
+  Wwise banks and UAZ/Dacia horns are encrypted in this pak build — vehicle audio uses the
+  plaintext Buggy engine bank + Vehicle_Common + a synthesised horn; boat water ambience uses
+  the common water loop.
+- Code: `game/vehicle` object (F to board/exit, seats, engine loops), `sim/vehicle_step`;
+  player `swimming` flag plays retargeted PUBG swim clips (`swim_idle/fwd/back/left/right`);
+  seat clips (`sit_*`) drive seated poses.
+- Follow-ups: vehicle state replication (protocol), water-plane/water sim hookup for boats
+  (currently `float_y`), collision with props/players beyond terrain height, per-vehicle
+  engine samples, passenger seats for remote players, horn input.

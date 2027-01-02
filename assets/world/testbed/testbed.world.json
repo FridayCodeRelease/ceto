@@ -416,6 +416,70 @@
         1
       ],
       "scale": 1.0
+    },
+    {
+      "id": "veh_boat",
+      "prefab": "vehicle.boat",
+      "position": [
+        8.0,
+        0.0,
+        6.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "veh_dacia",
+      "prefab": "vehicle.dacia",
+      "position": [
+        -8.0,
+        0.0,
+        6.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "veh_uaz",
+      "prefab": "vehicle.uaz",
+      "position": [
+        -8.0,
+        0.0,
+        12.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    {
+      "id": "veh_buggy",
+      "prefab": "vehicle.buggy",
+      "position": [
+        8.0,
+        0.0,
+        12.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
     }
   ]
 }

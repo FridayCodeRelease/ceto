@@ -1,0 +1,84 @@
+{
+  "name": "vehicle.uaz",
+  "classname": "vehicle.base",
+  "mesh": "uaz.glb",
+  "params": {
+    "item_name": "UAZ",
+    "drive": "car",
+    "interact_range": "3.2",
+    "prompt_height": "1.4",
+    "max_speed": "23",
+    "accel": "5.5",
+    "turn_rate": "1.25",
+    "reverse": "0.35",
+    "drag": "1.25",
+    "engine": "assets/audio/vehicle/engine/rpm_1000.wav",
+    "engine_idle": "assets/audio/vehicle/engine/idle.wav",
+    "start": "assets/audio/vehicle/engine/start_01.wav",
+    "horn": "assets/audio/vehicle/common/horn.wav",
+    "seats": "4",
+    "seat_clips": "sit_car_driver,sit_car_passenger,sit_car_passenger,sit_car_passenger"
+  },
+  "sockets": [
+    {
+      "name": "socket.seat.driver",
+      "position": [
+        0.42,
+        0.86,
+        0.42
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger1",
+      "position": [
+        -0.42,
+        0.86,
+        0.42
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger2",
+      "position": [
+        0.42,
+        0.86,
+        -0.72
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "name": "socket.seat.passenger3",
+      "position": [
+        -0.42,
+        0.86,
+        -0.72
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ]
+}
