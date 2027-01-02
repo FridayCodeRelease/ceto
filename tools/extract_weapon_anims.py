@@ -15,7 +15,7 @@ Prerequisites (external, like extract_weapons.py):
 
     python3 tools/extract_weapon_anims.py [stem ...]
 """
-import glob, json, os, shutil, struct, subprocess, sys
+import glob, json, os, re, shutil, struct, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,6 +123,32 @@ def psa_sequence_names(path):
     return out
 
 
+def props_info(outdir, seq_name):
+    """(additive, base_package) from the exported <seq>.props.txt (first AdditiveAnimType /
+    RefPoseSeq block is the sequence itself)."""
+    hits = list(outdir.glob(f"**/{seq_name}.props.txt"))
+    if not hits:
+        return False, ""
+    txt = hits[0].read_text(errors="replace")
+    m = re.search(r"AdditiveAnimType\s*=\s*([A-Za-z0-9_]+)", txt)
+    additive = bool(m) and m.group(1) != "AAT_None"
+    base_pkg = ""
+    r = re.search(r"RefPoseSeq\s*=\s*AnimSequence4?'?/?Game/([^']+?)'", txt)
+    if r:
+        base_pkg = r.group(1).split(".")[0]
+    return additive, base_pkg
+
+
+def ensure_base(base_pkg, base_name, outdir):
+    """Find the already-exported base psa in outdir, or export its package."""
+    for hit in outdir.glob("**/*.psa"):
+        if base_name in psa_sequence_names(hit):
+            return hit, base_name
+    if base_pkg:
+        return export_psa(base_pkg, outdir)
+    return None, ""
+
+
 def ensure_ref_psk():
     ref = STAGE / "ref.psk"
     if ref.exists():
@@ -166,10 +192,19 @@ def main():
         if main_psa is None:
             print("reload %-11s MISSING %s/%s" % (stem, folder, seq)); continue
         frames, rate, moved = psa_info(main_psa, main_name)
-        additive = moved < 60
+        additive, base_pkg = props_info(outdir, main_name)
         base_psa, base_name = None, ""
-        if additive:
-            base_psa, base_name = export_psa(f"Animations/Battlegrounds/Anims/WeaponOperation/{folder}/{seq}_Base", outdir)
+        if not additive:
+            # multi-sequence packages have no per-sequence props.txt: a matching <seq>_Base
+            # sequence in the same psa means this is an additive delta as well
+            b_psa, b_name = ensure_base("", main_name + "_Base", outdir)
+            if b_psa is not None:
+                additive, base_psa, base_name = True, b_psa, b_name
+        if additive and base_psa is None:
+            if len(psa_sequence_names(main_psa)) > 1:
+                base_psa, base_name = ensure_base(base_pkg, base_pkg.rsplit("/", 1)[-1] if base_pkg else main_name + "_Base", outdir)
+            else:
+                base_psa, base_name = export_psa(base_pkg or f"Animations/Battlegrounds/Anims/WeaponOperation/{folder}/{seq}_Base", outdir)
         dur = frames / rate
         if build_clip(main_psa, main_name, base_psa, base_name, "reload_" + stem, ref):
             reload_time[stem] = round(dur, 3)
