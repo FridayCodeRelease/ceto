@@ -1,0 +1,5 @@
+{
+  "name": "prop.bldg_tower_b",
+  "classname": "prop.static",
+  "mesh": "bldg_tower_b.glb"
+}

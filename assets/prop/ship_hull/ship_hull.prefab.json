@@ -1,0 +1,5 @@
+{
+  "name": "prop.ship_hull",
+  "classname": "prop.static",
+  "mesh": "ship_hull.glb"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "prop.rock_kit",
+  "classname": "prop.static",
+  "mesh": "rock_kit.glb"
+}

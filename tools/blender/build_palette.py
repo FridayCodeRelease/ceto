@@ -26,8 +26,10 @@ for manifest in sorted(glob.glob(PROP_GLOB)):
     with open(manifest) as f:
         meta = json.load(f)
     prefab = meta["name"]
+    if "mesh" not in meta:
+        continue      # fx / logic prefabs have no mesh to place
     glb = os.path.join(os.path.dirname(manifest), meta["mesh"])
-    if not os.path.exists(glb):
+    if not meta["mesh"] or not os.path.isfile(glb):
         print("  skip (missing glb):", prefab)
         continue
 

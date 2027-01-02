@@ -1,0 +1,5 @@
+{
+  "name": "prop.ti_barrel_b",
+  "classname": "prop.static",
+  "mesh": "ti_barrel_b.glb"
+}

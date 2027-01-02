@@ -1,0 +1,13 @@
+{
+  "name": "world.plymouth",
+  "classname": "terrain.heightfield",
+  "mesh": "plymouth.glb",
+  "params": {
+    "heightmap": "plymouth.height",
+    "map": "map.png",
+    "outside_height": "-46.0",
+    "ocean": "true",
+    "sea": "0.35",
+    "wind_deg": "150"
+  }
+}

@@ -98,6 +98,47 @@ If you re-export the player clips, keep them in-place and update `CLIP_INFO` wit
 the printed values, then run `make animtest`. To add a single clip use `add_clip.py`; rebuilding
 the model or the `free_*` clips drops added clips, so run it again afterwards for `run_stop`.
 
+## Plymouth Island (KitBash3D treasure-island kit)
+
+Plymouth is the big ocean map: 32 km² (5657 m square) of open sea with one long island
+(~4.8 km, ~5.9 km² of land) whose outline is **New Jersey rotated 90° counter-clockwise**
+— northern tip west, Atlantic beach along the top (`-Z`), Cape May east, Delaware-bay shore
+along the bottom. Water, weather and swimming come from the cove's ocean system (the terrain
+prefab carries `ocean/sea/wind_deg`), the player spawn markers sit on the waterline.
+
+- **Terrain + initial dressing:** `python3 tools/build_plymouth.py` (or `make plymouth`).
+  Produces `assets/world/plymouth/{plymouth.glb,plymouth.height,plymouth.prefab.json,map.png}`
+  and `plymouth.world.json`: the spawn beach camp, 7 villages (~45 buildings), hill towers,
+  the beached galleon, ~120 palms, rock-kit cliffs/outcrops, boats, cannons and village props.
+- **Authoring .blend:** `tools/blender/build_plymouth_blend.py` turns that manifest into
+  `assets/world/plymouth/plymouth.blend` (`Terrain` + `Placed` collections, one shared mesh
+  per prefab). Edit it in Blender, drag more prefabs from the palette, then export with
+  `export_world.py` — the manifest round-trips exactly (`position`/`rotation`/`scale`).
+  `make run-plymouth` plays it (`CETO_LEVEL=plymouth`).
+- **The prefab library (`make kb3d`):** `tools/extract_kb3d.py` downsamples the kit's 2K
+  basecolours (incl. palm/thatch/burlap opacity cutouts, which the lit shader discards at
+  `alpha < 0.4`) to 512 px PNGs, then `tools/blender/extract_kb3d_prefabs.py` joins each
+  kit piece into one mesh per prefab, bottom-centre pivot, `prop.static` (so bullets and
+  vehicles collide with everything) under `assets/prop/`:
+  - `ti_*` — the 68 single kit assets (palms, crates, barrels, cannon, chest, fence, ladder,
+    lantern, boat, sign, torch, table, shack, wall, ...)
+  - `bldg_*` — 19 buildings/towers cut out of the showcase dioramas (`bldg_house_*`,
+    `bldg_cabin_*`, `bldg_tower_*`, `bldg_belltower`, `bldg_warehouse`) and `ship_hull`
+    (the 65 m galleon hull)
+  - `rock_kit` — the user's `rock.blend` kit-bash block (scale/rotate freely; place with the
+    bottom slightly buried: the builder does `y -= 0.35 * scale` for each instance)
+  `make palette` then rebuilds `assets/palette/ceto_palette.blend` (173 asset-marked objects,
+  prefab custom property set): register that file once under Preferences → File Paths →
+  Asset Libraries and every ceto prefab is available in Blender's Asset Browser.
+- **Collision model:** the terrain heightmap is the walk surface (ground, wading, swimming);
+  every prefab is `solid`, so weapon rays (`core.hit_segment`) and the vehicle hull sweep
+  collide with it. Player-vs-prop collision is still the general engine gap (props don't
+  block footsteps on any level yet).
+- **Rebuilding the kit:** the raw downloads live in `assets/download/` (gitignored):
+  `kb3d_ti/kb3d_treasureisland-native.blend` (from `kb3d_treasureisland.blender.native.zip`),
+  the 2K PNG zip, and `rock/`. Blender kit pieces are joined by `extract_kb3d_prefabs.py`;
+  list new buildings in its `BUILDINGS` dict.
+
 ## Conventions reminders
 
 - **Coordinates:** Blender is Z-up; the exporter converts to engine/glTF space (Y-up):

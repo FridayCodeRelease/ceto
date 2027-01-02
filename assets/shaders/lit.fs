@@ -72,6 +72,7 @@ float sun_shadow(vec3 worldPos, float ndl)
 void main()
 {
     vec4 texel = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
+    if (texel.a < 0.4) discard;        // alpha cutout (palm fronds, thatch, burlap)
     vec3 albedo = texel.rgb;
 
     if (studio < 0.5) albedo *= mix(0.66, 1.0, smoothstep(wetLine - 0.10, wetLine + 0.30, fragPosition.y));

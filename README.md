@@ -19,6 +19,9 @@ make testbed    # generate the testbed level prefabs (flag + ramps/stairs/platfo
 make animtest   # score every scripted movement sequence (slide, float, pops, grips...)
 make animwatch  # watch those sequences play in a window
 make run-testbed   # build and run the testbed level (CETO_LEVEL=testbed)
+make plymouth      # build Plymouth Island (32 km² sea, NJ-shaped island) + authoring .blend
+make run-plymouth  # build and run Plymouth Island (CETO_LEVEL=plymouth)
+make kb3d          # KitBash3D treasure-island kit -> prop prefabs, refresh the palette
 ```
 
 Controls (central, remappable in `engine/input.odin`): **WASD** move (jog), **Shift** sprint

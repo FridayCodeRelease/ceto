@@ -5,7 +5,7 @@ SRC           := src
 RAYLIB_SHARED ?= true
 BLENDER       ?= blender
 
-.PHONY: run-cove cove seatest seanet items guntest nettest all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip clean
+.PHONY: run-cove cove seatest seanet items guntest nettest all build run shot island markers palette world world-export testbed run-testbed animbed animtest animwatch server docker-build docker-run docker-ip plymouth run-plymouth kb3d clean
 
 all: build
 
@@ -26,6 +26,20 @@ run-cove: build
 # Rebuild that level, its props and the water textures (needs numpy and pillow).
 cove:
 	python3 tools/build_cove.py
+
+# Plymouth Island: 32 km² sea + a New-Jersey-shaped island dressed with the KitBash3D
+# treasure-island kit. Builds terrain + manifest, then the authoring .blend.
+plymouth:
+	python3 tools/build_plymouth.py
+	$(BLENDER) -b --python tools/blender/build_plymouth_blend.py
+
+run-plymouth: build
+	CETO_LEVEL=plymouth ./$(OUT)
+
+# KitBash3D Treasure-Island kit + rock kit -> prop prefabs, then refresh the palette.
+kb3d:
+	python3 tools/extract_kb3d.py
+	$(MAKE) palette
 
 # Waves, clock and floating bodies, without a window.
 seatest:

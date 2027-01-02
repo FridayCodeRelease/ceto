@@ -1,0 +1,5621 @@
+{
+ "name": "world.plymouth",
+ "instances": [
+  {
+   "id": "terrain",
+   "prefab": "world.plymouth",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": 1
+  },
+  {
+   "id": "spawn_player",
+   "prefab": "spawn.player",
+   "position": [
+    -900.0,
+    2.085,
+    -832.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": 1
+  },
+  {
+   "id": "palm_000",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -542.971,
+    2.809,
+    -827.084
+   ],
+   "rotation": [
+    0.0,
+    0.90201,
+    0.0,
+    -0.43171
+   ],
+   "scale": 0.982
+  },
+  {
+   "id": "palm_001",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -227.29,
+    4.308,
+    404.071
+   ],
+   "rotation": [
+    0.0,
+    0.79406,
+    0.0,
+    0.60784
+   ],
+   "scale": 0.863
+  },
+  {
+   "id": "palm_002",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1591.031,
+    1.835,
+    107.331
+   ],
+   "rotation": [
+    0.0,
+    0.24832,
+    0.0,
+    0.96868
+   ],
+   "scale": 0.778
+  },
+  {
+   "id": "palm_003",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    2260.275,
+    0.747,
+    -25.254
+   ],
+   "rotation": [
+    0.0,
+    0.87456,
+    0.0,
+    -0.48492
+   ],
+   "scale": 0.914
+  },
+  {
+   "id": "palm_004",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1830.949,
+    3.216,
+    416.699
+   ],
+   "rotation": [
+    0.0,
+    0.43822,
+    0.0,
+    -0.89887
+   ],
+   "scale": 0.817
+  },
+  {
+   "id": "palm_005",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1388.996,
+    2.238,
+    -637.675
+   ],
+   "rotation": [
+    0.0,
+    0.99849,
+    0.0,
+    0.055
+   ],
+   "scale": 1.102
+  },
+  {
+   "id": "palm_006",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1483.7,
+    4.608,
+    479.835
+   ],
+   "rotation": [
+    0.0,
+    0.40136,
+    0.0,
+    -0.91592
+   ],
+   "scale": 1.101
+  },
+  {
+   "id": "palm_007",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1609.972,
+    3.061,
+    -486.148
+   ],
+   "rotation": [
+    0.0,
+    0.64418,
+    0.0,
+    -0.76487
+   ],
+   "scale": 0.963
+  },
+  {
+   "id": "palm_008",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1294.291,
+    2.404,
+    606.107
+   ],
+   "rotation": [
+    0.0,
+    0.15459,
+    0.0,
+    0.98798
+   ],
+   "scale": 1.086
+  },
+  {
+   "id": "palm_009",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1894.085,
+    3.189,
+    -511.403
+   ],
+   "rotation": [
+    0.0,
+    0.7088,
+    0.0,
+    0.70541
+   ],
+   "scale": 0.947
+  },
+  {
+   "id": "palm_010",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1471.073,
+    4.08,
+    -441.953
+   ],
+   "rotation": [
+    0.0,
+    0.04888,
+    0.0,
+    0.9988
+   ],
+   "scale": 0.998
+  },
+  {
+   "id": "palm_011",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1603.658,
+    4.737,
+    -378.817
+   ],
+   "rotation": [
+    0.0,
+    0.43011,
+    0.0,
+    -0.90278
+   ],
+   "scale": 1.097
+  },
+  {
+   "id": "palm_012",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    1294.291,
+    4.558,
+    -498.776
+   ],
+   "rotation": [
+    0.0,
+    0.13718,
+    0.0,
+    0.99055
+   ],
+   "scale": 0.842
+  },
+  {
+   "id": "palm_013",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    385.131,
+    1.36,
+    416.699
+   ],
+   "rotation": [
+    0.0,
+    0.83408,
+    0.0,
+    -0.55164
+   ],
+   "scale": 1.107
+  },
+  {
+   "id": "palm_014",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1376.368,
+    3.189,
+    -707.125
+   ],
+   "rotation": [
+    0.0,
+    0.98915,
+    0.0,
+    0.14689
+   ],
+   "scale": 1.174
+  },
+  {
+   "id": "palm_015",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -984.924,
+    2.67,
+    -795.516
+   ],
+   "rotation": [
+    0.0,
+    0.69849,
+    0.0,
+    -0.71562
+   ],
+   "scale": 1.246
+  },
+  {
+   "id": "palm_016",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1363.741,
+    3.128,
+    530.344
+   ],
+   "rotation": [
+    0.0,
+    0.48971,
+    0.0,
+    0.87188
+   ],
+   "scale": 0.829
+  },
+  {
+   "id": "palm_017",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1856.203,
+    5.114,
+    -410.385
+   ],
+   "rotation": [
+    0.0,
+    0.99884,
+    0.0,
+    0.04811
+   ],
+   "scale": 1.172
+  },
+  {
+   "id": "palm_018",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1218.528,
+    1.723,
+    -681.871
+   ],
+   "rotation": [
+    0.0,
+    0.65121,
+    0.0,
+    0.7589
+   ],
+   "scale": 0.897
+  },
+  {
+   "id": "palm_019",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -637.675,
+    3.896,
+    410.385
+   ],
+   "rotation": [
+    0.0,
+    0.34116,
+    0.0,
+    -0.94001
+   ],
+   "scale": 0.979
+  },
+  {
+   "id": "palm_020",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    448.267,
+    2.898,
+    321.994
+   ],
+   "rotation": [
+    0.0,
+    0.37261,
+    0.0,
+    0.92799
+   ],
+   "scale": 0.981
+  },
+  {
+   "id": "palm_021",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -662.93,
+    4.683,
+    372.503
+   ],
+   "rotation": [
+    0.0,
+    0.33537,
+    0.0,
+    0.94209
+   ],
+   "scale": 1.198
+  },
+  {
+   "id": "palm_022",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    107.331,
+    4.314,
+    340.935
+   ],
+   "rotation": [
+    0.0,
+    0.9952,
+    0.0,
+    -0.09784
+   ],
+   "scale": 0.879
+  },
+  {
+   "id": "palm_023",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1584.718,
+    2.525,
+    56.823
+   ],
+   "rotation": [
+    0.0,
+    0.11667,
+    0.0,
+    0.99317
+   ],
+   "scale": 1.078
+  },
+  {
+   "id": "palm_024",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1673.108,
+    1.369,
+    612.421
+   ],
+   "rotation": [
+    0.0,
+    0.39575,
+    0.0,
+    0.91836
+   ],
+   "scale": 0.844
+  },
+  {
+   "id": "palm_025",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -164.154,
+    4.137,
+    -763.948
+   ],
+   "rotation": [
+    0.0,
+    0.4353,
+    0.0,
+    -0.90028
+   ],
+   "scale": 1.195
+  },
+  {
+   "id": "palm_026",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1875.144,
+    3.136,
+    391.444
+   ],
+   "rotation": [
+    0.0,
+    0.92475,
+    0.0,
+    0.38057
+   ],
+   "scale": 0.94
+  },
+  {
+   "id": "palm_027",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -2051.925,
+    2.467,
+    -435.64
+   ],
+   "rotation": [
+    0.0,
+    0.82926,
+    0.0,
+    0.55887
+   ],
+   "scale": 0.856
+  },
+  {
+   "id": "palm_028",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    909.161,
+    2.182,
+    189.408
+   ],
+   "rotation": [
+    0.0,
+    0.48285,
+    0.0,
+    -0.8757
+   ],
+   "scale": 1.08
+  },
+  {
+   "id": "palm_029",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1641.54,
+    3.791,
+    486.148
+   ],
+   "rotation": [
+    0.0,
+    0.96146,
+    0.0,
+    -0.27495
+   ],
+   "scale": 0.789
+  },
+  {
+   "id": "palm_030",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    2064.552,
+    3.467,
+    -202.036
+   ],
+   "rotation": [
+    0.0,
+    0.7797,
+    0.0,
+    -0.62616
+   ],
+   "scale": 0.825
+  },
+  {
+   "id": "palm_031",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1597.345,
+    1.209,
+    625.048
+   ],
+   "rotation": [
+    0.0,
+    0.94282,
+    0.0,
+    0.33329
+   ],
+   "scale": 1.115
+  },
+  {
+   "id": "palm_032",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    877.593,
+    3.08,
+    -688.184
+   ],
+   "rotation": [
+    0.0,
+    0.45509,
+    0.0,
+    -0.89045
+   ],
+   "scale": 1.167
+  },
+  {
+   "id": "palm_033",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1868.83,
+    5.074,
+    277.799
+   ],
+   "rotation": [
+    0.0,
+    0.92027,
+    0.0,
+    -0.39128
+   ],
+   "scale": 1.033
+  },
+  {
+   "id": "palm_034",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1565.777,
+    1.291,
+    -751.32
+   ],
+   "rotation": [
+    0.0,
+    0.99704,
+    0.0,
+    -0.07682
+   ],
+   "scale": 0.934
+  },
+  {
+   "id": "palm_035",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    347.249,
+    4.418,
+    -738.693
+   ],
+   "rotation": [
+    0.0,
+    0.89354,
+    0.0,
+    0.44898
+   ],
+   "scale": 0.977
+  },
+  {
+   "id": "palm_036",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1029.119,
+    1.062,
+    -846.025
+   ],
+   "rotation": [
+    0.0,
+    0.97721,
+    0.0,
+    0.21229
+   ],
+   "scale": 1.19
+  },
+  {
+   "id": "palm_037",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1092.256,
+    3.857,
+    492.462
+   ],
+   "rotation": [
+    0.0,
+    0.91923,
+    0.0,
+    0.39373
+   ],
+   "scale": 1.009
+  },
+  {
+   "id": "palm_038",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    397.758,
+    5.11,
+    -713.439
+   ],
+   "rotation": [
+    0.0,
+    0.38139,
+    0.0,
+    -0.92441
+   ],
+   "scale": 0.874
+  },
+  {
+   "id": "palm_039",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    688.184,
+    2.692,
+    -738.693
+   ],
+   "rotation": [
+    0.0,
+    0.46643,
+    0.0,
+    0.88456
+   ],
+   "scale": 1.013
+  },
+  {
+   "id": "palm_040",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    1224.842,
+    4.778,
+    -183.095
+   ],
+   "rotation": [
+    0.0,
+    0.98513,
+    0.0,
+    -0.17183
+   ],
+   "scale": 1.072
+  },
+  {
+   "id": "palm_041",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -2108.748,
+    1.042,
+    -473.521
+   ],
+   "rotation": [
+    0.0,
+    0.87462,
+    0.0,
+    0.4848
+   ],
+   "scale": 1.006
+  },
+  {
+   "id": "palm_042",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1546.836,
+    4.916,
+    -612.421
+   ],
+   "rotation": [
+    0.0,
+    0.19238,
+    0.0,
+    -0.98132
+   ],
+   "scale": 0.901
+  },
+  {
+   "id": "palm_043",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1976.162,
+    1.909,
+    -492.462
+   ],
+   "rotation": [
+    0.0,
+    0.98479,
+    0.0,
+    -0.17375
+   ],
+   "scale": 1.087
+  },
+  {
+   "id": "palm_044",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1938.28,
+    3.562,
+    -385.131
+   ],
+   "rotation": [
+    0.0,
+    0.80946,
+    0.0,
+    -0.58717
+   ],
+   "scale": 0.889
+  },
+  {
+   "id": "palm_045",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    953.356,
+    2.605,
+    113.645
+   ],
+   "rotation": [
+    0.0,
+    0.42665,
+    0.0,
+    0.90441
+   ],
+   "scale": 0.873
+  },
+  {
+   "id": "palm_046",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    44.195,
+    3.823,
+    -776.575
+   ],
+   "rotation": [
+    0.0,
+    0.75524,
+    0.0,
+    -0.65545
+   ],
+   "scale": 0.856
+  },
+  {
+   "id": "palm_047",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1490.013,
+    2.663,
+    -25.254
+   ],
+   "rotation": [
+    0.0,
+    0.74949,
+    0.0,
+    -0.66202
+   ],
+   "scale": 1.167
+  },
+  {
+   "id": "palm_048",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1079.628,
+    1.568,
+    -713.439
+   ],
+   "rotation": [
+    0.0,
+    0.84304,
+    0.0,
+    -0.53786
+   ],
+   "scale": 0.902
+  },
+  {
+   "id": "palm_049",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    1925.653,
+    3.455,
+    -25.254
+   ],
+   "rotation": [
+    0.0,
+    0.9999,
+    0.0,
+    0.01419
+   ],
+   "scale": 1.204
+  },
+  {
+   "id": "palm_050",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    31.568,
+    4.211,
+    366.19
+   ],
+   "rotation": [
+    0.0,
+    0.32296,
+    0.0,
+    0.94641
+   ],
+   "scale": 1.077
+  },
+  {
+   "id": "palm_051",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1805.694,
+    5.042,
+    -473.521
+   ],
+   "rotation": [
+    0.0,
+    0.8133,
+    0.0,
+    0.58184
+   ],
+   "scale": 1.172
+  },
+  {
+   "id": "palm_052",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    719.752,
+    1.169,
+    -814.456
+   ],
+   "rotation": [
+    0.0,
+    0.59633,
+    0.0,
+    0.80274
+   ],
+   "scale": 1.015
+  },
+  {
+   "id": "palm_053",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1401.623,
+    2.206,
+    599.794
+   ],
+   "rotation": [
+    0.0,
+    0.96694,
+    0.0,
+    0.25502
+   ],
+   "scale": 0.965
+  },
+  {
+   "id": "palm_054",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1913.026,
+    4.835,
+    -372.503
+   ],
+   "rotation": [
+    0.0,
+    0.81716,
+    0.0,
+    -0.57641
+   ],
+   "scale": 0.77
+  },
+  {
+   "id": "palm_055",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -2020.357,
+    5.338,
+    -183.095
+   ],
+   "rotation": [
+    0.0,
+    0.99566,
+    0.0,
+    0.09304
+   ],
+   "scale": 0.961
+  },
+  {
+   "id": "palm_056",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    303.054,
+    0.7,
+    -909.161
+   ],
+   "rotation": [
+    0.0,
+    0.8134,
+    0.0,
+    0.5817
+   ],
+   "scale": 1.134
+  },
+  {
+   "id": "palm_057",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1092.256,
+    1.38,
+    688.184
+   ],
+   "rotation": [
+    0.0,
+    0.99965,
+    0.0,
+    0.0265
+   ],
+   "scale": 0.869
+  },
+  {
+   "id": "palm_058",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    1477.386,
+    5.321,
+    -176.781
+   ],
+   "rotation": [
+    0.0,
+    0.9918,
+    0.0,
+    0.12777
+   ],
+   "scale": 0.852
+  },
+  {
+   "id": "palm_059",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -2001.416,
+    2.759,
+    321.994
+   ],
+   "rotation": [
+    0.0,
+    0.51576,
+    0.0,
+    0.85673
+   ],
+   "scale": 1.23
+  },
+  {
+   "id": "palm_060",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    31.568,
+    3.135,
+    -801.829
+   ],
+   "rotation": [
+    0.0,
+    0.9297,
+    0.0,
+    0.36832
+   ],
+   "scale": 0.988
+  },
+  {
+   "id": "palm_061",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1868.83,
+    3.734,
+    -416.699
+   ],
+   "rotation": [
+    0.0,
+    0.99986,
+    0.0,
+    -0.01683
+   ],
+   "scale": 1.111
+  },
+  {
+   "id": "palm_062",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    164.154,
+    1.818,
+    -858.652
+   ],
+   "rotation": [
+    0.0,
+    0.99691,
+    0.0,
+    0.07857
+   ],
+   "scale": 1.025
+  },
+  {
+   "id": "palm_063",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    580.853,
+    4.41,
+    233.604
+   ],
+   "rotation": [
+    0.0,
+    0.77561,
+    0.0,
+    -0.63121
+   ],
+   "scale": 1.207
+  },
+  {
+   "id": "palm_064",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -719.752,
+    3.309,
+    429.326
+   ],
+   "rotation": [
+    0.0,
+    0.99085,
+    0.0,
+    0.13494
+   ],
+   "scale": 0.863
+  },
+  {
+   "id": "palm_065",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    2032.984,
+    1.212,
+    -486.148
+   ],
+   "rotation": [
+    0.0,
+    0.49447,
+    0.0,
+    0.8692
+   ],
+   "scale": 0.887
+  },
+  {
+   "id": "palm_066",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1464.759,
+    0.901,
+    -688.184
+   ],
+   "rotation": [
+    0.0,
+    0.33002,
+    0.0,
+    0.94397
+   ],
+   "scale": 0.831
+  },
+  {
+   "id": "palm_067",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -833.397,
+    2.048,
+    -833.397
+   ],
+   "rotation": [
+    0.0,
+    0.77852,
+    0.0,
+    0.62762
+   ],
+   "scale": 0.927
+  },
+  {
+   "id": "palm_068",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1016.492,
+    4.747,
+    429.326
+   ],
+   "rotation": [
+    0.0,
+    0.88988,
+    0.0,
+    0.45619
+   ],
+   "scale": 1.057
+  },
+  {
+   "id": "palm_069",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -909.161,
+    2.379,
+    561.912
+   ],
+   "rotation": [
+    0.0,
+    0.53618,
+    0.0,
+    0.8441
+   ],
+   "scale": 1.053
+  },
+  {
+   "id": "palm_070",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1205.901,
+    3.329,
+    -599.794
+   ],
+   "rotation": [
+    0.0,
+    0.12758,
+    0.0,
+    0.99183
+   ],
+   "scale": 0.942
+  },
+  {
+   "id": "palm_071",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    2058.239,
+    3.394,
+    -258.858
+   ],
+   "rotation": [
+    0.0,
+    0.1539,
+    0.0,
+    -0.98809
+   ],
+   "scale": 1.121
+  },
+  {
+   "id": "palm_072",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    119.959,
+    2.326,
+    416.699
+   ],
+   "rotation": [
+    0.0,
+    0.89357,
+    0.0,
+    0.44893
+   ],
+   "scale": 0.768
+  },
+  {
+   "id": "palm_073",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    2020.357,
+    3.286,
+    -321.994
+   ],
+   "rotation": [
+    0.0,
+    0.94756,
+    0.0,
+    0.31957
+   ],
+   "scale": 0.766
+  },
+  {
+   "id": "palm_074",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    2077.18,
+    3.313,
+    -233.604
+   ],
+   "rotation": [
+    0.0,
+    0.78722,
+    0.0,
+    0.61668
+   ],
+   "scale": 0.846
+  },
+  {
+   "id": "palm_075",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1925.653,
+    2.05,
+    448.267
+   ],
+   "rotation": [
+    0.0,
+    0.18205,
+    0.0,
+    -0.98329
+   ],
+   "scale": 1.015
+  },
+  {
+   "id": "palm_076",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -2121.375,
+    2.487,
+    183.095
+   ],
+   "rotation": [
+    0.0,
+    0.6605,
+    0.0,
+    0.75082
+   ],
+   "scale": 0.872
+  },
+  {
+   "id": "palm_077",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    397.758,
+    3.732,
+    303.054
+   ],
+   "rotation": [
+    0.0,
+    0.93724,
+    0.0,
+    0.34868
+   ],
+   "scale": 1.017
+  },
+  {
+   "id": "palm_078",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -372.503,
+    0.924,
+    612.421
+   ],
+   "rotation": [
+    0.0,
+    0.30189,
+    0.0,
+    0.95334
+   ],
+   "scale": 1.103
+  },
+  {
+   "id": "palm_079",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1426.877,
+    5.284,
+    429.326
+   ],
+   "rotation": [
+    0.0,
+    0.48231,
+    0.0,
+    -0.876
+   ],
+   "scale": 0.952
+  },
+  {
+   "id": "palm_080",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1515.268,
+    3.288,
+    -681.871
+   ],
+   "rotation": [
+    0.0,
+    0.57224,
+    0.0,
+    0.82009
+   ],
+   "scale": 0.841
+  },
+  {
+   "id": "palm_081",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    852.338,
+    3.849,
+    119.959
+   ],
+   "rotation": [
+    0.0,
+    0.73975,
+    0.0,
+    -0.67288
+   ],
+   "scale": 1.075
+  },
+  {
+   "id": "palm_082",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1641.54,
+    2.149,
+    101.018
+   ],
+   "rotation": [
+    0.0,
+    0.99369,
+    0.0,
+    0.11212
+   ],
+   "scale": 1.068
+  },
+  {
+   "id": "palm_083",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -467.208,
+    4.263,
+    -782.888
+   ],
+   "rotation": [
+    0.0,
+    0.37687,
+    0.0,
+    -0.92627
+   ],
+   "scale": 1.134
+  },
+  {
+   "id": "palm_084",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1224.842,
+    1.407,
+    -801.829
+   ],
+   "rotation": [
+    0.0,
+    0.79538,
+    0.0,
+    -0.60612
+   ],
+   "scale": 0.855
+  },
+  {
+   "id": "palm_085",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    214.663,
+    3.315,
+    347.249
+   ],
+   "rotation": [
+    0.0,
+    0.85038,
+    0.0,
+    -0.52616
+   ],
+   "scale": 1.064
+  },
+  {
+   "id": "palm_086",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    2241.334,
+    1.248,
+    -170.468
+   ],
+   "rotation": [
+    0.0,
+    0.97573,
+    0.0,
+    0.21896
+   ],
+   "scale": 0.792
+  },
+  {
+   "id": "palm_087",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    498.776,
+    3.877,
+    -738.693
+   ],
+   "rotation": [
+    0.0,
+    0.57367,
+    0.0,
+    0.81909
+   ],
+   "scale": 1.181
+  },
+  {
+   "id": "palm_088",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    732.379,
+    5.181,
+    157.84
+   ],
+   "rotation": [
+    0.0,
+    0.90147,
+    0.0,
+    -0.43285
+   ],
+   "scale": 0.85
+  },
+  {
+   "id": "palm_089",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -2032.984,
+    1.785,
+    385.131
+   ],
+   "rotation": [
+    0.0,
+    0.97455,
+    0.0,
+    -0.22416
+   ],
+   "scale": 1.205
+  },
+  {
+   "id": "palm_090",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    479.835,
+    0.851,
+    -883.906
+   ],
+   "rotation": [
+    0.0,
+    0.82663,
+    0.0,
+    0.56275
+   ],
+   "scale": 1.117
+  },
+  {
+   "id": "palm_091",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -416.699,
+    4.417,
+    -782.888
+   ],
+   "rotation": [
+    0.0,
+    0.77135,
+    0.0,
+    -0.63641
+   ],
+   "scale": 0.779
+  },
+  {
+   "id": "palm_092",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1862.517,
+    3.354,
+    -524.03
+   ],
+   "rotation": [
+    0.0,
+    0.89979,
+    0.0,
+    -0.43632
+   ],
+   "scale": 1.203
+  },
+  {
+   "id": "palm_093",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -2190.825,
+    2.469,
+    -220.977
+   ],
+   "rotation": [
+    0.0,
+    0.02081,
+    0.0,
+    0.99978
+   ],
+   "scale": 0.804
+  },
+  {
+   "id": "palm_094",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1508.954,
+    2.298,
+    -599.794
+   ],
+   "rotation": [
+    0.0,
+    0.96782,
+    0.0,
+    -0.25165
+   ],
+   "scale": 0.818
+  },
+  {
+   "id": "palm_095",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -896.533,
+    2.404,
+    -814.456
+   ],
+   "rotation": [
+    0.0,
+    0.53384,
+    0.0,
+    0.84558
+   ],
+   "scale": 1.172
+  },
+  {
+   "id": "palm_096",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1906.712,
+    4.152,
+    -423.012
+   ],
+   "rotation": [
+    0.0,
+    0.78554,
+    0.0,
+    0.61881
+   ],
+   "scale": 0.943
+  },
+  {
+   "id": "palm_097",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    1325.859,
+    3.332,
+    -151.527
+   ],
+   "rotation": [
+    0.0,
+    0.57586,
+    0.0,
+    0.81755
+   ],
+   "scale": 0.904
+  },
+  {
+   "id": "palm_098",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1477.386,
+    2.074,
+    -631.362
+   ],
+   "rotation": [
+    0.0,
+    0.01229,
+    0.0,
+    0.99992
+   ],
+   "scale": 0.948
+  },
+  {
+   "id": "palm_099",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -328.308,
+    2.652,
+    498.776
+   ],
+   "rotation": [
+    0.0,
+    0.66522,
+    0.0,
+    0.74665
+   ],
+   "scale": 0.777
+  },
+  {
+   "id": "palm_100",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1313.232,
+    1.492,
+    650.302
+   ],
+   "rotation": [
+    0.0,
+    0.1143,
+    0.0,
+    -0.99345
+   ],
+   "scale": 1.133
+  },
+  {
+   "id": "palm_101",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -6.314,
+    3.854,
+    385.131
+   ],
+   "rotation": [
+    0.0,
+    0.70168,
+    0.0,
+    -0.71249
+   ],
+   "scale": 1.152
+  },
+  {
+   "id": "palm_102",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    265.172,
+    4.528,
+    -738.693
+   ],
+   "rotation": [
+    0.0,
+    0.58994,
+    0.0,
+    -0.80745
+   ],
+   "scale": 0.852
+  },
+  {
+   "id": "palm_103",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1111.196,
+    5.038,
+    -145.213
+   ],
+   "rotation": [
+    0.0,
+    0.97853,
+    0.0,
+    0.20611
+   ],
+   "scale": 0.826
+  },
+  {
+   "id": "palm_104",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -934.415,
+    4.729,
+    404.071
+   ],
+   "rotation": [
+    0.0,
+    0.63265,
+    0.0,
+    -0.77444
+   ],
+   "scale": 0.772
+  },
+  {
+   "id": "palm_105",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -1527.895,
+    2.986,
+    542.971
+   ],
+   "rotation": [
+    0.0,
+    0.45214,
+    0.0,
+    -0.89195
+   ],
+   "scale": 1.135
+  },
+  {
+   "id": "palm_106",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1900.398,
+    0.796,
+    -650.302
+   ],
+   "rotation": [
+    0.0,
+    0.78752,
+    0.0,
+    -0.61629
+   ],
+   "scale": 1.065
+  },
+  {
+   "id": "palm_107",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    1338.487,
+    2.75,
+    -113.645
+   ],
+   "rotation": [
+    0.0,
+    0.44119,
+    0.0,
+    -0.89741
+   ],
+   "scale": 0.908
+  },
+  {
+   "id": "palm_108",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    220.977,
+    0.771,
+    -902.847
+   ],
+   "rotation": [
+    0.0,
+    0.76825,
+    0.0,
+    0.64015
+   ],
+   "scale": 1.171
+  },
+  {
+   "id": "palm_109",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1717.304,
+    3.326,
+    -612.421
+   ],
+   "rotation": [
+    0.0,
+    0.34099,
+    0.0,
+    0.94007
+   ],
+   "scale": 0.762
+  },
+  {
+   "id": "palm_110",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -1572.09,
+    2.536,
+    -700.811
+   ],
+   "rotation": [
+    0.0,
+    0.78533,
+    0.0,
+    0.61908
+   ],
+   "scale": 0.763
+  },
+  {
+   "id": "palm_111",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    1016.492,
+    0.869,
+    -757.634
+   ],
+   "rotation": [
+    0.0,
+    0.6459,
+    0.0,
+    0.76342
+   ],
+   "scale": 1.226
+  },
+  {
+   "id": "palm_112",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    1843.576,
+    5.246,
+    -94.704
+   ],
+   "rotation": [
+    0.0,
+    0.99018,
+    0.0,
+    0.13978
+   ],
+   "scale": 0.76
+  },
+  {
+   "id": "palm_113",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1224.842,
+    4.545,
+    435.64
+   ],
+   "rotation": [
+    0.0,
+    0.29379,
+    0.0,
+    -0.95587
+   ],
+   "scale": 0.921
+  },
+  {
+   "id": "palm_114",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -2077.18,
+    3.983,
+    56.823
+   ],
+   "rotation": [
+    0.0,
+    0.97963,
+    0.0,
+    0.20081
+   ],
+   "scale": 0.818
+  },
+  {
+   "id": "palm_115",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -1490.013,
+    1.989,
+    -745.007
+   ],
+   "rotation": [
+    0.0,
+    0.77568,
+    0.0,
+    0.63112
+   ],
+   "scale": 0.832
+  },
+  {
+   "id": "palm_116",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -296.74,
+    4.598,
+    404.071
+   ],
+   "rotation": [
+    0.0,
+    0.98998,
+    0.0,
+    0.14123
+   ],
+   "scale": 1.197
+  },
+  {
+   "id": "palm_117",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    934.415,
+    2.594,
+    132.586
+   ],
+   "rotation": [
+    0.0,
+    0.70407,
+    0.0,
+    -0.71013
+   ],
+   "scale": 0.852
+  },
+  {
+   "id": "palm_118",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -1117.51,
+    3.683,
+    505.089
+   ],
+   "rotation": [
+    0.0,
+    0.43285,
+    0.0,
+    -0.90146
+   ],
+   "scale": 1.127
+  },
+  {
+   "id": "palm_119",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -202.036,
+    2.678,
+    473.521
+   ],
+   "rotation": [
+    0.0,
+    0.73297,
+    0.0,
+    0.68026
+   ],
+   "scale": 1.114
+  },
+  {
+   "id": "rock_000",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2007.73,
+    1.673,
+    -441.953
+   ],
+   "rotation": [
+    0.0,
+    0.36412,
+    0.0,
+    0.93135
+   ],
+   "scale": 2.428
+  },
+  {
+   "id": "rock_001",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1193.273,
+    2.251,
+    568.225
+   ],
+   "rotation": [
+    0.0,
+    0.71011,
+    0.0,
+    -0.70409
+   ],
+   "scale": 2.127
+  },
+  {
+   "id": "rock_002",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1168.019,
+    -0.207,
+    -852.338
+   ],
+   "rotation": [
+    0.0,
+    0.99441,
+    0.0,
+    -0.10555
+   ],
+   "scale": 2.003
+  },
+  {
+   "id": "rock_003",
+   "prefab": "prop.rock_kit",
+   "position": [
+    997.551,
+    2.189,
+    94.704
+   ],
+   "rotation": [
+    0.0,
+    0.71947,
+    0.0,
+    0.69452
+   ],
+   "scale": 0.96
+  },
+  {
+   "id": "rock_004",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2146.629,
+    2.209,
+    -246.231
+   ],
+   "rotation": [
+    0.0,
+    0.99901,
+    0.0,
+    -0.0444
+   ],
+   "scale": 1.148
+  },
+  {
+   "id": "rock_005",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -113.645,
+    1.151,
+    -877.593
+   ],
+   "rotation": [
+    0.0,
+    0.65188,
+    0.0,
+    0.75832
+   ],
+   "scale": 1.782
+  },
+  {
+   "id": "rock_006",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1281.664,
+    2.905,
+    -530.344
+   ],
+   "rotation": [
+    0.0,
+    0.96483,
+    0.0,
+    0.26288
+   ],
+   "scale": 3.801
+  },
+  {
+   "id": "rock_007",
+   "prefab": "prop.rock_kit",
+   "position": [
+    385.131,
+    2.372,
+    -789.202
+   ],
+   "rotation": [
+    0.0,
+    0.83628,
+    0.0,
+    -0.5483
+   ],
+   "scale": 2.544
+  },
+  {
+   "id": "rock_008",
+   "prefab": "prop.rock_kit",
+   "position": [
+    852.338,
+    0.815,
+    -776.575
+   ],
+   "rotation": [
+    0.0,
+    0.2944,
+    0.0,
+    0.95568
+   ],
+   "scale": 2.331
+  },
+  {
+   "id": "rock_009",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2247.647,
+    -0.916,
+    -366.19
+   ],
+   "rotation": [
+    0.0,
+    0.03505,
+    0.0,
+    0.99939
+   ],
+   "scale": 2.662
+  },
+  {
+   "id": "rock_010",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1843.576,
+    1.996,
+    44.195
+   ],
+   "rotation": [
+    0.0,
+    0.88742,
+    0.0,
+    0.46096
+   ],
+   "scale": 2.315
+  },
+  {
+   "id": "rock_011",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1515.268,
+    -0.841,
+    -707.125
+   ],
+   "rotation": [
+    0.0,
+    0.75018,
+    0.0,
+    0.66123
+   ],
+   "scale": 3.632
+  },
+  {
+   "id": "rock_012",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2070.866,
+    3.099,
+    -176.781
+   ],
+   "rotation": [
+    0.0,
+    0.97462,
+    0.0,
+    0.22386
+   ],
+   "scale": 3.8
+  },
+  {
+   "id": "rock_013",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -498.776,
+    1.678,
+    505.089
+   ],
+   "rotation": [
+    0.0,
+    0.73189,
+    0.0,
+    -0.68143
+   ],
+   "scale": 3.747
+  },
+  {
+   "id": "rock_014",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1426.877,
+    1.574,
+    568.225
+   ],
+   "rotation": [
+    0.0,
+    0.86669,
+    0.0,
+    -0.49885
+   ],
+   "scale": 3.464
+  },
+  {
+   "id": "rock_015",
+   "prefab": "prop.rock_kit",
+   "position": [
+    751.32,
+    -1.407,
+    378.817
+   ],
+   "rotation": [
+    0.0,
+    0.87914,
+    0.0,
+    -0.47656
+   ],
+   "scale": 4.155
+  },
+  {
+   "id": "rock_016",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2146.629,
+    -0.748,
+    -473.521
+   ],
+   "rotation": [
+    0.0,
+    0.31442,
+    0.0,
+    0.94928
+   ],
+   "scale": 2.17
+  },
+  {
+   "id": "rock_017",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -991.238,
+    3.358,
+    486.148
+   ],
+   "rotation": [
+    0.0,
+    0.4984,
+    0.0,
+    0.86695
+   ],
+   "scale": 1.274
+  },
+  {
+   "id": "rock_018",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1452.132,
+    2.252,
+    536.657
+   ],
+   "rotation": [
+    0.0,
+    0.0213,
+    0.0,
+    0.99977
+   ],
+   "scale": 3.104
+  },
+  {
+   "id": "rock_019",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1496.327,
+    -1.164,
+    -726.066
+   ],
+   "rotation": [
+    0.0,
+    0.09594,
+    0.0,
+    -0.99539
+   ],
+   "scale": 3.755
+  },
+  {
+   "id": "rock_020",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2197.138,
+    0.056,
+    258.858
+   ],
+   "rotation": [
+    0.0,
+    0.80856,
+    0.0,
+    0.58841
+   ],
+   "scale": 1.82
+  },
+  {
+   "id": "rock_021",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1679.422,
+    0.238,
+    -606.107
+   ],
+   "rotation": [
+    0.0,
+    0.65419,
+    0.0,
+    -0.75633
+   ],
+   "scale": 4.003
+  },
+  {
+   "id": "rock_022",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1988.789,
+    0.211,
+    -599.794
+   ],
+   "rotation": [
+    0.0,
+    0.56247,
+    0.0,
+    0.82682
+   ],
+   "scale": 1.962
+  },
+  {
+   "id": "rock_023",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -530.344,
+    0.49,
+    -896.533
+   ],
+   "rotation": [
+    0.0,
+    0.27513,
+    0.0,
+    -0.96141
+   ],
+   "scale": 1.996
+  },
+  {
+   "id": "rock_024",
+   "prefab": "prop.rock_kit",
+   "position": [
+    669.243,
+    1.829,
+    271.485
+   ],
+   "rotation": [
+    0.0,
+    0.66045,
+    0.0,
+    0.75087
+   ],
+   "scale": 3.321
+  },
+  {
+   "id": "rock_025",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -258.858,
+    2.369,
+    -801.829
+   ],
+   "rotation": [
+    0.0,
+    0.96846,
+    0.0,
+    -0.24918
+   ],
+   "scale": 3.317
+  },
+  {
+   "id": "rock_026",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2077.18,
+    -1.658,
+    -612.421
+   ],
+   "rotation": [
+    0.0,
+    0.47226,
+    0.0,
+    0.88146
+   ],
+   "scale": 2.869
+  },
+  {
+   "id": "rock_027",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1306.919,
+    2.932,
+    479.835
+   ],
+   "rotation": [
+    0.0,
+    0.58385,
+    0.0,
+    0.81186
+   ],
+   "scale": 2.949
+  },
+  {
+   "id": "rock_028",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -486.148,
+    -0.465,
+    625.048
+   ],
+   "rotation": [
+    0.0,
+    0.68197,
+    0.0,
+    -0.73138
+   ],
+   "scale": 3.88
+  },
+  {
+   "id": "rock_029",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2184.511,
+    1.47,
+    -151.527
+   ],
+   "rotation": [
+    0.0,
+    0.30447,
+    0.0,
+    0.95252
+   ],
+   "scale": 3.36
+  },
+  {
+   "id": "rock_030",
+   "prefab": "prop.rock_kit",
+   "position": [
+    309.367,
+    -1.373,
+    -965.983
+   ],
+   "rotation": [
+    0.0,
+    0.88452,
+    0.0,
+    0.46651
+   ],
+   "scale": 3.447
+  },
+  {
+   "id": "rock_031",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1824.635,
+    1.65,
+    82.077
+   ],
+   "rotation": [
+    0.0,
+    0.07605,
+    0.0,
+    0.9971
+   ],
+   "scale": 2.466
+  },
+  {
+   "id": "rock_032",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1900.398,
+    0.992,
+    119.959
+   ],
+   "rotation": [
+    0.0,
+    0.30815,
+    0.0,
+    0.95134
+   ],
+   "scale": 2.306
+  },
+  {
+   "id": "rock_033",
+   "prefab": "prop.rock_kit",
+   "position": [
+    265.172,
+    -0.315,
+    454.58
+   ],
+   "rotation": [
+    0.0,
+    0.99536,
+    0.0,
+    0.09625
+   ],
+   "scale": 3.644
+  },
+  {
+   "id": "rock_034",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1963.535,
+    0.826,
+    467.208
+   ],
+   "rotation": [
+    0.0,
+    0.47827,
+    0.0,
+    -0.87821
+   ],
+   "scale": 1.485
+  },
+  {
+   "id": "rock_035",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2203.452,
+    -1.12,
+    151.527
+   ],
+   "rotation": [
+    0.0,
+    0.43219,
+    0.0,
+    -0.90178
+   ],
+   "scale": 3.199
+  },
+  {
+   "id": "rock_036",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1332.173,
+    -1.134,
+    -770.261
+   ],
+   "rotation": [
+    0.0,
+    0.99978,
+    0.0,
+    0.02081
+   ],
+   "scale": 2.674
+  },
+  {
+   "id": "rock_037",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1673.108,
+    2.064,
+    -561.912
+   ],
+   "rotation": [
+    0.0,
+    0.8925,
+    0.0,
+    -0.45105
+   ],
+   "scale": 1.173
+  },
+  {
+   "id": "rock_038",
+   "prefab": "prop.rock_kit",
+   "position": [
+    309.367,
+    3.107,
+    315.681
+   ],
+   "rotation": [
+    0.0,
+    0.74178,
+    0.0,
+    0.67064
+   ],
+   "scale": 2.356
+  },
+  {
+   "id": "rock_039",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1755.185,
+    1.801,
+    75.763
+   ],
+   "rotation": [
+    0.0,
+    0.11984,
+    0.0,
+    -0.99279
+   ],
+   "scale": 2.819
+  },
+  {
+   "id": "rock_040",
+   "prefab": "prop.rock_kit",
+   "position": [
+    662.93,
+    -1.301,
+    -928.102
+   ],
+   "rotation": [
+    0.0,
+    0.15028,
+    0.0,
+    0.98864
+   ],
+   "scale": 1.564
+  },
+  {
+   "id": "rock_041",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1969.848,
+    1.003,
+    423.012
+   ],
+   "rotation": [
+    0.0,
+    0.69011,
+    0.0,
+    0.7237
+   ],
+   "scale": 3.545
+  },
+  {
+   "id": "rock_042",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1104.883,
+    1.635,
+    561.912
+   ],
+   "rotation": [
+    0.0,
+    0.49539,
+    0.0,
+    0.86867
+   ],
+   "scale": 4.151
+  },
+  {
+   "id": "rock_043",
+   "prefab": "prop.rock_kit",
+   "position": [
+    915.474,
+    1.311,
+    -713.439
+   ],
+   "rotation": [
+    0.0,
+    0.89485,
+    0.0,
+    -0.44636
+   ],
+   "scale": 3.969
+  },
+  {
+   "id": "rock_044",
+   "prefab": "prop.rock_kit",
+   "position": [
+    271.485,
+    2.012,
+    353.562
+   ],
+   "rotation": [
+    0.0,
+    0.35604,
+    0.0,
+    0.93447
+   ],
+   "scale": 3.322
+  },
+  {
+   "id": "rock_045",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -441.953,
+    -1.146,
+    675.557
+   ],
+   "rotation": [
+    0.0,
+    0.2064,
+    0.0,
+    0.97847
+   ],
+   "scale": 3.326
+  },
+  {
+   "id": "rock_046",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2134.002,
+    2.854,
+    18.941
+   ],
+   "rotation": [
+    0.0,
+    0.28793,
+    0.0,
+    0.95765
+   ],
+   "scale": 1.663
+  },
+  {
+   "id": "rock_047",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1849.89,
+    3.324,
+    -385.131
+   ],
+   "rotation": [
+    0.0,
+    0.4172,
+    0.0,
+    0.90882
+   ],
+   "scale": 3.251
+  },
+  {
+   "id": "rock_048",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1950.907,
+    -0.019,
+    473.521
+   ],
+   "rotation": [
+    0.0,
+    0.99438,
+    0.0,
+    0.10584
+   ],
+   "scale": 3.917
+  },
+  {
+   "id": "rock_049",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2178.198,
+    2.396,
+    -94.704
+   ],
+   "rotation": [
+    0.0,
+    0.54197,
+    0.0,
+    -0.8404
+   ],
+   "scale": 1.187
+  },
+  {
+   "id": "rock_050",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1149.078,
+    1.156,
+    -713.439
+   ],
+   "rotation": [
+    0.0,
+    0.88914,
+    0.0,
+    -0.45763
+   ],
+   "scale": 0.932
+  },
+  {
+   "id": "rock_051",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1950.907,
+    1.973,
+    423.012
+   ],
+   "rotation": [
+    0.0,
+    0.92706,
+    0.0,
+    0.37492
+   ],
+   "scale": 1.209
+  },
+  {
+   "id": "rock_052",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1609.972,
+    2.832,
+    6.314
+   ],
+   "rotation": [
+    0.0,
+    0.8917,
+    0.0,
+    -0.45263
+   ],
+   "scale": 2.072
+  },
+  {
+   "id": "rock_053",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1351.114,
+    -0.877,
+    700.811
+   ],
+   "rotation": [
+    0.0,
+    0.99917,
+    0.0,
+    -0.04082
+   ],
+   "scale": 3.15
+  },
+  {
+   "id": "rock_054",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1767.812,
+    2.003,
+    -650.302
+   ],
+   "rotation": [
+    0.0,
+    0.78166,
+    0.0,
+    0.6237
+   ],
+   "scale": 1.068
+  },
+  {
+   "id": "rock_055",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2222.393,
+    0.578,
+    202.036
+   ],
+   "rotation": [
+    0.0,
+    0.63323,
+    0.0,
+    0.77396
+   ],
+   "scale": 1.302
+  },
+  {
+   "id": "rock_056",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1837.262,
+    2.604,
+    -517.717
+   ],
+   "rotation": [
+    0.0,
+    0.93021,
+    0.0,
+    0.36703
+   ],
+   "scale": 3.648
+  },
+  {
+   "id": "rock_057",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2058.239,
+    -0.315,
+    -530.344
+   ],
+   "rotation": [
+    0.0,
+    0.11431,
+    0.0,
+    0.99345
+   ],
+   "scale": 1.179
+  },
+  {
+   "id": "rock_058",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1799.381,
+    1.996,
+    505.089
+   ],
+   "rotation": [
+    0.0,
+    0.98775,
+    0.0,
+    -0.15602
+   ],
+   "scale": 1.436
+  },
+  {
+   "id": "rock_059",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1654.167,
+    0.832,
+    -587.166
+   ],
+   "rotation": [
+    0.0,
+    0.99921,
+    0.0,
+    0.03977
+   ],
+   "scale": 3.78
+  },
+  {
+   "id": "rock_060",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -132.586,
+    0.989,
+    -890.22
+   ],
+   "rotation": [
+    0.0,
+    0.90669,
+    0.0,
+    -0.42179
+   ],
+   "scale": 1.416
+  },
+  {
+   "id": "rock_061",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1016.492,
+    1.581,
+    37.882
+   ],
+   "rotation": [
+    0.0,
+    0.94892,
+    0.0,
+    0.31551
+   ],
+   "scale": 3.631
+  },
+  {
+   "id": "rock_062",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1843.576,
+    -1.292,
+    -719.752
+   ],
+   "rotation": [
+    0.0,
+    0.07753,
+    0.0,
+    -0.99699
+   ],
+   "scale": 3.953
+  },
+  {
+   "id": "rock_063",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2298.156,
+    0.34,
+    -37.882
+   ],
+   "rotation": [
+    0.0,
+    0.28203,
+    0.0,
+    0.95941
+   ],
+   "scale": 1.712
+  },
+  {
+   "id": "rock_064",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -6.314,
+    3.588,
+    -770.261
+   ],
+   "rotation": [
+    0.0,
+    0.95612,
+    0.0,
+    0.29296
+   ],
+   "scale": 1.99
+  },
+  {
+   "id": "rock_065",
+   "prefab": "prop.rock_kit",
+   "position": [
+    549.285,
+    1.522,
+    353.562
+   ],
+   "rotation": [
+    0.0,
+    0.9963,
+    0.0,
+    -0.08593
+   ],
+   "scale": 1.235
+  },
+  {
+   "id": "rock_066",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2228.706,
+    -1.652,
+    -467.208
+   ],
+   "rotation": [
+    0.0,
+    0.98484,
+    0.0,
+    0.17349
+   ],
+   "scale": 1.238
+  },
+  {
+   "id": "rock_067",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -984.924,
+    0.289,
+    675.557
+   ],
+   "rotation": [
+    0.0,
+    0.5271,
+    0.0,
+    0.8498
+   ],
+   "scale": 2.174
+  },
+  {
+   "id": "rock_068",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2367.606,
+    -1.466,
+    -75.763
+   ],
+   "rotation": [
+    0.0,
+    0.99392,
+    0.0,
+    0.11008
+   ],
+   "scale": 2.055
+  },
+  {
+   "id": "rock_069",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -839.711,
+    -0.681,
+    -909.161
+   ],
+   "rotation": [
+    0.0,
+    0.99008,
+    0.0,
+    0.14052
+   ],
+   "scale": 2.466
+  },
+  {
+   "id": "rock_070",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2165.57,
+    -2.569,
+    -498.776
+   ],
+   "rotation": [
+    0.0,
+    0.1537,
+    0.0,
+    0.98812
+   ],
+   "scale": 3.466
+  },
+  {
+   "id": "rock_071",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -732.379,
+    2.508,
+    460.894
+   ],
+   "rotation": [
+    0.0,
+    0.91671,
+    0.0,
+    -0.39955
+   ],
+   "scale": 1.509
+  },
+  {
+   "id": "rock_072",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1401.623,
+    -0.537,
+    656.616
+   ],
+   "rotation": [
+    0.0,
+    0.8859,
+    0.0,
+    0.46388
+   ],
+   "scale": 4.118
+  },
+  {
+   "id": "rock_073",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1931.967,
+    0.186,
+    492.462
+   ],
+   "rotation": [
+    0.0,
+    0.73409,
+    0.0,
+    -0.67905
+   ],
+   "scale": 2.685
+  },
+  {
+   "id": "rock_074",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1988.789,
+    -0.336,
+    -580.853
+   ],
+   "rotation": [
+    0.0,
+    0.50665,
+    0.0,
+    -0.86215
+   ],
+   "scale": 1.028
+  },
+  {
+   "id": "rock_075",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1224.842,
+    -0.771,
+    -770.261
+   ],
+   "rotation": [
+    0.0,
+    0.28102,
+    0.0,
+    0.9597
+   ],
+   "scale": 2.374
+  },
+  {
+   "id": "rock_076",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -921.788,
+    -0.135,
+    656.616
+   ],
+   "rotation": [
+    0.0,
+    0.39147,
+    0.0,
+    -0.92019
+   ],
+   "scale": 2.91
+  },
+  {
+   "id": "rock_077",
+   "prefab": "prop.rock_kit",
+   "position": [
+    2020.357,
+    -3.063,
+    227.29
+   ],
+   "rotation": [
+    0.0,
+    0.7602,
+    0.0,
+    0.64969
+   ],
+   "scale": 3.796
+  },
+  {
+   "id": "rock_078",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1755.185,
+    1.959,
+    -625.048
+   ],
+   "rotation": [
+    0.0,
+    0.96975,
+    0.0,
+    -0.2441
+   ],
+   "scale": 2.593
+  },
+  {
+   "id": "rock_079",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -953.356,
+    2.301,
+    498.776
+   ],
+   "rotation": [
+    0.0,
+    0.44317,
+    0.0,
+    -0.89644
+   ],
+   "scale": 3.219
+  },
+  {
+   "id": "rock_080",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -1319.546,
+    -0.426,
+    -827.084
+   ],
+   "rotation": [
+    0.0,
+    0.98817,
+    0.0,
+    0.15338
+   ],
+   "scale": 2.551
+  },
+  {
+   "id": "rock_081",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -258.858,
+    -0.674,
+    -947.042
+   ],
+   "rotation": [
+    0.0,
+    0.57237,
+    0.0,
+    0.82
+   ],
+   "scale": 2.429
+  },
+  {
+   "id": "rock_082",
+   "prefab": "prop.rock_kit",
+   "position": [
+    113.645,
+    0.956,
+    -852.338
+   ],
+   "rotation": [
+    0.0,
+    0.97651,
+    0.0,
+    -0.21546
+   ],
+   "scale": 3.749
+  },
+  {
+   "id": "rock_083",
+   "prefab": "prop.rock_kit",
+   "position": [
+    1319.546,
+    -1.174,
+    37.882
+   ],
+   "rotation": [
+    0.0,
+    0.82525,
+    0.0,
+    -0.56477
+   ],
+   "scale": 3.373
+  },
+  {
+   "id": "rock_084",
+   "prefab": "prop.rock_kit",
+   "position": [
+    852.338,
+    1.374,
+    -751.32
+   ],
+   "rotation": [
+    0.0,
+    0.99143,
+    0.0,
+    -0.1306
+   ],
+   "scale": 2.466
+  },
+  {
+   "id": "rock_085",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -2102.434,
+    -2.234,
+    479.835
+   ],
+   "rotation": [
+    0.0,
+    0.7653,
+    0.0,
+    0.64367
+   ],
+   "scale": 1.533
+  },
+  {
+   "id": "rock_086",
+   "prefab": "prop.rock_kit",
+   "position": [
+    542.971,
+    1.998,
+    -808.143
+   ],
+   "rotation": [
+    0.0,
+    0.77381,
+    0.0,
+    0.63342
+   ],
+   "scale": 1.227
+  },
+  {
+   "id": "rock_087",
+   "prefab": "prop.rock_kit",
+   "position": [
+    -511.403,
+    2.201,
+    486.148
+   ],
+   "rotation": [
+    0.0,
+    0.1919,
+    0.0,
+    -0.98141
+   ],
+   "scale": 2.965
+  },
+  {
+   "id": "rock_088",
+   "prefab": "prop.rock_kit",
+   "position": [
+    524.03,
+    0.244,
+    -871.279
+   ],
+   "rotation": [
+    0.0,
+    0.78406,
+    0.0,
+    0.62069
+   ],
+   "scale": 2.445
+  },
+  {
+   "id": "rock_089",
+   "prefab": "prop.rock_kit",
+   "position": [
+    359.876,
+    1.817,
+    -801.829
+   ],
+   "rotation": [
+    0.0,
+    0.45978,
+    0.0,
+    -0.88803
+   ],
+   "scale": 3.552
+  },
+  {
+   "id": "bldg_000",
+   "prefab": "prop.bldg_belltower",
+   "position": [
+    -840.0,
+    5.187,
+    -737.0
+   ],
+   "rotation": [
+    0.0,
+    0.88812,
+    0.0,
+    -0.45961
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_001",
+   "prefab": "prop.bldg_house_k",
+   "position": [
+    -900.309,
+    5.525,
+    -716.109
+   ],
+   "rotation": [
+    0.0,
+    0.37261,
+    0.0,
+    0.92799
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_000",
+   "prefab": "prop.ti_fence_b",
+   "position": [
+    -899.758,
+    6.382,
+    -704.344
+   ],
+   "rotation": [
+    0.0,
+    0.00405,
+    0.0,
+    0.99999
+   ],
+   "scale": 1.006
+  },
+  {
+   "id": "prop_001",
+   "prefab": "prop.ti_coffin_a",
+   "position": [
+    -890.53,
+    6.129,
+    -711.303
+   ],
+   "rotation": [
+    0.0,
+    0.99466,
+    0.0,
+    -0.10321
+   ],
+   "scale": 0.998
+  },
+  {
+   "id": "prop_003",
+   "prefab": "prop.ti_lantern_a",
+   "position": [
+    -889.55,
+    6.008,
+    -714.334
+   ],
+   "rotation": [
+    0.0,
+    0.20924,
+    0.0,
+    0.97786
+   ],
+   "scale": 1.081
+  },
+  {
+   "id": "bldg_002",
+   "prefab": "prop.bldg_cabin_b",
+   "position": [
+    -867.978,
+    6.309,
+    -702.324
+   ],
+   "rotation": [
+    0.0,
+    0.94467,
+    0.0,
+    0.32803
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_003",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    -827.422,
+    3.717,
+    -773.074
+   ],
+   "rotation": [
+    0.0,
+    0.9357,
+    0.0,
+    0.35281
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_006",
+   "prefab": "prop.ti_bucket_b",
+   "position": [
+    -822.029,
+    3.782,
+    -781.142
+   ],
+   "rotation": [
+    0.0,
+    0.38439,
+    0.0,
+    -0.92317
+   ],
+   "scale": 0.983
+  },
+  {
+   "id": "bldg_004",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    -872.738,
+    3.476,
+    -773.931
+   ],
+   "rotation": [
+    0.0,
+    0.52735,
+    0.0,
+    0.84965
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_012",
+   "prefab": "prop.ti_fence_c",
+   "position": [
+    -863.609,
+    4.055,
+    -769.169
+   ],
+   "rotation": [
+    0.0,
+    0.85011,
+    0.0,
+    -0.52661
+   ],
+   "scale": 1.099
+  },
+  {
+   "id": "prop_013",
+   "prefab": "prop.ti_shack_b",
+   "position": [
+    -866.177,
+    3.6,
+    -781.111
+   ],
+   "rotation": [
+    0.0,
+    0.08843,
+    0.0,
+    -0.99608
+   ],
+   "scale": 1.084
+  },
+  {
+   "id": "bldg_005",
+   "prefab": "prop.bldg_house_i",
+   "position": [
+    -863.477,
+    5.589,
+    -720.555
+   ],
+   "rotation": [
+    0.0,
+    0.34052,
+    0.0,
+    -0.94024
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_014",
+   "prefab": "prop.ti_crate_h",
+   "position": [
+    -852.345,
+    5.878,
+    -724.096
+   ],
+   "rotation": [
+    0.0,
+    0.89316,
+    0.0,
+    -0.44973
+   ],
+   "scale": 1.04
+  },
+  {
+   "id": "bldg_006",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    -824.009,
+    2.983,
+    -793.824
+   ],
+   "rotation": [
+    0.0,
+    0.24001,
+    0.0,
+    -0.97077
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_007",
+   "prefab": "prop.bldg_house_c",
+   "position": [
+    -884.048,
+    4.482,
+    -745.044
+   ],
+   "rotation": [
+    0.0,
+    0.10587,
+    0.0,
+    -0.99438
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_020",
+   "prefab": "prop.ti_bag_b",
+   "position": [
+    -889.07,
+    5.166,
+    -735.423
+   ],
+   "rotation": [
+    0.0,
+    0.99986,
+    0.0,
+    -0.01647
+   ],
+   "scale": 1.048
+  },
+  {
+   "id": "bldg_008",
+   "prefab": "prop.bldg_warehouse",
+   "position": [
+    1398.52,
+    3.389,
+    -147.706
+   ],
+   "rotation": [
+    0.0,
+    0.89523,
+    0.0,
+    -0.44561
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_009",
+   "prefab": "prop.bldg_house_h",
+   "position": [
+    1447.589,
+    4.087,
+    -153.532
+   ],
+   "rotation": [
+    0.0,
+    0.00837,
+    0.0,
+    0.99996
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_023",
+   "prefab": "prop.ti_rum_a",
+   "position": [
+    1453.304,
+    4.355,
+    -145.392
+   ],
+   "rotation": [
+    0.0,
+    0.56173,
+    0.0,
+    0.82732
+   ],
+   "scale": 1.002
+  },
+  {
+   "id": "bldg_010",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    1391.011,
+    2.963,
+    -127.351
+   ],
+   "rotation": [
+    0.0,
+    0.90424,
+    0.0,
+    -0.42702
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_011",
+   "prefab": "prop.bldg_house_f",
+   "position": [
+    1380.594,
+    2.612,
+    -109.295
+   ],
+   "rotation": [
+    0.0,
+    0.60588,
+    0.0,
+    0.79555
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_012",
+   "prefab": "prop.bldg_house_e",
+   "position": [
+    1361.734,
+    3.567,
+    -169.514
+   ],
+   "rotation": [
+    0.0,
+    0.5066,
+    0.0,
+    -0.86218
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_034",
+   "prefab": "prop.ti_sign_c",
+   "position": [
+    1353.283,
+    4.039,
+    -176.679
+   ],
+   "rotation": [
+    0.0,
+    0.78801,
+    0.0,
+    -0.61566
+   ],
+   "scale": 1.06
+  },
+  {
+   "id": "bldg_013",
+   "prefab": "prop.bldg_cabin_b",
+   "position": [
+    1381.117,
+    3.645,
+    -167.629
+   ],
+   "rotation": [
+    0.0,
+    0.98544,
+    0.0,
+    -0.17005
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_035",
+   "prefab": "prop.ti_bucket_b",
+   "position": [
+    1373.335,
+    3.826,
+    -162.016
+   ],
+   "rotation": [
+    0.0,
+    0.66522,
+    0.0,
+    0.74665
+   ],
+   "scale": 1.098
+  },
+  {
+   "id": "prop_036",
+   "prefab": "prop.ti_lantern_b",
+   "position": [
+    1387.59,
+    3.872,
+    -159.313
+   ],
+   "rotation": [
+    0.0,
+    0.25533,
+    0.0,
+    -0.96685
+   ],
+   "scale": 0.918
+  },
+  {
+   "id": "bldg_014",
+   "prefab": "prop.bldg_belltower",
+   "position": [
+    321.582,
+    2.967,
+    340.739
+   ],
+   "rotation": [
+    0.0,
+    0.43934,
+    0.0,
+    -0.89832
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_015",
+   "prefab": "prop.bldg_cabin_b",
+   "position": [
+    304.272,
+    2.47,
+    365.234
+   ],
+   "rotation": [
+    0.0,
+    0.9981,
+    0.0,
+    0.06158
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_039",
+   "prefab": "prop.ti_bucket_a",
+   "position": [
+    308.65,
+    2.996,
+    354.387
+   ],
+   "rotation": [
+    0.0,
+    0.6369,
+    0.0,
+    -0.77095
+   ],
+   "scale": 0.994
+  },
+  {
+   "id": "bldg_016",
+   "prefab": "prop.bldg_house_k",
+   "position": [
+    341.337,
+    3.02,
+    330.542
+   ],
+   "rotation": [
+    0.0,
+    0.95332,
+    0.0,
+    0.30195
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_017",
+   "prefab": "prop.bldg_house_e",
+   "position": [
+    360.957,
+    2.117,
+    377.021
+   ],
+   "rotation": [
+    0.0,
+    0.98206,
+    0.0,
+    -0.18857
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_045",
+   "prefab": "prop.ti_bench_a",
+   "position": [
+    364.135,
+    2.278,
+    386.812
+   ],
+   "rotation": [
+    0.0,
+    0.82718,
+    0.0,
+    0.56193
+   ],
+   "scale": 0.9
+  },
+  {
+   "id": "prop_046",
+   "prefab": "prop.ti_crate_a",
+   "position": [
+    358.399,
+    2.617,
+    366.76
+   ],
+   "rotation": [
+    0.0,
+    0.58697,
+    0.0,
+    0.80961
+   ],
+   "scale": 1.098
+  },
+  {
+   "id": "bldg_018",
+   "prefab": "prop.bldg_cabin_a",
+   "position": [
+    380.841,
+    2.17,
+    369.514
+   ],
+   "rotation": [
+    0.0,
+    0.8565,
+    0.0,
+    0.51615
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_047",
+   "prefab": "prop.ti_sign_d",
+   "position": [
+    377.079,
+    2.672,
+    359.276
+   ],
+   "rotation": [
+    0.0,
+    0.06062,
+    0.0,
+    -0.99816
+   ],
+   "scale": 0.958
+  },
+  {
+   "id": "bldg_019",
+   "prefab": "prop.bldg_house_e",
+   "position": [
+    287.78,
+    3.487,
+    320.768
+   ],
+   "rotation": [
+    0.0,
+    0.98641,
+    0.0,
+    0.16428
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_020",
+   "prefab": "prop.bldg_cabin_a",
+   "position": [
+    330.875,
+    4.563,
+    281.371
+   ],
+   "rotation": [
+    0.0,
+    0.80672,
+    0.0,
+    -0.59094
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_053",
+   "prefab": "prop.ti_barrel_c",
+   "position": [
+    330.365,
+    4.573,
+    290.914
+   ],
+   "rotation": [
+    0.0,
+    0.56818,
+    0.0,
+    -0.8229
+   ],
+   "scale": 0.938
+  },
+  {
+   "id": "bldg_021",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    263.064,
+    3.653,
+    318.958
+   ],
+   "rotation": [
+    0.0,
+    0.60922,
+    0.0,
+    0.793
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_054",
+   "prefab": "prop.ti_bag_b",
+   "position": [
+    270.315,
+    4.194,
+    311.365
+   ],
+   "rotation": [
+    0.0,
+    0.99346,
+    0.0,
+    -0.11416
+   ],
+   "scale": 0.935
+  },
+  {
+   "id": "bldg_022",
+   "prefab": "prop.bldg_house_a",
+   "position": [
+    365.66,
+    3.987,
+    293.564
+   ],
+   "rotation": [
+    0.0,
+    0.52932,
+    0.0,
+    0.84842
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_060",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    266.366,
+    1.706,
+    422.371
+   ],
+   "rotation": [
+    0.0,
+    0.99999,
+    0.0,
+    -0.00431
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_061",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    405.523,
+    2.706,
+    348.075
+   ],
+   "rotation": [
+    0.0,
+    0.27325,
+    0.0,
+    -0.96194
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_023",
+   "prefab": "prop.bldg_house_i",
+   "position": [
+    530.886,
+    14.897,
+    -442.032
+   ],
+   "rotation": [
+    0.0,
+    0.61258,
+    0.0,
+    -0.79041
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_063",
+   "prefab": "prop.ti_torch_a",
+   "position": [
+    533.731,
+    15.689,
+    -432.115
+   ],
+   "rotation": [
+    0.0,
+    0.88127,
+    0.0,
+    -0.47262
+   ],
+   "scale": 1.01
+  },
+  {
+   "id": "prop_064",
+   "prefab": "prop.ti_sign_d",
+   "position": [
+    536.173,
+    15.605,
+    -433.935
+   ],
+   "rotation": [
+    0.0,
+    0.98952,
+    0.0,
+    -0.14438
+   ],
+   "scale": 0.962
+  },
+  {
+   "id": "bldg_024",
+   "prefab": "prop.bldg_house_k",
+   "position": [
+    529.521,
+    16.7,
+    -394.296
+   ],
+   "rotation": [
+    0.0,
+    0.22277,
+    0.0,
+    0.97487
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_067",
+   "prefab": "prop.ti_sign_d",
+   "position": [
+    523.572,
+    16.779,
+    -404.68
+   ],
+   "rotation": [
+    0.0,
+    0.27466,
+    0.0,
+    -0.96154
+   ],
+   "scale": 1.009
+  },
+  {
+   "id": "bldg_025",
+   "prefab": "prop.bldg_house_g",
+   "position": [
+    492.967,
+    14.446,
+    -458.143
+   ],
+   "rotation": [
+    0.0,
+    0.19656,
+    0.0,
+    0.98049
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_069",
+   "prefab": "prop.ti_chair_a",
+   "position": [
+    498.122,
+    14.233,
+    -467.57
+   ],
+   "rotation": [
+    0.0,
+    0.2463,
+    0.0,
+    0.96919
+   ],
+   "scale": 1.056
+  },
+  {
+   "id": "bldg_026",
+   "prefab": "prop.bldg_cabin_a",
+   "position": [
+    516.349,
+    12.481,
+    -491.32
+   ],
+   "rotation": [
+    0.0,
+    0.59841,
+    0.0,
+    0.80119
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_027",
+   "prefab": "prop.bldg_house_d",
+   "position": [
+    -1598.045,
+    9.959,
+    209.771
+   ],
+   "rotation": [
+    0.0,
+    0.71244,
+    0.0,
+    0.70173
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_076",
+   "prefab": "prop.ti_lantern_b",
+   "position": [
+    -1602.476,
+    10.48,
+    201.146
+   ],
+   "rotation": [
+    0.0,
+    0.83006,
+    0.0,
+    -0.55767
+   ],
+   "scale": 1.065
+  },
+  {
+   "id": "prop_077",
+   "prefab": "prop.ti_crate_h",
+   "position": [
+    -1588.583,
+    10.218,
+    213.971
+   ],
+   "rotation": [
+    0.0,
+    0.95415,
+    0.0,
+    0.29932
+   ],
+   "scale": 1.077
+  },
+  {
+   "id": "bldg_028",
+   "prefab": "prop.bldg_house_i",
+   "position": [
+    -1633.084,
+    9.256,
+    231.596
+   ],
+   "rotation": [
+    0.0,
+    0.84564,
+    0.0,
+    0.53375
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_029",
+   "prefab": "prop.bldg_house_a",
+   "position": [
+    -1666.116,
+    8.22,
+    250.956
+   ],
+   "rotation": [
+    0.0,
+    0.12817,
+    0.0,
+    0.99175
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_081",
+   "prefab": "prop.ti_sign_d",
+   "position": [
+    -1675.384,
+    8.447,
+    248.823
+   ],
+   "rotation": [
+    0.0,
+    0.99999,
+    0.0,
+    0.00418
+   ],
+   "scale": 1.038
+  },
+  {
+   "id": "prop_082",
+   "prefab": "prop.ti_table_a",
+   "position": [
+    -1675.234,
+    8.575,
+    243.813
+   ],
+   "rotation": [
+    0.0,
+    0.94719,
+    0.0,
+    -0.32068
+   ],
+   "scale": 0.916
+  },
+  {
+   "id": "bldg_030",
+   "prefab": "prop.bldg_house_c",
+   "position": [
+    -1624.095,
+    9.902,
+    205.098
+   ],
+   "rotation": [
+    0.0,
+    0.09166,
+    0.0,
+    -0.99579
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_031",
+   "prefab": "prop.bldg_house_b",
+   "position": [
+    -1678.192,
+    9.546,
+    179.579
+   ],
+   "rotation": [
+    0.0,
+    0.92616,
+    0.0,
+    0.37713
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_032",
+   "prefab": "prop.bldg_cabin_a",
+   "position": [
+    -844.139,
+    11.169,
+    207.51
+   ],
+   "rotation": [
+    0.0,
+    0.532,
+    0.0,
+    -0.84674
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "bldg_033",
+   "prefab": "prop.bldg_house_h",
+   "position": [
+    -873.448,
+    8.722,
+    260.507
+   ],
+   "rotation": [
+    0.0,
+    0.88116,
+    0.0,
+    -0.47281
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_093",
+   "prefab": "prop.ti_table_b",
+   "position": [
+    -873.574,
+    9.577,
+    249.686
+   ],
+   "rotation": [
+    0.0,
+    0.20138,
+    0.0,
+    -0.97951
+   ],
+   "scale": 0.937
+  },
+  {
+   "id": "bldg_034",
+   "prefab": "prop.bldg_house_e",
+   "position": [
+    -898.289,
+    12.608,
+    157.298
+   ],
+   "rotation": [
+    0.0,
+    0.38397,
+    0.0,
+    0.92334
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_095",
+   "prefab": "prop.ti_sign_d",
+   "position": [
+    -904.364,
+    12.599,
+    166.514
+   ],
+   "rotation": [
+    0.0,
+    1.0,
+    0.0,
+    -0.00244
+   ],
+   "scale": 1.07
+  },
+  {
+   "id": "bldg_035",
+   "prefab": "prop.bldg_house_h",
+   "position": [
+    -886.229,
+    10.736,
+    211.588
+   ],
+   "rotation": [
+    0.0,
+    0.54759,
+    0.0,
+    0.83675
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_100",
+   "prefab": "prop.ti_lantern_b",
+   "position": [
+    -878.525,
+    11.358,
+    205.503
+   ],
+   "rotation": [
+    0.0,
+    0.53673,
+    0.0,
+    0.84375
+   ],
+   "scale": 1.079
+  },
+  {
+   "id": "bldg_036",
+   "prefab": "prop.bldg_cabin_a",
+   "position": [
+    -918.741,
+    12.262,
+    165.457
+   ],
+   "rotation": [
+    0.0,
+    0.3537,
+    0.0,
+    -0.93536
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_102",
+   "prefab": "prop.ti_lantern_b",
+   "position": [
+    -928.612,
+    12.742,
+    162.113
+   ],
+   "rotation": [
+    0.0,
+    0.98614,
+    0.0,
+    0.16589
+   ],
+   "scale": 1.008
+  },
+  {
+   "id": "prop_104",
+   "prefab": "prop.ti_shack_a",
+   "position": [
+    -916.544,
+    12.221,
+    175.725
+   ],
+   "rotation": [
+    0.0,
+    0.97888,
+    0.0,
+    0.20444
+   ],
+   "scale": 1.054
+  },
+  {
+   "id": "bldg_037",
+   "prefab": "prop.bldg_house_g",
+   "position": [
+    -892.634,
+    9.077,
+    250.463
+   ],
+   "rotation": [
+    0.0,
+    0.77803,
+    0.0,
+    -0.62822
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_105",
+   "prefab": "prop.ti_barrel_b",
+   "position": [
+    -897.991,
+    9.001,
+    258.746
+   ],
+   "rotation": [
+    0.0,
+    0.99583,
+    0.0,
+    -0.09123
+   ],
+   "scale": 0.98
+  },
+  {
+   "id": "prop_107",
+   "prefab": "prop.ti_shelf_a",
+   "position": [
+    -900.437,
+    9.733,
+    242.066
+   ],
+   "rotation": [
+    0.0,
+    0.14261,
+    0.0,
+    -0.98978
+   ],
+   "scale": 0.904
+  },
+  {
+   "id": "bldg_038",
+   "prefab": "prop.bldg_house_a",
+   "position": [
+    -1780.334,
+    4.312,
+    -511.548
+   ],
+   "rotation": [
+    0.0,
+    0.96501,
+    0.0,
+    -0.2622
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_111",
+   "prefab": "prop.ti_table_b",
+   "position": [
+    -1783.842,
+    4.392,
+    -521.964
+   ],
+   "rotation": [
+    0.0,
+    0.34195,
+    0.0,
+    0.93972
+   ],
+   "scale": 1.057
+  },
+  {
+   "id": "bldg_039",
+   "prefab": "prop.bldg_house_k",
+   "position": [
+    -1741.396,
+    4.724,
+    -520.566
+   ],
+   "rotation": [
+    0.0,
+    0.90906,
+    0.0,
+    -0.41667
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_113",
+   "prefab": "prop.ti_bag_b",
+   "position": [
+    -1749.209,
+    5.119,
+    -511.959
+   ],
+   "rotation": [
+    0.0,
+    0.82488,
+    0.0,
+    -0.56531
+   ],
+   "scale": 1.08
+  },
+  {
+   "id": "bldg_040",
+   "prefab": "prop.bldg_house_b",
+   "position": [
+    -1760.517,
+    5.967,
+    -457.961
+   ],
+   "rotation": [
+    0.0,
+    0.49258,
+    0.0,
+    -0.87027
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_117",
+   "prefab": "prop.ti_bucket_b",
+   "position": [
+    -1767.733,
+    6.002,
+    -464.16
+   ],
+   "rotation": [
+    0.0,
+    0.25057,
+    0.0,
+    0.9681
+   ],
+   "scale": 0.902
+  },
+  {
+   "id": "bldg_041",
+   "prefab": "prop.bldg_house_f",
+   "position": [
+    -1774.861,
+    6.132,
+    -442.655
+   ],
+   "rotation": [
+    0.0,
+    0.99972,
+    0.0,
+    0.02373
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_119",
+   "prefab": "prop.ti_fence_c",
+   "position": [
+    -1780.175,
+    6.099,
+    -452.265
+   ],
+   "rotation": [
+    0.0,
+    0.89211,
+    0.0,
+    -0.45182
+   ],
+   "scale": 1.004
+  },
+  {
+   "id": "bldg_042",
+   "prefab": "prop.bldg_house_i",
+   "position": [
+    -1721.748,
+    5.387,
+    -508.565
+   ],
+   "rotation": [
+    0.0,
+    0.92061,
+    0.0,
+    -0.39048
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_123",
+   "prefab": "prop.ti_bag_b",
+   "position": [
+    -1731.734,
+    5.596,
+    -505.148
+   ],
+   "rotation": [
+    0.0,
+    0.78283,
+    0.0,
+    0.62223
+   ],
+   "scale": 0.969
+  },
+  {
+   "id": "bldg_043",
+   "prefab": "prop.bldg_house_c",
+   "position": [
+    -1788.124,
+    6.651,
+    -411.974
+   ],
+   "rotation": [
+    0.0,
+    0.35496,
+    0.0,
+    -0.93488
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "prop_126",
+   "prefab": "prop.ti_table_b",
+   "position": [
+    -1786.11,
+    7.36,
+    -401.433
+   ],
+   "rotation": [
+    0.0,
+    1.0,
+    0.0,
+    0.00016
+   ],
+   "scale": 0.948
+  },
+  {
+   "id": "bldg_044",
+   "prefab": "prop.bldg_house_h",
+   "position": [
+    -1729.561,
+    6.988,
+    -448.254
+   ],
+   "rotation": [
+    0.0,
+    0.3775,
+    0.0,
+    0.92601
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "tower_00",
+   "prefab": "prop.bldg_tower_b",
+   "position": [
+    -126.272,
+    28.203,
+    -252.545
+   ],
+   "rotation": [
+    0.0,
+    0.84505,
+    0.0,
+    -0.53468
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "tower_01",
+   "prefab": "prop.bldg_tower_a",
+   "position": [
+    -101.018,
+    28.16,
+    -258.858
+   ],
+   "rotation": [
+    0.0,
+    0.81769,
+    0.0,
+    0.57566
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "tower_02",
+   "prefab": "prop.bldg_tower_a",
+   "position": [
+    -151.527,
+    28.117,
+    -252.545
+   ],
+   "rotation": [
+    0.0,
+    0.369,
+    0.0,
+    0.92943
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "shipwreck",
+   "prefab": "prop.ship_hull",
+   "position": [
+    500.0,
+    -3.109,
+    -925.0
+   ],
+   "rotation": [
+    -0.04425,
+    0.62796,
+    -0.10974,
+    0.76919
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_00",
+   "prefab": "prop.ti_chair_a",
+   "position": [
+    528.207,
+    0.299,
+    -904.363
+   ],
+   "rotation": [
+    0.0,
+    0.74802,
+    0.0,
+    -0.66368
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_01",
+   "prefab": "prop.ti_bucket_b",
+   "position": [
+    514.939,
+    0.586,
+    -892.531
+   ],
+   "rotation": [
+    0.0,
+    0.12754,
+    0.0,
+    -0.99183
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_02",
+   "prefab": "prop.ti_torch_a",
+   "position": [
+    508.842,
+    0.665,
+    -890.134
+   ],
+   "rotation": [
+    0.0,
+    0.28956,
+    0.0,
+    -0.95716
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_03",
+   "prefab": "prop.ti_fence_b",
+   "position": [
+    563.379,
+    0.854,
+    -870.405
+   ],
+   "rotation": [
+    0.0,
+    0.60883,
+    0.0,
+    0.7933
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_04",
+   "prefab": "prop.ti_barrel_a",
+   "position": [
+    546.379,
+    0.53,
+    -889.21
+   ],
+   "rotation": [
+    0.0,
+    0.07986,
+    0.0,
+    0.99681
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_07",
+   "prefab": "prop.ti_barrel_b",
+   "position": [
+    536.533,
+    1.621,
+    -844.43
+   ],
+   "rotation": [
+    0.0,
+    0.18197,
+    0.0,
+    -0.9833
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_08",
+   "prefab": "prop.ti_bucket_b",
+   "position": [
+    542.26,
+    1.219,
+    -859.97
+   ],
+   "rotation": [
+    0.0,
+    0.78081,
+    0.0,
+    0.62477
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_10",
+   "prefab": "prop.ti_shack_a",
+   "position": [
+    548.655,
+    1.069,
+    -864.677
+   ],
+   "rotation": [
+    0.0,
+    0.04261,
+    0.0,
+    0.99909
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_11",
+   "prefab": "prop.ti_barrel_c",
+   "position": [
+    530.367,
+    1.712,
+    -842.128
+   ],
+   "rotation": [
+    0.0,
+    0.82947,
+    0.0,
+    0.55854
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_12",
+   "prefab": "prop.ti_shack_a",
+   "position": [
+    534.694,
+    0.653,
+    -885.828
+   ],
+   "rotation": [
+    0.0,
+    0.88418,
+    0.0,
+    0.46715
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "wreck_boat",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    534.0,
+    1.098,
+    -867.0
+   ],
+   "rotation": [
+    0.0,
+    0.3429,
+    0.0,
+    0.93937
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_00",
+   "prefab": "prop.ti_shack_a",
+   "position": [
+    -891.0,
+    2.158,
+    -826.0
+   ],
+   "rotation": [
+    0.0,
+    0.66269,
+    0.0,
+    0.74889
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_01",
+   "prefab": "prop.ti_crate_c",
+   "position": [
+    -905.0,
+    2.052,
+    -828.0
+   ],
+   "rotation": [
+    0.0,
+    0.84564,
+    0.0,
+    -0.53375
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_02",
+   "prefab": "prop.ti_crate_h",
+   "position": [
+    -907.0,
+    2.112,
+    -826.0
+   ],
+   "rotation": [
+    0.0,
+    0.61938,
+    0.0,
+    0.78509
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_03",
+   "prefab": "prop.ti_barrel_a",
+   "position": [
+    -895.0,
+    2.243,
+    -823.0
+   ],
+   "rotation": [
+    0.0,
+    0.6022,
+    0.0,
+    0.79834
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_04",
+   "prefab": "prop.ti_barrel_c",
+   "position": [
+    -897.0,
+    2.172,
+    -825.0
+   ],
+   "rotation": [
+    0.0,
+    0.8391,
+    0.0,
+    -0.54398
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_05",
+   "prefab": "prop.ti_lantern_a",
+   "position": [
+    -899.0,
+    2.102,
+    -827.0
+   ],
+   "rotation": [
+    0.0,
+    0.18037,
+    0.0,
+    -0.9836
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_06",
+   "prefab": "prop.ti_fence_a",
+   "position": [
+    -902.0,
+    2.318,
+    -820.0
+   ],
+   "rotation": [
+    0.0,
+    0.99775,
+    0.0,
+    -0.06701
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_07",
+   "prefab": "prop.ti_sign_b",
+   "position": [
+    -897.0,
+    2.042,
+    -829.0
+   ],
+   "rotation": [
+    0.0,
+    0.71552,
+    0.0,
+    0.69859
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_08",
+   "prefab": "prop.ti_torch_b",
+   "position": [
+    -904.0,
+    1.99,
+    -830.0
+   ],
+   "rotation": [
+    0.0,
+    0.85681,
+    0.0,
+    -0.51563
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_09",
+   "prefab": "prop.ti_table_a",
+   "position": [
+    -893.0,
+    2.119,
+    -827.0
+   ],
+   "rotation": [
+    0.0,
+    0.64585,
+    0.0,
+    0.76347
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_10",
+   "prefab": "prop.ti_chest_a",
+   "position": [
+    -889.0,
+    2.196,
+    -825.0
+   ],
+   "rotation": [
+    0.0,
+    0.99756,
+    0.0,
+    0.06987
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "camp_11",
+   "prefab": "prop.ti_dovecote_a",
+   "position": [
+    -911.0,
+    2.23,
+    -822.0
+   ],
+   "rotation": [
+    0.0,
+    0.41372,
+    0.0,
+    0.91041
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "spawn_palm_0",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -923.241,
+    2.263,
+    -816.699
+   ],
+   "rotation": [
+    0.0,
+    0.36182,
+    0.0,
+    -0.93225
+   ],
+   "scale": 1.113
+  },
+  {
+   "id": "spawn_palm_1",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -898.541,
+    2.559,
+    -808.668
+   ],
+   "rotation": [
+    0.0,
+    0.40923,
+    0.0,
+    -0.91243
+   ],
+   "scale": 1.096
+  },
+  {
+   "id": "spawn_palm_2",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -871.97,
+    2.306,
+    -820.187
+   ],
+   "rotation": [
+    0.0,
+    0.005,
+    0.0,
+    0.99999
+   ],
+   "scale": 0.962
+  },
+  {
+   "id": "spawn_palm_3",
+   "prefab": "prop.ti_palm_a",
+   "position": [
+    -896.0,
+    1.278,
+    -850.191
+   ],
+   "rotation": [
+    0.0,
+    0.96094,
+    0.0,
+    0.27677
+   ],
+   "scale": 1.184
+  },
+  {
+   "id": "spawn_palm_4",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -876.23,
+    1.843,
+    -833.955
+   ],
+   "rotation": [
+    0.0,
+    0.99011,
+    0.0,
+    -0.14031
+   ],
+   "scale": 1.049
+  },
+  {
+   "id": "spawn_palm_5",
+   "prefab": "prop.ti_palm_b",
+   "position": [
+    -938.908,
+    1.653,
+    -834.78
+   ],
+   "rotation": [
+    0.0,
+    0.07099,
+    0.0,
+    -0.99748
+   ],
+   "scale": 0.942
+  },
+  {
+   "id": "spawn_palm_6",
+   "prefab": "prop.ti_palm_d",
+   "position": [
+    -912.897,
+    1.491,
+    -841.811
+   ],
+   "rotation": [
+    0.0,
+    0.05757,
+    0.0,
+    0.99834
+   ],
+   "scale": 1.147
+  },
+  {
+   "id": "spawn_palm_7",
+   "prefab": "prop.ti_palm_c",
+   "position": [
+    -900.218,
+    2.94,
+    -793.842
+   ],
+   "rotation": [
+    0.0,
+    0.77131,
+    0.0,
+    0.63646
+   ],
+   "scale": 1.137
+  },
+  {
+   "id": "boat_00",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    -2077.18,
+    0.557,
+    -542.971
+   ],
+   "rotation": [
+    0.0,
+    0.18312,
+    0.0,
+    -0.98309
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "boat_01",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    1098.569,
+    1.176,
+    -732.379
+   ],
+   "rotation": [
+    0.0,
+    0.16759,
+    0.0,
+    0.98586
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "boat_02",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    -347.249,
+    1.005,
+    -909.161
+   ],
+   "rotation": [
+    0.0,
+    0.99955,
+    0.0,
+    0.02996
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "boat_03",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    -1224.842,
+    1.305,
+    675.557
+   ],
+   "rotation": [
+    0.0,
+    0.69302,
+    0.0,
+    0.72092
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "boat_04",
+   "prefab": "prop.ti_boat_a",
+   "position": [
+    31.568,
+    1.537,
+    467.208
+   ],
+   "rotation": [
+    0.0,
+    0.88351,
+    0.0,
+    0.46841
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "hammock_00",
+   "prefab": "prop.ti_hammock_a",
+   "position": [
+    1540.522,
+    2.68,
+    -599.794
+   ],
+   "rotation": [
+    0.0,
+    0.64457,
+    0.0,
+    0.76455
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "hammock_01",
+   "prefab": "prop.ti_hammock_a",
+   "position": [
+    -1161.705,
+    2.852,
+    -776.575
+   ],
+   "rotation": [
+    0.0,
+    0.75802,
+    0.0,
+    0.65223
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "hammock_02",
+   "prefab": "prop.ti_hammock_a",
+   "position": [
+    -700.811,
+    3.143,
+    479.835
+   ],
+   "rotation": [
+    0.0,
+    0.05659,
+    0.0,
+    0.9984
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "hammock_03",
+   "prefab": "prop.ti_hammock_a",
+   "position": [
+    549.285,
+    1.599,
+    378.817
+   ],
+   "rotation": [
+    0.0,
+    0.09314,
+    0.0,
+    0.99565
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "hammock_04",
+   "prefab": "prop.ti_hammock_a",
+   "position": [
+    1685.735,
+    2.847,
+    94.704
+   ],
+   "rotation": [
+    0.0,
+    0.8292,
+    0.0,
+    0.55895
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_00",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    -1603.658,
+    4.489,
+    -612.421
+   ],
+   "rotation": [
+    0.0,
+    0.9929,
+    0.0,
+    -0.11894
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_01",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    -1262.723,
+    5.405,
+    404.071
+   ],
+   "rotation": [
+    0.0,
+    0.00714,
+    0.0,
+    0.99997
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_02",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    -517.717,
+    4.372,
+    429.326
+   ],
+   "rotation": [
+    0.0,
+    0.61114,
+    0.0,
+    0.79152
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_03",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    820.77,
+    2.237,
+    -751.32
+   ],
+   "rotation": [
+    0.0,
+    0.60567,
+    0.0,
+    0.79572
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_04",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    947.042,
+    4.944,
+    -612.421
+   ],
+   "rotation": [
+    0.0,
+    0.68971,
+    0.0,
+    -0.72408
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_05",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    -1490.013,
+    5.545,
+    435.64
+   ],
+   "rotation": [
+    0.0,
+    0.59835,
+    0.0,
+    0.80124
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_06",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    606.107,
+    2.935,
+    -751.32
+   ],
+   "rotation": [
+    0.0,
+    0.78849,
+    0.0,
+    0.61505
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "cannon_07",
+   "prefab": "prop.ti_cannon_a",
+   "position": [
+    2108.748,
+    1.367,
+    -410.385
+   ],
+   "rotation": [
+    0.0,
+    0.72716,
+    0.0,
+    -0.68647
+   ],
+   "scale": 1.0
+  }
+ ]
+}
