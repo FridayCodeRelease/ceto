@@ -145,10 +145,31 @@ look_solve :: proc(p: ^Player, weight: f32) {
 	}
 }
 
+// Some reload clips (bolt-action rifles) hold the weapon in the support hand while the
+// dominant hand feeds rounds / works the bolt. Those prefabs set `reload_hand: "left"`;
+// the gun then rides the left wrist anchor for the reload instead of the right.
+@(private)
+reload_ride :: proc(p: ^Player) {
+	gun := p.right_hand
+	if gun == nil { return }
+	left := reload_clip(p) && core.object_param(gun, "reload_hand", "right") == "left"
+	if left {
+		if gun.parent == &p.hand_anchor[.Left] { return }
+		if ls := core.prefab_grip_socket(gun.prefab, true); ls != nil {
+			gun.parent = &p.hand_anchor[.Left]
+			gun.transform = core.transform_inverse(ls.transform)
+		}
+	} else if gun.parent == &p.hand_anchor[.Left] {
+		gun.parent = &p.hand_anchor[.Right]
+		gun.transform = core.object_net_hold(gun)
+	}
+}
+
 @(private)
 weapon_solve :: proc(p: ^Player) {
 	w := &p.weapon
 	if w.weight <= 0 || w.prefab == nil { look_solve(p, 1); return }
+	reload_ride(p)
 	h := w.hold
 	ease := engine.smoothstep(0, 1, w.weight)
 	pitch := p.aim_pitch * h.aim

@@ -36,10 +36,13 @@ fx_register :: proc(reg: ^core.Registry) {
 
 // ---- fx.sound ----------------------------------------------------------------------
 Sound_Fx :: struct {
-	sound:     string,
-	rng:       engine.Rng,
-	cooldown:  f32,
+	sound:      string,
+	rng:        engine.Rng,
+	cooldown:   f32,
 	cooldown_t: f32,
+	// trigger="reload": scheduled one-shot `at` (0..1) of a reload's duration
+	pending:    bool,
+	pending_t:  f32,
 }
 
 @(private)
@@ -48,6 +51,7 @@ sound_vtable := core.Object_VTable{
 	destroy = fx_sound_destroy,
 	fire   = fx_sound_fire,
 	impact = fx_sound_impact,
+	reload = fx_sound_reload,
 }
 
 @(private)
@@ -69,6 +73,13 @@ fx_sound_spawn :: proc(prefab: ^core.Prefab, local: core.Transform) -> ^core.Obj
 fx_sound_update :: proc(o: ^core.Object, dt: f32) {
 	f := (^Sound_Fx)(o.payload)
 	if f.cooldown_t > 0 { f.cooldown_t = max(0, f.cooldown_t - dt) }
+	if f.pending {
+		f.pending_t -= dt
+		if f.pending_t <= 0 {
+			f.pending = false
+			fx_sound_emit(o, f, core.object_world_transform(o).position, true)
+		}
+	}
 }
 
 @(private)
@@ -100,6 +111,15 @@ fx_sound_fire :: proc(o: ^core.Object, actor: ^core.Object) {
 	if core.object_param(o, "trigger", "fire") != "fire" { return }
 	f := (^Sound_Fx)(o.payload)
 	fx_sound_emit(o, f, core.object_world_transform(o).position, true)
+}
+
+@(private)
+fx_sound_reload :: proc(o: ^core.Object, duration: f32) {
+	if core.object_param(o, "trigger", "fire") != "reload" { return }
+	f := (^Sound_Fx)(o.payload)
+	at := clamp(core.object_param_f32(o, "at", 0.5), 0, 1)
+	f.pending = true
+	f.pending_t = at * max(duration, 0.05)
 }
 
 @(private)

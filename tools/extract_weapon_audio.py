@@ -88,8 +88,73 @@ def dump_bank():
     return xml, outdir
 
 
+# ---- reload sounds (Weapon_ReloadBank.bnk) ------------------------------------------
+RELOAD_KEYS = {
+    "ak47": "Weapon_Reload_AK47", "thompson": "Weapon_Reload_Thompson",
+    "m1897": "Weapon_Reload_Winchester",
+    "awm": "Weapons_Reload_AWM", "beretta686": "Weapons_Reload_Beretta686",
+    "hk416": "Weapons_Reload_HK416", "kar98k": "Weapons_Reload_Kar98k",
+    "m16": "Weapons_Reload_M16", "m24": "Weapons_Reload_M24",
+    "scar_l": "Weapons_Reload_SCAR", "sks": "Weapons_Reload_SKS",
+    "saiga12": "Weapons_Reload_Saiga12", "ump": "Weapons_Reload_UMP",
+    "uzi": "Weapons_Reload_UZI", "vector": "Weapons_Reload_Vector",
+    "m249": "Weapon_Reload_M249",
+    # no reload bank entries in this pak build: borrow the closest relative
+    "groza": "Weapon_Reload_AK47", "mini14": "Weapons_Reload_M16", "mk14": "Weapons_Reload_SKS",
+}
+
+
+def dump_reload_bank():
+    pak = os.path.join(PAKS, "TslGame-WindowsNoEditor_sound.pak")
+    bank = extract_pak_file(pak, "Weapon_ReloadBank.bnk")
+    xml = extract_pak_file(pak, "Weapon_ReloadBank.xml")
+    outdir = os.path.join(STAGE, "wav_reload")
+    if not (os.path.isdir(outdir) and glob.glob(os.path.join(outdir, "*.wav"))):
+        os.makedirs(outdir, exist_ok=True)
+        subprocess.run([VGMSTREAM, "-S", "0", "-o", os.path.join(outdir, "?n.wav"), bank],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return xml, outdir
+
+
+def extract_reloads():
+    xml, wavdir = dump_reload_bank()
+    x = open(xml, encoding="utf8").read()
+    files = re.findall(r'<File Id="(\d+)"[^>]*>\s*<ShortName>([^<]+)</ShortName>', x)
+    by = {fid: nm.split("\\")[-1] for fid, nm in files}
+
+    def classify(name):
+        n = name.lower()
+        if "cocking" in n or "bolt" in n: return "reload_bolt.wav"
+        if "mag_out" in n or "shell_out" in n or "cover_open" in n or "shell_out" in n: return "reload_out.wav"
+        if "mag_in" in n or "shell_in" in n or "shell_clip_in" in n or "cover_close" in n: return "reload_in.wav"
+        return None
+
+    by_key = {}
+    for fid, nm in files:
+        base = nm.split("\\")[-1]
+        for key in set(RELOAD_KEYS.values()):
+            if base.startswith(key + "_"):
+                slot = classify(base)
+                if slot and (key, slot) not in by_key:
+                    by_key[(key, slot)] = fid
+    for stem, key in sorted(RELOAD_KEYS.items()):
+        dst = os.path.join(ROOT, "assets", "audio", "weapon", stem)
+        os.makedirs(dst, exist_ok=True)
+        got = []
+        for slot in ("reload_out.wav", "reload_in.wav", "reload_bolt.wav"):
+            fid = by_key.get((key, slot))
+            if fid and os.path.exists(os.path.join(wavdir, fid + ".wav")):
+                shutil.copyfile(os.path.join(wavdir, fid + ".wav"), os.path.join(dst, slot))
+                got.append(slot.replace("reload_", "").replace(".wav", ""))
+        print("reload %-11s %s" % (stem, ",".join(got) or "NONE"))
+
+
 def main():
     want = set(sys.argv[1:])
+    if not want or "--reloads" in want:
+        extract_reloads()
+    if want == {"--reloads"}:
+        return
     xml, wavdir = dump_bank()
     x = open(xml, encoding="utf8").read()
     files = re.findall(r'<File Id="(\d+)"[^>]*>\s*<ShortName>([^<]+)</ShortName>', x)

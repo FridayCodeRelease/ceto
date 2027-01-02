@@ -74,6 +74,9 @@ Object_VTable :: struct {
 	// Optional "impact" hook: something the object fired hit a surface here. Walked over the
 	// subtree by object_impact_tree (decals, impact sounds, sparks...).
 	impact: proc(o: ^Object, h: Shot_Hit),
+	// Optional "reload" hook: a reload of `duration` seconds started. Walked over the subtree
+	// by object_reload_tree so reload sounds/anims are just more children.
+	reload: proc(o: ^Object, duration: f32),
 }
 
 // object_world_transform composes the local transform up the parent chain.
@@ -179,6 +182,22 @@ object_impact_tree :: proc(o: ^Object, h: Shot_Hit) {
 	for c in o.children {
 		object_impact(c, h)
 		object_impact_tree(c, h)
+	}
+}
+
+// object_reload notifies the object that a reload started (duration in seconds).
+object_reload :: proc(o: ^Object, duration: f32) {
+	if o != nil && o.vtable != nil && o.vtable.reload != nil {
+		o.vtable.reload(o, duration)
+	}
+}
+
+// object_reload_tree tells every child of `o` (depth-first) that a reload started.
+object_reload_tree :: proc(o: ^Object, duration: f32) {
+	if o == nil { return }
+	for c in o.children {
+		object_reload(c, duration)
+		object_reload_tree(c, duration)
 	}
 }
 

@@ -64,4 +64,9 @@ damage plugs in; nothing takes damage yet.
 
 ## Checks
 
+Reloads also play per-weapon sounds from `Weapon_ReloadBank.bnk` (`reload_out/in/bolt.wav`),
+scheduled by `fx.sound` children with `trigger: "reload"` and `at` (fraction of the reload);
+`tools/add_reload_sfx.py` wires them. A weapon whose reload clip holds the rifle in the
+support hand sets `reload_hand: "left"` (Kar98k) so the gun rides the left wrist instead.
+
 `make animtest`, `make guntest`, and with a server running `make nettest`.

@@ -74,7 +74,8 @@ tools/blender/                       Blender scripts (headless + addon)
   build_suppressor.py                umodel suppressor glTF -> item.suppressor (attachment)
   ../add_weapon_fx.py                add socket.muzzle + fx.muzzle_flash/fx.sound children to firearms
   add_psa_clip.py                    retarget a UE .psa (PSK ref skeleton) -> clip in player.glb
-  ../extract_weapon_audio.py         WeaponsBank.bnk -> assets/audio/weapon/<stem>/ (vgmstream)
+  ../extract_weapon_audio.py         WeaponsBank.bnk + Weapon_ReloadBank.bnk -> assets/audio/weapon/<stem>/
+  ../add_reload_sfx.py               attach reload sound triggers (mag out/in, bolt) to weapons
   ../extract_weapon_anims.py         PUBG reload/recoil sequences -> player.glb clips + prefab params
   ../build_muzzle_flash.py           procedural muzzle-flash sprite -> assets/fx/
   ../build_decal.py                  procedural bullet-hole decal sprite -> assets/fx/decal/
@@ -520,7 +521,10 @@ tools/blender/bridge/
 - **Dev hooks**: `CETO_UI=map|inventory` opens a panel on startup for headless screenshots;
   `CETO_EQUIP=item.<stem>` equips that prefab in the right hand, `CETO_SIGHTS=1` starts
   looking down the sights (headless ADS/reticle screenshots), `CETO_FIRE=<frame>` pulls the
-  trigger on that frame (headless muzzle-flash/sound check; combine with `CETO_AUTOPICK=1`
+  trigger on that frame; reloads play `reload_out/in/bolt.wav` via the `reload` tree hook
+  (fx.sound `trigger: "reload"`, `at` = fraction of the reload) — `reload_hand: "left"` on
+  a weapon makes the gun ride the left wrist during its reload clip (Kar98k). Combine with
+  `CETO_AUTOPICK=1`
   + the testbed suppressor next to spawn to exercise the suppressed branch).
   `CETO_HOLD_FIRE=<frame>` holds LMB from that frame (chain-fire test; exit prints ammo),
   `CETO_RELOAD=<frame>` presses reload (reload-anim test); `CETO_PITCH=<rad>` starts the

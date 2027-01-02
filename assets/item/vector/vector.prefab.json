@@ -640,6 +640,32 @@
       "params": {
         "part": "mag_big"
       }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/vector/reload_out.wav",
+        "trigger": "reload",
+        "at": "0.20",
+        "volume": "0.75",
+        "pitch_jitter": "0.03",
+        "range": "45",
+        "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/vector/reload_in.wav",
+        "trigger": "reload",
+        "at": "0.55",
+        "volume": "0.75",
+        "pitch_jitter": "0.03",
+        "range": "45",
+        "cooldown": "0.02"
+      }
     }
   ]
 }

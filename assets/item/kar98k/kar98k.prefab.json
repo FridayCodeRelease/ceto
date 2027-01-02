@@ -38,7 +38,8 @@
     "spread_aim": "2.4",
     "sway": "0.45",
     "ads_rate": "14",
-    "butt_z": "-0.27"
+    "butt_z": "-0.27",
+    "reload_hand": "left"
   },
   "sockets": [
     {
@@ -564,6 +565,45 @@
       "prefab": "fx.casing",
       "params": {
         "size": "1.1"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/kar98k/reload_out.wav",
+        "trigger": "reload",
+        "at": "0.20",
+        "volume": "0.75",
+        "pitch_jitter": "0.03",
+        "range": "45",
+        "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/kar98k/reload_in.wav",
+        "trigger": "reload",
+        "at": "0.55",
+        "volume": "0.75",
+        "pitch_jitter": "0.03",
+        "range": "45",
+        "cooldown": "0.02"
+      }
+    },
+    {
+      "socket": "socket.muzzle",
+      "prefab": "fx.sound",
+      "params": {
+        "sound": "assets/audio/weapon/kar98k/reload_bolt.wav",
+        "trigger": "reload",
+        "at": "0.86",
+        "volume": "0.7",
+        "pitch_jitter": "0.03",
+        "range": "45",
+        "cooldown": "0.02"
       }
     }
   ]

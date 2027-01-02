@@ -100,6 +100,12 @@ def fx_children(stem):
             "pitch_jitter": "0.08", "range": "80", "cooldown": "0.02",
         },
     })
+    for fname, at, vol in (("reload_out.wav", "0.20", "0.75"), ("reload_in.wav", "0.55", "0.75"), ("reload_bolt.wav", "0.86", "0.7")):
+        rp = "assets/audio/weapon/%s/%s" % (stem, fname)
+        if os.path.exists(os.path.join(ROOT, rp)):
+            children.append({"socket": "socket.muzzle", "prefab": "fx.sound", "params": {
+                "sound": rp, "trigger": "reload", "at": at, "volume": vol,
+                "pitch_jitter": "0.03", "range": "45", "cooldown": "0.02"}})
     return children
 
 

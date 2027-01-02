@@ -330,6 +330,10 @@ player_action :: proc(p: ^Player, a: Action) -> bool {
 			}
 		}
 	}
+	if a == .Reload && gun != nil {
+		rdur := p.act_clip_dur if p.act_clip_valid else core.object_param_f32(gun, "reload_time", config.WEAPON_RELOAD_TIME)
+		core.object_reload_tree(gun, rdur)
+	}
 	p.anim.ext_fire = a == .Fire && p.act_clip_valid
 	if a == .Fire {
 		p.raise_t = config.WEAPON_RAISE_HOLD
